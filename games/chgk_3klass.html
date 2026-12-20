@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Что? Где? Когда? - 3 Класс</title>
+    <!-- Шрифты загрузятся при наличии интернета, при отсутствии подставятся стандартные -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto:wght@300;400;700&display=swap');
+
+        /* Базовые стили */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+            color: #f3f4f6;
+            font-family: 'Roboto', Arial, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chgk-font {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .text-gold { color: #cda434; }
+        .text-blue { color: #60a5fa; }
+        .text-red { color: #f87171; }
+        .text-gray { color: #9ca3af; }
+        .text-white { color: #ffffff; }
+        
+        .uppercase { text-transform: uppercase; }
+        .text-center { text-align: center; }
+        .hidden { display: none !important; }
+
+        /* Заголовок и счет */
+        header {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .game-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .score-board {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            background: rgba(17, 24, 39, 0.8);
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            border: 1px solid #cda434;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.5);
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .team-name {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            font-weight: normal;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* Стол и волчок */
+        main {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .table-container {
+            position: relative;
+            width: 90vw;
+            max-width: 500px;
+            height: 90vw;
+            max-height: 500px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #2a2a40 0%, #1a1a2e 100%);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), inset 0 0 20px #cda434;
+            border: 8px solid #3d2b1f;
+        }
+
+        .sector-line {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            background: rgba(205, 164, 52, 0.3);
+            transform-origin: center;
+        }
+
+        .envelope {
+            position: absolute;
+            width: 50px;
+            height: 35px;
+            background: linear-gradient(135deg, #e5e7eb, #9ca3af);
+            border: 2px solid #4b5563;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1f2937;
+            transform-origin: center;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .envelope.played {
+            opacity: 0.2;
+            filter: grayscale(100%);
+        }
+
+        .envelope.active {
+            box-shadow: 0 0 15px #cda434;
+            border-color: #cda434;
+            transform: scale(1.2);
+            z-index: 10;
+        }
+
+        .spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120px;
+            height: 120px;
+            margin-top: -60px;
+            margin-left: -60px;
+            background: radial-gradient(circle, #cda434 0%, #8b6914 100%);
+            border-radius: 50%;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.8), inset 0 2px 5px rgba(255,255,255,0.5);
+            transform-origin: center center;
+            transition: transform 4s cubic-bezier(0.2, 0.8, 0.1, 1);
+            z-index: 20;
+        }
+
+        .spinner-arrow {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            width: 0;
+            height: 0;
+            margin-left: -15px;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 40px solid #cda434;
+            filter: drop-shadow(0 -5px 5px rgba(0,0,0,0.5));
+        }
+
+        .spinner-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            margin-top: -15px;
+            margin-left: -15px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            border: 2px solid #f3f4f6;
+        }
+
+        /* Кнопки */
+        footer {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .btn {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .btn-gold {
+            background: linear-gradient(to bottom, #d4af37, #aa7c11);
+            color: #fff;
+            font-family: 'Playfair Display', Georgia, serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid #ffe58f;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #e5c158, #8b6914);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-gold:disabled {
+            background: #4b5563;
+            color: #9ca3af;
+            border-color: #374151;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-action {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            margin: 0.5rem;
+        }
+
+        .btn-green { background: linear-gradient(to bottom, #15803d, #14532d); border: 1px solid #22c55e; color: white; }
+        .btn-blue { background-color: #2563eb; color: white; }
+        .btn-blue:hover { background-color: #3b82f6; }
+        .btn-red { background-color: #dc2626; color: white; }
+        .btn-red:hover { background-color: #ef4444; }
+        .btn-gray { background-color: #4b5563; color: white; }
+        .btn-gray:hover { background-color: #6b7280; }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 80px 10px 40px 10px;
+            overflow-y: auto;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 50;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            position: relative;
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border: 2px solid #cda434;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 98%; /* Сделали максимально широким */
+            max-width: 1300px; /* Увеличили максимальную ширину */
+            margin: auto;
+            overflow: visible;
+            box-shadow: 0 0 30px rgba(205, 164, 52, 0.2);
+            transform: scale(0.9);
+            transition: transform 0.5s ease;
+            text-align: center;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        /* Контент модалок */
+        .intro-title { font-size: 3rem; margin-bottom: 1.5rem; }
+        .intro-text { font-size: 1.25rem; line-height: 1.6; margin-bottom: 2rem; color: #e5e7eb; }
+        .rules-list { text-align: left; display: inline-block; font-size: 1.25rem; line-height: 1.8; margin-bottom: 2rem; }
+        
+        .q-type-title { font-size: 2rem; margin-bottom: 1rem; margin-top: 2rem; }
+        .q-text { font-size: 1.5rem; line-height: 1.6; margin-bottom: 2rem; min-height: 100px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        
+        .answer-box { background: rgba(20, 83, 45, 0.3); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 1.5rem; color: white; }
+        .answer-section { border-top: 1px solid #4b5563; padding-top: 1.5rem; margin-top: 1.5rem; }
+
+        /* Картинки, ведущий и видео */
+        .host-portrait {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid #cda434;
+            object-fit: cover;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            background-color: #000;
+        }
+
+        .media-container {
+            display: flex; justify-content: center; margin-top: 1.5rem; width: 100%;
+        }
+        
+        /* Изменения для картинок, чтобы они всегда влезали */
+        .media-container img {
+            max-width: 100%; 
+            max-height: 60vh; /* Даем больше места по высоте */
+            border-radius: 0.5rem; 
+            border: 2px solid #cda434; 
+            object-fit: contain; /* Картинка не обрезается */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        
+        .media-container iframe {
+            width: 100%; max-width: 900px; aspect-ratio: 16/9; border-radius: 0.5rem; border: 2px solid #cda434; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .intro-img { 
+            max-width: 100%; 
+            max-height: 60vh; /* Чтобы сова всегда влезала и была крупной */
+            width: auto;
+            border-radius: 0.5rem; 
+            border: 2px solid #cda434; 
+            margin: 1rem auto; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); 
+            object-fit: contain; /* Сова не обрезается */
+            display: block;
+        }
+        .intro-portrait { width: 120px; height: 120px; border-radius: 50%; border: 3px solid #cda434; object-fit: cover; margin-bottom: 1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
+
+        /* Таймер */
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .timer-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #cda434;
+            margin: 1rem auto;
+            transition: all 0.3s;
+        }
+
+        .timer-circle.active {
+            border-color: #cda434;
+            box-shadow: 0 0 20px #cda434;
+            animation: pulse-border 1s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 10px #cda434; }
+            50% { box-shadow: 0 0 30px #cda434; }
+            100% { box-shadow: 0 0 10px #cda434; }
+        }
+
+        /* Стили для печати сертификата */
+        body.printing > *:not(#certificate-print) {
+            display: none !important;
+        }
+        body.printing {
+            background: white !important;
+            color: black !important;
+        }
+        #certificate-print {
+            display: none;
+        }
+        body.printing #certificate-print {
+            display: block !important;
+            padding: 50px;
+            text-align: center;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Скрытые аудиоплееры -->
+    <audio id="audio-intro" src="https://zvukipro.com/uploads/files/2019-05/1557826320_meeting.mp3"></audio>
+    <audio id="audio-volchok" src="https://zvukipro.com/uploads/files/2019-05/1557826345_volchok.mp3"></audio>
+    <audio id="audio-timer-start" src="https://zvukipro.com/uploads/files/2019-05/1557827985_chgk2_sig1.mp3"></audio>
+    
+    <!-- Новые звуки для вопросов -->
+    <audio id="audio-yashik" src="https://zvukipro.com/uploads/files/2019-05/1557826547_yashik.mp3"></audio>
+    <audio id="audio-gong-q" src="https://zvukipro.com/uploads/files/2019-05/1557827584_chgk2_gong.mp3"></audio>
+
+    <!-- Вступление / Правила -->
+    <div id="intro-overlay" class="modal-overlay show" style="z-index: 100; background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);">
+        <div class="modal-content">
+            <img src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/16sryckOEQcFWWW_eSPQ94dWjdbtq1_2YXtk6G0RSJMsXNiSMh8Px1bx6tRZoo_nXbtHltg7OWi8b4UPokyjMo6d.jpg?quality=95&as=32x42,48x62,72x94,108x141,160x208,240x312,360x469,480x625,540x703,640x833,720x937,1080x1406,1280x1666,1320x1718&from=bu&cs=1280x0" class="intro-portrait" alt="Ведущий">
+            <h1 class="intro-title chgk-font text-gold">Добро пожаловать!</h1>
+            
+            <div id="slide-1" class="intro-text">
+                <p>Сегодня вам предстоит разделиться на две команды — <b class="text-gold">«Знатоки»</b> и <b class="text-gold">«Умнейшие»</b>, и сразиться в интеллектуальной битве. Проявите смекалку, логику и умение работать в команде!</p>
+                <img src="https://sun9-40.vkuserphoto.ru/s/v1/ig2/HjKwGkQxcFkBeTI-mU-Qms_d8uH4rEiONi-P92dsGVIoCpaUY9AgLPTxODwL3U9kufx20KZL6Pcvr4oEImfWBrpm.jpg?quality=95&as=32x17,48x26,72x39,108x58,160x86,240x129,360x194,480x258,540x290,640x344,720x387,1080x581,1280x688,1320x710&from=bu&cs=1280x0" class="intro-img" alt="Сова">
+            </div>
+
+            <button id="btn-next-slide" class="btn btn-gold">Начать игру</button>
+        </div>
+    </div>
+
+    <!-- Заголовок и Счет -->
+    <header>
+        <h1 class="game-title chgk-font text-gold uppercase">Что? Где? Когда?</h1>
+        <p class="game-subtitle chgk-font">Игра для 3 класса</p>
+        
+        <div class="score-board">
+            <div class="text-center">
+                <div class="team-name">Знатоки</div>
+                <div id="score-team1" class="text-blue">0</div>
+            </div>
+            <div class="text-gold" style="font-size: 1.5rem;">:</div>
+            <div class="text-center">
+                <div class="team-name">Умнейшие</div>
+                <div id="score-team2" class="text-red">0</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Игровой стол -->
+    <main>
+        <div class="table-container" id="table">
+            <div class="spinner" id="spinner">
+                <div class="spinner-arrow"></div>
+                <div class="spinner-center"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Управление -->
+    <footer>
+        <button id="btn-spin" class="btn btn-gold">Крутить волчок</button>
+    </footer>
+
+    <!-- Модальное окно вопроса -->
+    <div id="modal-question" class="modal-overlay">
+        <div class="modal-content">
+            
+            <img id="host-portrait" src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/16sryckOEQcFWWW_eSPQ94dWjdbtq1_2YXtk6G0RSJMsXNiSMh8Px1bx6tRZoo_nXbtHltg7OWi8b4UPokyjMo6d.jpg?quality=95&as=32x42,48x62,72x94,108x141,160x208,240x312,360x469,480x625,540x703,640x833,720x937,1080x1406,1280x1666,1320x1718&from=bu&cs=1280x0" class="host-portrait hidden" alt="Ведущий">
+            
+            <h2 id="q-type" class="q-type-title chgk-font text-gold uppercase">Обычный вопрос</h2>
+
+            <div id="q-text-container" class="q-text">
+                <div id="q-text"></div>
+            </div>
+
+            <!-- Аудиоплеер для музыкальной паузы с нужной песней -->
+            <div id="music-pause-player" class="hidden" style="margin-bottom: 2rem; background: rgba(0,0,0,0.5); padding: 1rem; border-radius: 10px; border: 1px solid #cda434;">
+                <p style="color: #9ca3af; margin-bottom: 0.5rem; font-size: 1rem; text-transform: uppercase;">🎵 Фиксики - Барабан</p>
+                <audio controls src="https://dl3s5.muzofond.fm/aHR0cDovL2YubXAzcG9pc2submV0L21wMy8wMDUvMTA2Lzc0Mi81MTA2NzQyLm1wMw==" style="width: 100%;"></audio>
+            </div>
+
+            <div id="timer-container" class="timer-container hidden">
+                <div id="timer-display" class="timer-circle">60</div>
+            </div>
+
+            <div id="q-actions">
+                <button id="btn-start-timer" class="btn btn-gold btn-action">Минута пошла</button>
+                <button id="btn-early-answer" class="btn btn-gold btn-red btn-action hidden">Досрочный ответ</button>
+                <button id="btn-show-answer" class="btn btn-gold btn-action hidden">Показать ответ</button>
+                <button id="btn-continue-music" class="btn btn-gold btn-action hidden">Продолжить</button>
+            </div>
+
+            <div id="answer-container" class="answer-section hidden">
+                <h3 style="font-size: 1.25rem; color: #9ca3af; margin-bottom: 0.5rem;">Правильный ответ:</h3>
+                <div id="q-answer" class="answer-box chgk-font"></div>
+                
+                <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Кому присудить балл?</h3>
+                <div>
+                    <button id="btn-award-team1" class="btn btn-blue btn-action">Знатоки</button>
+                    <button id="btn-award-team2" class="btn btn-red btn-action">Умнейшие</button>
+                    <button id="btn-award-nobody" class="btn btn-gray btn-action">Ничья</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Модальное окно конца игры -->
+    <div id="modal-end" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="end-title" class="intro-title chgk-font text-gold">Игра окончена!</h2>
+            
+            <div id="end-congrats-step" class="hidden">
+                <p id="end-result" style="font-size: 2.5rem; font-weight: bold; margin-bottom: 1rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5);"></p>
+                <p style="font-size: 1.25rem; color: #d1d5db; margin-bottom: 2rem; line-height: 1.6;">Вы блестяще справились со всеми каверзными вопросами, проявили настоящую смекалку и командный дух!</p>
+                <button id="btn-show-cert-step" class="btn btn-gold" style="font-size: 1.5rem; padding: 1rem 3rem;">Награждение</button>
+            </div>
+
+            <div id="end-cert-step" class="hidden" style="display: none; flex-direction: column; align-items: center; gap: 1rem;">
+                <p style="font-size: 1.25rem; color: #d1d5db; margin-bottom: 1.5rem;">Распечатайте сертификат для победителей!</p>
+                <button id="btn-print-cert" class="btn btn-gold" style="font-size: 1.5rem; padding: 1rem 3rem;">Распечатать сертификат</button>
+                <button onclick="location.reload()" class="btn btn-gray" style="margin-top: 1rem;">Играть снова</button>
+            </div>
+
+            <div id="end-draw-step" class="hidden" style="display: none; flex-direction: column; align-items: center; gap: 1rem;">
+                <p id="end-draw-result" style="font-size: 2rem; margin-bottom: 2rem; color: white;"></p>
+                <button onclick="location.reload()" class="btn btn-gold">Играть снова</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрытый блок для печати сертификата -->
+    <div id="certificate-print">
+        <div style="border: 10px solid #d4af37; padding: 40px; border-radius: 20px; font-family: 'Playfair Display', Georgia, serif; min-height: 80vh; display: flex; flex-direction: column; justify-content: center;">
+            <h1 style="font-size: 50px; color: #d4af37; text-transform: uppercase; margin-bottom: 10px;">Сертификат Знатока</h1>
+            <h2 style="font-size: 30px; color: #333; margin-bottom: 40px;">Победителя интеллектуальной игры</h2>
+            
+            <p style="font-size: 24px; color: #555; margin-bottom: 20px; font-family: Arial, sans-serif;">Настоящим награждается</p>
+            <div style="border-bottom: 2px solid #000; width: 80%; margin: 0 auto 10px auto; height: 40px;"></div>
+            <p style="font-size: 16px; color: #777; margin-bottom: 30px; font-family: Arial, sans-serif;">(Имя и Фамилия)</p>
+            
+            <p style="font-size: 24px; color: #555; margin-bottom: 10px; font-family: Arial, sans-serif;">в составе команды</p>
+            <h3 id="cert-team" style="font-size: 40px; color: #b8860b; margin-bottom: 40px; font-weight: bold; text-transform: uppercase;"></h3>
+            
+            <p style="font-size: 22px; color: #333; font-family: Arial, sans-serif; font-style: italic; max-width: 80%; margin: 0 auto;">За выдающуюся логику, блестящий ум и умение работать в команде на игре «Что? Где? Когда?»</p>
+            
+            <div style="margin-top: 80px; display: flex; justify-content: space-between; font-family: Arial, sans-serif; padding: 0 50px;">
+                <div style="text-align: center;">
+                    <div style="border-bottom: 2px solid #000; width: 250px; margin-bottom: 10px;"></div>
+                    <span style="font-size: 18px;">Дата</span>
+                </div>
+                <div style="text-align: center;">
+                    <div style="border-bottom: 2px solid #000; width: 250px; margin-bottom: 10px;"></div>
+                    <span style="font-size: 18px;">Ведущий</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- База вопросов со всеми вашими картинками и видео ---
+        const questions = [
+            { id: 1, type: "Математика и логика", text: "Шли два отца и два сына, нашли три апельсина. Стали делить — всем по одному досталось. Как это могло быть?", answer: `Это были дед, отец и внук. (Два отца: дед и отец. Два сына: отец и внук).<br><br><div class="media-container"><img src="https://sun9-53.vkuserphoto.ru/s/v1/ig2/EXfL8FEiNCXWUHZcFncmJ-xHdD1M762Y2f_vEsoc_Ki3ZAPlUwzQ103jrsgEH2IOl1ayzdPdutdyScjFN20bxO4H.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&u=24BbhKbxx0Oyrq3TTAMcjDfjMSfX2p5mDFL4b3AI0xw&cs=1280x0"></div>`, played: false },
+            { id: 2, type: "Черный ящик", text: "Внимание, черный ящик!<br><br>В этом ящике лежит предмет. У него есть стекло, но это не окно. У него есть стрелка, но это не часы. Он не умеет говорить, но всегда знает, где север. Что в черном ящике?", answer: `Компас.<br><br><div class="media-container"><iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239023&hash=9dfb558fccd1868c" frameborder="0" allowfullscreen="1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe></div>`, played: false },
+            { id: 3, type: "Русский язык", text: "В каком из этих слов нет приставки: ПОДАРКИ, ПОДРУГА, ПОДОШВА, ПОДСНЕЖНИК?", answer: `В слове ПОДОШВА. Корень слова — подошв-.<br><br><div class="media-container"><img src="https://sun9-68.vkuserphoto.ru/s/v1/ig2/4b6qZYIi-mDWHBZVBOfHYrPJYkVNceHV8li-eOt3cHhk3rh7ZKnLO9qAZpKg390W9I4y_e6WcylO9pu9OiQRDpCb.jpg?quality=95&as=32x17,48x26,72x39,108x58,160x86,240x129,360x193,480x258,540x290,640x344,720x387,1080x580,1280x688,1320x709&from=bu&u=Hrl947IPLaUSpyZK4clH41FvlfnGC7TCSJz4DRsnO54&cs=1280x0"></div>`, played: false },
+            { id: 4, type: "Видеовопрос - Окружающий мир", text: "Какая планета Солнечной системы самая большая?", answer: `Юпитер.<br><br><div class="media-container"><iframe src="https://vk.ru/video_ext.php?oid=-235534734&id=456239029&hash=452ff8b843ec2df7" frameborder="0" allowfullscreen="1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe></div>`, played: false },
+            { id: 5, type: "Логика", text: "У семи братьев по одной сестре. Сколько всего детей в семье?", answer: `Восемь. (Сестра у них одна на всех).<br><br><div class="media-container"><img src="https://sun9-56.vkuserphoto.ru/s/v1/ig2/rneYdRpsr4DE4J43Z2AHra8ZEXsSuYMBwkXkagRZbstikR4pTcmyy0eq5PVyYRlZLDtK-N21k4nDW9TPXHqm7oCh.jpg?quality=95&as=32x17,48x26,72x39,108x58,160x87,240x130,360x195,480x260,540x292,640x346,720x389,1080x584,1280x692,1320x714&from=bu&cs=1280x0"></div>`, played: false },
+            { id: 6, type: "С подвохом", text: "На березе росло 90 яблок. Подул сильный ветер, и 10 яблок упало. Сколько яблок осталось на березе?", answer: `Нисколько. На березе яблоки не растут.<br><br><div class="media-container"><img src="https://sun9-6.vkuserphoto.ru/s/v1/ig2/_g-Ccn-zCZBU6JVT3nMzkCVz9-3yZessGBjC32DwnKMHkFv-wuXY461vXYS0UUZ0EJBXVCtrEhhurd96Il4K0dct.jpg?quality=95&as=32x17,48x25,72x38,108x57,160x84,240x127,360x190,480x253,540x285,640x338,720x380,1080x570,1280x676,1320x697&from=bu&cs=1280x0"></div>`, played: false },
+            { id: 7, type: "Черный ящик", text: "Внимание, черный ящик!<br><br>Здесь спрятана вещь, которая не имеет ни длины, ни глубины, ни ширины. Но ее можно измерить. О чем идет речь?", answer: `Время. (В ящике лежат часы).<br><br><div class="media-container"><iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239024&hash=6a4714a6e74e06fd" frameborder="0" allowfullscreen="1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe></div>`, played: false },
+            { id: 8, type: "Логика", text: "Что становится больше, если поставить его вверх ногами?", answer: `Число 6 (становится девяткой).<br><br><div class="media-container"><img src="https://sun9-63.vkuserphoto.ru/s/v1/ig2/CthjoK-5ymwoBmrPzXgqmlJAe21sLSVq1QlWI0PcSgdHonQs7MLociIEszW_wrYHoDAkKirS73_G3mSQ-SxIGScW.jpg?quality=95&as=32x17,48x26,72x38,108x58,160x85,240x128,360x192,480x256,540x288,640x341,720x383,1080x575,1280x682,1320x703&from=bu&cs=1280x0"></div>`, played: false },
+            { id: 9, type: "Окружающий мир", text: "Как называется воображаемая линия, до которой нельзя дойти, но которую мы всегда видим вдали — там, где небо как бы сходится с землей?", answer: `Горизонт.<br><br><div class="media-container"><img src="https://sun9-70.vkuserphoto.ru/s/v1/ig2/4qwgfjLqaRJwdcdUZf8Dvkij4bbfq4D1W4Za_hzM9MUzeSgiq7qkMA-JSBs--o21Fkb7d26uxb473a-CyUro8fpo.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&u=gpBji46kPRuPLIo0c5w1XwCSgVZgIjkmTP12hzfSugs&cs=1280x0"></div>`, played: false },
+            { id: 10, type: "Русский язык", text: "Какое слово получится, если к корню слова «снежок» прибавить приставку от слова «подруга» и суффикс от слова «лесник»?", answer: `Подснежник (под-снеж-ник).<br><br><div class="media-container"><img src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/55si7aWQku3w8kbl5KN8bWPj9AWq3VayWQpJRt_QtPK4t15swEoAlR8hxiUtVXsZ6N-63tIJZdqA6DYwqTsUt3w8.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&u=jxZ-vMFZsLNijG9e4tbyzu-_D2QJ2pAZAKmNi_7xdU0&cs=1024x0"></div>`, played: false },
+            { id: 11, type: "Суперблиц", isSuperblitz: true, subQuestions: [
+                { q: "1. В каком месяце есть 28 дней?", a: "В каждом месяце." },
+                { q: "2. Какой рукой лучше размешивать чай?", a: "Чай лучше размешивать ложкой." },
+                { q: "3. Что можно увидеть с закрытыми глазами?", a: "Сон." }
+            ], text: "", answer: `<div class="media-container"><img src="https://sun9-70.vkuserphoto.ru/s/v1/ig2/uQy2f5NvJji67o9FNhTB6JK7Oi989f_YNnvXn91dG9mGxs6JFC1R7xchksSbqVRVPyiesFCv8tHtTGTPX8Mj9Lpm.jpg?quality=95&as=32x17,48x26,72x39,108x58,160x86,240x130,360x194,480x259,540x292,640x346,720x389,1080x583,1280x691,1320x713&from=bu&cs=1280x0"></div>`, played: false },
+            { id: 12, type: "Музыкальная пауза", text: `Объявляется Музыкальная пауза!<br><br><div class="media-container"><img src="https://sun9-15.vkuserphoto.ru/s/v1/ig2/UwmchxUkx5qGmiPnNphErNtgDVKRYUrGil6FE5eTUcKWLhg4owaOCALkGzo5DTxnCUHFStN4aYMSFmZmZM44sYsn.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&u=Ef_ICr3esAhyI22b4cc7Os6g8t2YwgxcodWLaRRXCgM&cs=1280x0"></div>`, answer: "", played: false }
+        ];
+
+        let scoreTeam1 = 0; let scoreTeam2 = 0;
+        let currentRotation = 0; let activeSector = null;
+        let roundsPlayed = 0;
+        const totalSectors = 12; const degreesPerSector = 360 / totalSectors;
+        let timerInterval;
+
+        // Плееры
+        const introAudio = document.getElementById('audio-intro');
+        const volchokAudio = document.getElementById('audio-volchok');
+        const timerStartAudio = document.getElementById('audio-timer-start');
+        const yashikAudio = document.getElementById('audio-yashik');
+        const gongQAudio = document.getElementById('audio-gong-q');
+
+        // Встроенный генератор звуков для тиканья и гонга
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'tick') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                osc.start(now); osc.stop(now + 0.05);
+            } else if (type === 'gong') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, now);
+                gain.gain.setValueAtTime(0.5, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 2);
+                osc.start(now); osc.stop(now + 2);
+            }
+        }
+
+        function stopAllQuestionAudio() {
+            yashikAudio.pause(); yashikAudio.currentTime = 0;
+            gongQAudio.pause(); gongQAudio.currentTime = 0;
+        }
+
+        // --- Элементы DOM ---
+        const introOverlay = document.getElementById('intro-overlay');
+        const btnNextSlide = document.getElementById('btn-next-slide');
+
+        const table = document.getElementById('table');
+        const spinner = document.getElementById('spinner');
+        const btnSpin = document.getElementById('btn-spin');
+        
+        const modalQuestion = document.getElementById('modal-question');
+        const qType = document.getElementById('q-type');
+        const qText = document.getElementById('q-text');
+        const qAnswer = document.getElementById('q-answer');
+        const hostPortrait = document.getElementById('host-portrait');
+        const musicPlayer = document.getElementById('music-pause-player');
+        
+        const timerContainer = document.getElementById('timer-container');
+        const timerDisplay = document.getElementById('timer-display');
+        const btnStartTimer = document.getElementById('btn-start-timer');
+        const btnEarlyAnswer = document.getElementById('btn-early-answer');
+        const btnShowAnswer = document.getElementById('btn-show-answer');
+        const btnContinueMusic = document.getElementById('btn-continue-music');
+        
+        const answerContainer = document.getElementById('answer-container');
+        const qActions = document.getElementById('q-actions');
+        
+        function initTable() {
+            for (let i = 0; i < totalSectors; i++) {
+                const angle = i * degreesPerSector;
+                
+                const line = document.createElement('div');
+                line.className = 'sector-line';
+                line.style.transform = `rotate(${angle + degreesPerSector/2}deg)`;
+                table.appendChild(line);
+
+                const envelope = document.createElement('div');
+                envelope.className = 'envelope';
+                envelope.id = `envelope-${i}`;
+                envelope.innerText = i + 1;
+                
+                const radius = 40; 
+                const envelopeAngle = angle * (Math.PI / 180);
+                const left = 50 + radius * Math.sin(envelopeAngle);
+                const top = 50 - radius * Math.cos(envelopeAngle);
+                
+                envelope.style.left = `calc(${left}% - 25px)`;
+                envelope.style.top = `calc(${top}% - 17.5px)`;
+                envelope.style.transform = `rotate(${angle}deg)`;
+                
+                table.appendChild(envelope);
+            }
+            table.appendChild(spinner);
+        }
+
+        btnSpin.addEventListener('click', () => {
+            initAudio(); 
+            btnSpin.disabled = true;
+            
+            // Звук волчка (кручение)
+            volchokAudio.currentTime = 0;
+            volchokAudio.play().catch(e=>console.log(e));
+            setTimeout(() => { volchokAudio.pause(); }, 5000);
+
+            let unplayedIndexes = [];
+            let musicPauseIndex = -1;
+
+            questions.forEach((q, index) => {
+                if (q.type === "Музыкальная пауза") {
+                    musicPauseIndex = index;
+                }
+                if (!q.played && q.type !== "Музыкальная пауза") {
+                    unplayedIndexes.push(index);
+                }
+            });
+
+            let randomIndex;
+            
+            // Строгая логика: Музыкальная пауза ровно на 6-й вопрос (в середине)
+            if (roundsPlayed === 5 && !questions[musicPauseIndex].played) {
+                randomIndex = musicPauseIndex;
+            } else {
+                if (unplayedIndexes.length === 0) { endGame(); return; }
+                randomIndex = unplayedIndexes[Math.floor(Math.random() * unplayedIndexes.length)];
+            }
+            
+            activeSector = randomIndex;
+            
+            const spins = 5; 
+            const targetAngle = randomIndex * degreesPerSector;
+            const currentMod = currentRotation % 360;
+            const diff = targetAngle - currentMod;
+            
+            let rotationToAdd = (spins * 360) + diff;
+            if (rotationToAdd < 360 * 3) rotationToAdd += 360;
+            currentRotation += rotationToAdd;
+            spinner.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                document.getElementById(`envelope-${activeSector}`).classList.add('active');
+                setTimeout(() => openQuestion(activeSector), 500);
+            }, 5000);
+        });
+
+        function stopIframes() {
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                const src = iframe.src;
+                iframe.src = src; 
+            });
+            const audios = document.querySelectorAll('audio');
+            audios.forEach(a => {
+                a.pause();
+            });
+        }
+
+        function openQuestion(index) {
+            const q = questions[index];
+            clearInterval(timerInterval); 
+            answerContainer.classList.add('hidden');
+            timerContainer.classList.add('hidden');
+            musicPlayer.classList.add('hidden');
+            hostPortrait.classList.remove('hidden');
+            
+            timerDisplay.innerText = '60'; 
+            timerDisplay.style.color = ''; 
+            timerDisplay.style.borderColor = ''; 
+            
+            btnShowAnswer.classList.add('hidden');
+            btnEarlyAnswer.classList.add('hidden');
+            btnStartTimer.classList.remove('hidden');
+            btnContinueMusic.classList.add('hidden');
+            qActions.classList.remove('hidden');
+            
+            qType.innerHTML = q.type;
+
+            if (q.type === "Музыкальная пауза") {
+                hostPortrait.classList.add('hidden');
+                qText.innerHTML = q.text;
+                btnStartTimer.classList.add('hidden');
+                musicPlayer.classList.remove('hidden');
+                btnContinueMusic.classList.remove('hidden');
+            } else if (q.type === "Черный ящик") {
+                // Включаем таинственную музыку
+                yashikAudio.currentTime = 0;
+                yashikAudio.play().catch(e=>console.log(e));
+                qText.innerHTML = q.text;
+                qAnswer.innerHTML = q.answer;
+            } else {
+                // Включаем новый гонг для обычных вопросов
+                gongQAudio.currentTime = 0;
+                gongQAudio.play().catch(e=>console.log(e));
+
+                if (q.isSuperblitz) {
+                    let sbStep = 0;
+                    qText.innerHTML = `
+                        <div id="sb-q" style="text-align:left; margin-bottom: 1rem;">${q.subQuestions[0].q}</div>
+                        <button id="sb-next-btn" class="btn btn-gold btn-action" style="font-size: 1rem;">Показать следующий вопрос</button>
+                    `;
+                    qAnswer.innerHTML = `<div id="sb-a" style="text-align:left;">${q.subQuestions[0].q}<br><b style="color:#cda434;">Ответ:</b> ${q.subQuestions[0].a}</div>` + q.answer;
+                    
+                    document.getElementById('sb-next-btn').addEventListener('click', () => {
+                        sbStep++;
+                        if (sbStep < q.subQuestions.length) {
+                            document.getElementById('sb-q').innerHTML += `<br><br>${q.subQuestions[sbStep].q}`;
+                            
+                            const oldAnswers = document.getElementById('sb-a').innerHTML;
+                            document.getElementById('sb-a').innerHTML = oldAnswers + `<br><br><hr style="border-color:#4b5563; margin:0.5rem 0;">${q.subQuestions[sbStep].q}<br><b style="color:#cda434;">Ответ:</b> ${q.subQuestions[sbStep].a}`;
+                            
+                            if (sbStep === q.subQuestions.length - 1) {
+                                document.getElementById('sb-next-btn').style.display = 'none';
+                            }
+                        }
+                    });
+                } else {
+                    qText.innerHTML = q.text;
+                    qAnswer.innerHTML = q.answer;
+                }
+            }
+
+            modalQuestion.classList.add('show');
+        }
+
+        btnStartTimer.addEventListener('click', () => {
+            stopAllQuestionAudio(); // Выключаем музыку вопроса при старте таймера
+            btnStartTimer.classList.add('hidden');
+            timerContainer.classList.remove('hidden');
+            btnEarlyAnswer.classList.remove('hidden');
+            
+            timerStartAudio.currentTime = 0;
+            timerStartAudio.play().catch(e=>console.log(e));
+
+            let timeLeft = 60;
+            timerDisplay.innerText = timeLeft;
+            timerDisplay.classList.add('active');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = timeLeft;
+                
+                if (timeLeft % 1 === 0 && timeLeft > 0 && timeLeft <= 10) playSound('tick');
+
+                if (timeLeft <= 10 && timeLeft > 0) {
+                    timerDisplay.style.color = '#ef4444'; 
+                    timerDisplay.style.borderColor = '#ef4444';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.classList.remove('active');
+                    playSound('gong');
+                    btnEarlyAnswer.classList.add('hidden');
+                    btnShowAnswer.classList.remove('hidden');
+                }
+            }, 1000);
+        });
+
+        btnEarlyAnswer.addEventListener('click', () => {
+            clearInterval(timerInterval);
+            timerDisplay.classList.remove('active');
+            playSound('gong'); 
+            btnEarlyAnswer.classList.add('hidden');
+            btnShowAnswer.classList.remove('hidden');
+        });
+
+        btnShowAnswer.addEventListener('click', () => {
+            stopAllQuestionAudio(); // На всякий случай выключаем звук
+            clearInterval(timerInterval);
+            timerDisplay.classList.remove('active');
+            qActions.classList.add('hidden');
+            answerContainer.classList.remove('hidden');
+        });
+
+        btnContinueMusic.addEventListener('click', () => awardPoint('nobody'));
+
+        document.getElementById('btn-award-team1').addEventListener('click', () => awardPoint('team1'));
+        document.getElementById('btn-award-team2').addEventListener('click', () => awardPoint('team2'));
+        document.getElementById('btn-award-nobody').addEventListener('click', () => awardPoint('nobody'));
+
+        function awardPoint(who) {
+            stopIframes();
+            stopAllQuestionAudio();
+            
+            if (questions[activeSector].type !== "Музыкальная пауза") {
+                if (who === 'team1') {
+                    scoreTeam1++; document.getElementById('score-team1').innerText = scoreTeam1;
+                } else if (who === 'team2') {
+                    scoreTeam2++; document.getElementById('score-team2').innerText = scoreTeam2;
+                }
+            }
+
+            modalQuestion.classList.remove('show');
+            questions[activeSector].played = true;
+            roundsPlayed++;
+            
+            const env = document.getElementById(`envelope-${activeSector}`);
+            env.classList.remove('active');
+            env.classList.add('played');
+
+            btnSpin.disabled = false;
+
+            if (scoreTeam1 >= 6 || scoreTeam2 >= 6) {
+                setTimeout(endGame, 1000);
+            }
+        }
+
+        function endGame() {
+            const modalEnd = document.getElementById('modal-end');
+            const endResult = document.getElementById('end-result');
+            const endCongratsStep = document.getElementById('end-congrats-step');
+            const endDrawStep = document.getElementById('end-draw-step');
+            const certTeam = document.getElementById('cert-team');
+            
+            if (scoreTeam1 >= 6 || scoreTeam2 >= 6) {
+                endCongratsStep.classList.remove('hidden');
+                
+                if (scoreTeam1 >= 6) {
+                    endResult.innerText = `Победа команды «Знатоки»!`;
+                    endResult.style.color = "#60a5fa";
+                    certTeam.innerText = "«Знатоки»";
+                } else if (scoreTeam2 >= 6) {
+                    endResult.innerText = `Победа команды «Умнейшие»!`;
+                    endResult.style.color = "#f87171";
+                    certTeam.innerText = "«Умнейшие»";
+                }
+            } else {
+                endDrawStep.classList.remove('hidden');
+                endDrawStep.style.display = 'flex';
+                document.getElementById('end-draw-result').innerText = `Игра завершена! Счет ${scoreTeam1}:${scoreTeam2}`;
+            }
+            
+            modalEnd.classList.add('show');
+        }
+
+        document.getElementById('btn-show-cert-step').addEventListener('click', () => {
+            document.getElementById('end-congrats-step').classList.add('hidden');
+            const endCertStep = document.getElementById('end-cert-step');
+            endCertStep.classList.remove('hidden');
+            endCertStep.style.display = 'flex';
+        });
+
+        document.getElementById('btn-print-cert').addEventListener('click', () => {
+            document.body.classList.add('printing');
+            window.print();
+            setTimeout(() => { document.body.classList.remove('printing'); }, 1000);
+        });
+
+        window.onload = () => { initTable(); };
+
+        btnNextSlide.addEventListener('click', () => {
+            initAudio();
+            // Звук Интро на 10 сек
+            introAudio.currentTime = 0;
+            introAudio.play().catch(e => console.log(e));
+            setTimeout(() => { introAudio.pause(); }, 10000);
+
+            introOverlay.classList.remove('show');
+            setTimeout(() => introOverlay.style.display = 'none', 500);
+        });
+    </script>
+</body>
+</html>

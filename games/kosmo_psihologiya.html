@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0, viewport-fit=cover">
+  <title>Квест «Атмосфера» · Командный режим</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0f1c;
+      background-image: radial-gradient(circle at 20% 30%, #1a2340 5%, #03050b 90%);
+      font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      margin: 0;
+      color: #e0e8f0;
+    }
+
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: transparent;
+      z-index: 0;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 950px;
+      background: rgba(12, 20, 35, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(90, 160, 255, 0.3);
+      border-radius: 3rem 3rem 2.5rem 2.5rem;
+      box-shadow: 0 25px 45px rgba(0, 10, 30, 0.8), 0 0 0 1px rgba(70, 130, 240, 0.25);
+      padding: 1.5rem 1.8rem 2rem;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      max-height: 95vh;
+      overflow-y: auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 500;
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #b7dcff;
+      text-shadow: 0 0 12px #2f6fbf, 0 0 25px #0a2f5a;
+      margin-bottom: 0.1rem;
+    }
+
+    .teams-panel {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .team-card {
+      flex: 1 1 150px;
+      background: rgba(0, 10, 25, 0.7);
+      border-radius: 2rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid #3b5c8c;
+      text-align: center;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.5);
+      transition: all 0.2s;
+    }
+
+    .team-name {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 0.3rem;
+    }
+    .team-score {
+      font-family: 'Courier New', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .team1 { color: #6cd4ff; border-top: 3px solid #6cd4ff; }
+    .team2 { color: #ffb86c; border-top: 3px solid #ffb86c; }
+    .team3 { color: #a0e57c; border-top: 3px solid #a0e57c; }
+
+    .active-turn {
+      box-shadow: 0 0 22px currentColor;
+      border: 1px solid white;
+      transform: scale(1.02);
+    }
+
+    .ship-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 5, 20, 0.7);
+      border-radius: 3rem;
+      padding: 0.7rem 2rem;
+      border: 1px solid #3b5c8c;
+      flex-wrap: wrap;
+    }
+
+    .toxicity-panel {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #0c1222;
+      padding: 0.4rem 1.5rem;
+      border-radius: 2.5rem;
+      border: 1px solid #4e6b96;
+    }
+
+    .toxicity-value {
+      font-weight: 700;
+      font-size: 2rem;
+      font-family: 'Courier New', monospace;
+      color: #ffcb6b;
+      min-width: 4rem;
+      text-align: center;
+    }
+
+    .toxicity-bar {
+      width: 140px;
+      height: 14px;
+      background: #1d263b;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #3d5577;
+    }
+
+    .fill {
+      height: 100%;
+      width: 90%;
+      background: linear-gradient(90deg, #3acf5e 0%, #f0b34b 50%, #e0453a 100%);
+      transition: width 0.3s ease;
+      border-radius: 20px;
+      box-shadow: 0 0 10px #ff7b4a;
+    }
+
+    .zone-indicator {
+      background: #1e182c;
+      border-radius: 2rem;
+      padding: 0.3rem 1.1rem;
+      font-weight: bold;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .scenario-card {
+      background: #0e1629;
+      background-image: linear-gradient(145deg, #121b30 0%, #040a18 100%);
+      border: 1px solid #455e88;
+      border-radius: 2.5rem;
+      padding: 1.5rem 1.8rem;
+      box-shadow: 0 15px 25px rgba(0, 0, 0, 0.7);
+    }
+
+    .current-team-badge {
+      font-weight: bold;
+      margin-bottom: 0.6rem;
+      font-size: 1rem;
+    }
+
+    .situation-text {
+      font-size: 1.2rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+      color: #f0f4ff;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.8rem 1.2rem;
+      border-radius: 1.8rem;
+      border-left: 5px solid #4f8bc9;
+      font-style: italic;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .choice-btn {
+      background: #1b2338;
+      border: 1.5px solid #3d5180;
+      border-radius: 2.5rem;
+      padding: 0.9rem 1.4rem;
+      font-size: 0.95rem;
+      text-align: left;
+      color: #d2e2ff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      backdrop-filter: blur(5px);
+      background: rgba(20, 30, 48, 0.7);
+      line-height: 1.4;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: #2f4170;
+      border-color: #7fa3e0;
+      color: white;
+      box-shadow: 0 0 18px #1e4b8f;
+      transform: scale(1.01);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .choice-letter {
+      background: #2d4068;
+      border-radius: 50%;
+      width: 2.2rem;
+      height: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .progress-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #b0c7e7;
+      font-weight: 500;
+    }
+
+    .question-counter {
+      background: #0f1422;
+      padding: 0.4rem 1.3rem;
+      border-radius: 2rem;
+      border: 1px solid #4e6590;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid #6b7fa0;
+      color: #cfdefa;
+      padding: 0.5rem 1.4rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(30, 40, 65, 0.6);
+    }
+
+    .reset-btn:hover {
+      background: #314a7c;
+      border-color: #a3c0ff;
+      color: white;
+    }
+
+    .game-message {
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+      color: #fed7a0;
+      background: #0f1a2b;
+      border-radius: 2rem;
+      padding: 0.5rem;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.3s ease;
+    }
+
+    .overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .overlay-card {
+      background: #0e1629;
+      border: 2px solid #5f7bbf;
+      border-radius: 3rem;
+      padding: 2rem 2rem 2.5rem;
+      max-width: 650px;
+      width: 95%;
+      text-align: center;
+      box-shadow: 0 30px 50px black;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .overlay-image {
+      width: 100%;
+      max-width: 450px;
+      border-radius: 2.5rem;
+      margin: 1rem auto;
+      display: block;
+      border: 2px solid #4f6b9e;
+    }
+
+    .overlay-card h2 {
+      font-size: 2.3rem;
+      color: #ffd966;
+      margin-bottom: 1rem;
+    }
+
+    .result-team {
+      font-size: 1.5rem;
+      margin: 0.7rem 0;
+    }
+
+    .close-overlay-btn {
+      margin-top: 2rem;
+      background: #2d4068;
+      border: none;
+      color: white;
+      padding: 0.8rem 2rem;
+      border-radius: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .close-overlay-btn:hover {
+      background: #3f5a8f;
+    }
+  </style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div class="game-container">
+  <h1>⚡ АТМОСФЕРА ⚡</h1>
+
+  <div class="teams-panel" id="teamsPanel">
+    <div class="team-card team1" id="team1Card">
+      <div class="team-name">🛸 Экипаж «Заря»</div>
+      <div class="team-score" id="team1Score">0</div>
+    </div>
+    <div class="team-card team2" id="team2Card">
+      <div class="team-name">🚀 Экипаж «Искра»</div>
+      <div class="team-score" id="team2Score">0</div>
+    </div>
+    <div class="team-card team3" id="team3Card">
+      <div class="team-name">🛰️ Экипаж «Стрела»</div>
+      <div class="team-score" id="team3Score">0</div>
+    </div>
+  </div>
+
+  <div class="ship-header">
+    <div class="toxicity-panel">
+      <span style="color:#c2d6ff;">ТОКСИЧНОСТЬ</span>
+      <div class="toxicity-bar">
+        <div id="toxicityFill" class="fill" style="width: 90%;"></div>
+      </div>
+      <span class="toxicity-value" id="toxicityPercent">90%</span>
+    </div>
+    <div class="zone-indicator" id="zoneDisplay">🔴 КРАСНАЯ</div>
+  </div>
+
+  <div class="scenario-card">
+    <div class="current-team-badge" id="currentTeamLabel">👥 Ход: Экипаж «Заря»</div>
+    <div id="situationText" class="situation-text">Готовим миссию...</div>
+    <div class="choices" id="choicesContainer"></div>
+  </div>
+
+  <div class="progress-section">
+    <div class="question-counter">
+      <span>📋 Вопрос </span><span id="questionNumber">1</span><span>/30</span>
+    </div>
+    <button id="resetButton" class="reset-btn">🔄 НОВЫЙ ПОЛЁТ</button>
+  </div>
+  <div id="gameMessage" class="game-message">Отвечайте на ситуации. Цель — снизить токсичность до 0%.</div>
+</div>
+
+<!-- ВСТУПИТЕЛЬНЫЙ СЛАЙД -->
+<div class="overlay active" id="welcomeOverlay">
+  <div class="overlay-card">
+    <h2>🚀 Привет, юные космонавты!</h2>
+    <img src="https://sun9-50.userapi.com/s/v1/ig2/4LS0JkFMXGs1Kn1tXiwEuK-qAeq-Snrv8dTY3c8ziJc3r8ZLFzTCNiMWtu1TpXFO_GUaoqeET1TbVmnH5Aa-Qg2G.jpg?quality=95&as=32x25,48x38,72x56,108x85,160x126,240x188,360x282,480x377,540x424,640x502,720x565,1080x847,1280x1004,1416x1111&from=bu&u=ky9T7-9-qIU11YfQ0nTpWRk1ag-uPsxVSy_-0beSeiE&cs=1280x0" alt="Дети в космосе" class="overlay-image">
+    <p style="font-size:1.2rem; margin:1rem 0; color:#cfdefa;">
+      Ваш космический корабль летит к планете <strong>Гармония</strong>. Но в системе жизнеобеспечения появился токсичный газ «Токсикус».
+      Он питается обидами, насмешками и равнодушием. Ваша миссия — работая в трёх экипажах, очистить корабль и спасти всех!
+    </p>
+    <p style="color:#ffcb6b;">Каждый правильный выбор снижает токсичность. Готовы? Поехали!</p>
+    <button class="close-overlay-btn" id="startGameBtn">🌟 Начать миссию</button>
+  </div>
+</div>
+
+<!-- ФИНАЛЬНЫЙ СЛАЙД (РЕЗУЛЬТАТЫ) -->
+<div class="overlay" id="resultsOverlay">
+  <div class="overlay-card">
+    <h2>🏆 Итоги миссии</h2>
+    <div id="resultsContent"></div>
+    <img src="https://sun9-14.userapi.com/s/v1/ig2/RO1QzDAOd-UlPDo1Lmr39Xfbz189ozcXL4pRTVUZTetNjFid5anTHKTNob9Y2ZQxumi0fhGtm5uGXEgp0NZFiyCx.jpg?quality=95&as=32x26,48x39,72x58,108x87,160x129,240x194,360x291,480x387,540x436,640x517,720x581,1080x872,1280x1033,1396x1127&from=bu&cs=1396x0" alt="Праздник на корабле" class="overlay-image" style="margin-top:1.2rem;">
+    <button class="close-overlay-btn" id="closeResultsBtn">🔄 Новый полёт</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const MAX_QUESTIONS = 30;
+    let toxicity = 90;
+    let questionsAnswered = 0;
+    let gameActive = false;
+    let gameFinished = false;
+
+    const teams = [
+      { name: 'Заря', score: 0, color: 'team1', cardId: 'team1Card', scoreId: 'team1Score' },
+      { name: 'Искра', score: 0, color: 'team2', cardId: 'team2Card', scoreId: 'team2Score' },
+      { name: 'Стрела', score: 0, color: 'team3', cardId: 'team3Card', scoreId: 'team3Score' }
+    ];
+    let currentTeamIndex = 0;
+
+    const situationsPool = [
+      // КРАСНАЯ ЗОНА (80-100)
+      { text: "Бортовой робот Степан ошибся маршрутом и рассыпал продовольствие. Механик Денис и связистка Катя громко смеются над ним, называют «бракованным ведром». Степан опустил манипуляторы и замер.", choices:[
+        {letter:'А',desc:'Поддержать Дениса и Катю — робот действительно оплошал, пусть знает своё место. Посмеяться вместе со всеми и добавить, что от Степана давно одни проблемы.',effect:+10},
+        {letter:'Б',desc:'Пройти мимо, сделав вид, что ничего не заметили. У каждого свои проблемы, и нечего вмешиваться в чужие дела.',effect:+5},
+        {letter:'В',desc:'Подойти к Степану, помочь собрать ящики и спокойно сказать: «Ошибки случаются у всех. Денис, Катя, вчера вы тоже ошиблись с расчётами, но над вами никто не смеялся. Давайте помогать друг другу, а не обижать».',effect:-15}
+      ],zone:'red'},
+      { text: "Во время обеда навигатор Артём громко критикует внешность стажёра Лизы. Часть экипажа хихикает, Лиза краснеет и опускает глаза.", choices:[
+        {letter:'А',desc:'Подхватить шутку Артёма — он же душа компании, а Лиза слишком чувствительная. Добавить ещё пару замечаний, чтобы все посмеялись.',effect:+12},
+        {letter:'Б',desc:'Сделать вид, что увлечены едой. Неприятно, но это не наше дело, пусть сами разбираются.',effect:+5},
+        {letter:'В',desc:'Твёрдо сказать: «Артём, у нас на корабле нет места оскорблениям. Лиза — член нашего экипажа, и мы должны уважать друг друга. Если тебе есть что сказать — говори по делу, а не о внешности».',effect:-14}
+      ],zone:'red'},
+      { text: "Новичок Миша неудачно выступил на учебной тревоге — перепутал команды. Группа старших офицеров начинает улюлюкать и выкрикивать «салага». Миша готов провалиться сквозь палубу.", choices:[
+        {letter:'А',desc:'Присоединиться к офицерам — так новички быстрее учатся. Покричать вместе с ними, чтобы Миша запомнил урок и больше не ошибался.',effect:+11},
+        {letter:'Б',desc:'Отвернуться и заняться своими приборами. Сами разберутся, нечего слюни распускать.',effect:+4},
+        {letter:'В',desc:'Подойти к Мише после тренировки, сказать: «Я тоже ошибался в первый раз. Давай разберём команды вместе, чтобы в следующий раз всё получилось». А офицерам заметить, что травля не делает команду сильнее.',effect:-13}
+      ],zone:'red'},
+      { text: "Кто-то испортил скафандр бортпроводницы Алины — нарисовал маркером смешные рисунки. Весь экипаж собрался поглазеть и смеётся. Алина стоит, сжимая испорченный шлем, на глазах слёзы.", choices:[
+        {letter:'А',desc:'Громко рассмеяться — рисунки действительно забавные. Сфотографировать и отправить в общий чат, пусть все повеселятся.',effect:+13},
+        {letter:'Б',desc:'Пожать плечами и уйти. Это чья-то глупая шутка, но скафандр можно отмыть, не трагедия.',effect:+6},
+        {letter:'В',desc:'Встать рядом с Алиной, попросить всех разойтись и сказать: «Это не шутка, а порча имущества и унижение. Тот, кто это сделал, должен извиниться и помочь всё исправить. Мы команда, а не стая».',effect:-16}
+      ],zone:'red'},
+      { text: "Капитан при всех отчитывает штурмана Егора за ошибку в курсе. Двое членов экипажа начинают передразнивать Егора за спиной капитана, кривляясь и показывая пальцем.", choices:[
+        {letter:'А',desc:'Поддержать веселье — Егор действительно выглядит глупо. Тоже начать кривляться, чтобы разрядить обстановку.',effect:+9},
+        {letter:'Б',desc:'Отвести взгляд и заняться своими обязанностями. Капитан сам разберётся, а Егору нечего было ошибаться.',effect:+4},
+        {letter:'В',desc:'Дождаться конца разноса, подойти к Егору и предложить помощь с расчётами. А тем двоим сказать: «Каждый может ошибиться. Представьте себя на его месте. Давайте поддерживать друг друга, а не унижать».',effect:-12}
+      ],zone:'red'},
+      // ЖЁЛТАЯ ЗОНА (40-79)
+      { text: "Бортинженер Семён постоянно сидит один в углу столовой. Он не участвует в общих разговорах и тренировках. Вы узнали, что на прошлом корабле над ним жестоко издевались, и теперь он боится подходить к людям.", choices:[
+        {letter:'А',desc:'Заставить его участвовать в общих активностях принудительно. Сказать: «Хватит быть букой, пора вливаться в коллектив!» — и вытащить в круг.',effect:+8},
+        {letter:'Б',desc:'Оставить Семёна в покое — пусть сидит один, если ему так комфортнее. Захочет общаться — сам подойдёт.',effect:+3},
+        {letter:'В',desc:'Каждый день по очереди подходить к Семёну и просто разговаривать о пустяках — о погоде за бортом, о новой книге. Не требовать ничего взамен, дать ему время привыкнуть и почувствовать безопасность.',effect:-12}
+      ],zone:'yellow'},
+      { text: "В общем корабельном чате кто-то анонимно написал обидную и унизительную шутку про пилота Марину. Сообщение висит уже час, все читают, но никто не реагирует.", choices:[
+        {letter:'А',desc:'Переслать шутку в личные сообщения друзьям — это действительно смешно, а Марина не увидит.',effect:+9},
+        {letter:'Б',desc:'Прочитать и промолчать. Это всего лишь сообщение в чате, не стоит привлекать к себе внимание.',effect:+4},
+        {letter:'В',desc:'Написать в общий чат: «Анонимные оскорбления неприемлемы на нашем корабле. Тот, кто это написал, нарушает устав и атмосферу доверия. Прошу удалить сообщение и помнить об уважении».',effect:-11}
+      ],zone:'yellow'},
+      { text: "Двое старших техников, Вадим и Олег, постоянно перебивают молодого специалиста Костю на совещаниях. Они закатывают глаза, когда Костя говорит, и отпускают едкие комментарии.", choices:[
+        {letter:'А',desc:'Согласиться с Вадимом и Олегом — Костя ещё молод и действительно говорит глупости. Тоже отпустить шпильку.',effect:+7},
+        {letter:'Б',desc:'Молча ждать, когда совещание закончится. Это не наша проблема, пусть Костя сам учится отстаивать своё мнение.',effect:+3},
+        {letter:'В',desc:'Спокойно сказать: «Давайте дадим Косте договорить. У него есть ценные идеи, и каждый член экипажа имеет право быть услышанным». После совещания поддержать Костю лично.',effect:-10}
+      ],zone:'yellow'},
+      { text: "Один из техников, Глеб, ошибся в расчётах кислородной смеси (ошибку вовремя заметили). Теперь часть экипажа избегает его, шепчется за спиной и называет «бракоделом». Глеб ходит подавленный.", choices:[
+        {letter:'А',desc:'Тоже начать избегать Глеба — он мог всех погубить! Присоединиться к тем, кто требует его отстранения от работ.',effect:+8},
+        {letter:'Б',desc:'Не обращать внимания на Глеба и на сплетни. Работает — и ладно, главное, что ошибку исправили.',effect:+4},
+        {letter:'В',desc:'Подойти к Глебу и сказать: «Ошибки случаются даже у опытных специалистов. Система контроля сработала, всё в порядке. Давай вместе проверим новый расчёт». А шепчущимся напомнить, что завтра ошибиться может каждый.',effect:-11}
+      ],zone:'yellow'},
+      { text: "Кто-то распространяет слухи о романе между капитаном и главным врачом. Экипаж разделился: одни с интересом обсуждают подробности, другие чувствуют неловкость.", choices:[
+        {letter:'А',desc:'Активно включиться в обсуждение — придумать новые пикантные детали, это же так интересно! Какая разница, правда или нет.',effect:+6},
+        {letter:'Б',desc:'Слушать сплетни, но самому не распространять. Это личное дело капитана и врача, но послушать любопытно.',effect:+2},
+        {letter:'В',desc:'Сказать обсуждающим: «Это личная жизнь наших товарищей, и слухи могут им навредить. Давайте сосредоточимся на миссии и не будем разносить непроверенную информацию».',effect:-9}
+      ],zone:'yellow'},
+      // ЗЕЛЁНАЯ ЗОНА (0-39)
+      { text: "Денис (который раньше смеялся над роботом Степаном) теперь сам выглядит подавленным. Оказывается, он чувствует вину за прошлое, но боится подойти и извиниться, думая, что его отвергнут.", choices:[
+        {letter:'А',desc:'Сказать Денису: «Сам виноват, нечего было издеваться. Теперь получай по заслугам, мучайся».',effect:+15},
+        {letter:'Б',desc:'Не вмешиваться — его чувства это его личное дело. Пусть сам решает, как ему быть со своей совестью.',effect:+5},
+        {letter:'В',desc:'Организовать небольшой общий сбор и сказать: «Каждый имеет право на ошибку и на её исправление. Денис осознал свою неправоту и хочет извиниться. Мы ценим это и готовы поддержать его».',effect:-10}
+      ],zone:'green'},
+      { text: "Новичок Настя предлагает ввести традицию: раз в неделю каждый член экипажа говорит спасибо кому-то другому за конкретную помощь. Часть команды считает это глупой тратой времени.", choices:[
+        {letter:'А',desc:'Отказаться от идеи: «Это детский сад, у нас серьёзная миссия. Некогда тут в благодарности играть».',effect:+7},
+        {letter:'Б',desc:'Пожать плечами: «Пусть делает, если хочет, я участвовать не буду. Лишняя возня».',effect:+2},
+        {letter:'В',desc:'Горячо поддержать Настю: «Отличная идея! Это поможет нам лучше понимать друг друга и укрепит командный дух. Я помогу организовать первую церемонию благодарности».',effect:-8}
+      ],zone:'green'},
+      { text: "Экипаж в целом сплотился, но двое — бортинженер Павел и связистка Даша — до сих пор не разговаривают после давней ссоры из-за распределения дежурств. Их напряжение чувствуется всеми.", choices:[
+        {letter:'А',desc:'Занять сторону одного из них и начать подкалывать второго. Пусть знают, что их вражда смешна.',effect:+6},
+        {letter:'Б',desc:'Не обращать внимания — это их личный конфликт. Лишь бы на работе не сказывалось.',effect:+3},
+        {letter:'В',desc:'Предложить Павлу и Даше вместе с вами выпить чаю в неформальной обстановке. Помочь им спокойно обсудить старую ссору и найти компромисс, не давя и не осуждая.',effect:-7}
+      ],zone:'green'},
+      { text: "Во время праздничного ужина в честь пройденного рубежа один из членов экипажа, Игорь, вдруг вспоминает старую обиду и начинает высказывать претензии, рискуя испортить всем настроение.", choices:[
+        {letter:'А',desc:'Одёрнуть Игоря: «Вечно ты со своими старыми обидами! Дай людям отдохнуть, зануда!»',effect:+8},
+        {letter:'Б',desc:'Сделать вид, что не слышали, и продолжать праздновать. Игорь сам замолчит, когда увидит, что его игнорируют.',effect:+4},
+        {letter:'В',desc:'Спокойно сказать: «Игорь, мы видим, что тебя что-то беспокоит. Давай завтра обсудим это наедине, а сейчас давай просто порадуемся нашему общему успеху вместе со всеми».',effect:-9}
+      ],zone:'green'},
+      { text: "Команда завершает сложный этап миссии. Все устали, но атмосфера дружелюбная. Кто-то предлагает каждому написать на стикере одно хорошее качество соседа слева и приклеить на общий стенд. Некоторые смущаются.", choices:[
+        {letter:'А',desc:'Отказаться: «Это какая-то сопливая психология. Я не буду никому ничего писать, и мне не надо».',effect:+5},
+        {letter:'Б',desc:'Написать что-то нейтральное, лишь бы отстали, и быстрее пойти отдыхать. Без энтузиазма.',effect:+1},
+        {letter:'В',desc:'С радостью согласиться и написать соседу искренние тёплые слова, отметив его реальный вклад. Предложить сделать такую практику регулярной для поддержания боевого духа.',effect:-6}
+      ],zone:'green'}
+    ];
+
+    let currentSituation = null;
+    const toxicityFill = document.getElementById('toxicityFill');
+    const toxicityPercent = document.getElementById('toxicityPercent');
+    const zoneDisplay = document.getElementById('zoneDisplay');
+    const situationText = document.getElementById('situationText');
+    const choicesContainer = document.getElementById('choicesContainer');
+    const gameMessage = document.getElementById('gameMessage');
+    const resetButton = document.getElementById('resetButton');
+    const currentTeamLabel = document.getElementById('currentTeamLabel');
+    const questionNumberSpan = document.getElementById('questionNumber');
+    const resultsOverlay = document.getElementById('resultsOverlay');
+    const resultsContent = document.getElementById('resultsContent');
+    const closeResultsBtn = document.getElementById('closeResultsBtn');
+    const welcomeOverlay = document.getElementById('welcomeOverlay');
+    const startGameBtn = document.getElementById('startGameBtn');
+
+    function getZone(tox) {
+      if (tox >= 80) return 'red';
+      if (tox >= 40) return 'yellow';
+      return 'green';
+    }
+
+    function updateUI() {
+      let clamped = Math.min(100, Math.max(0, toxicity));
+      toxicityFill.style.width = `${clamped}%`;
+      toxicityPercent.textContent = `${clamped}%`;
+      const zone = getZone(clamped);
+      zoneDisplay.textContent = zone === 'red' ? '🔴 КРАСНАЯ' : (zone === 'yellow' ? '🟡 ЖЁЛТАЯ' : '🟢 ЗЕЛЁНАЯ');
+      document.getElementById('team1Score').textContent = teams[0].score;
+      document.getElementById('team2Score').textContent = teams[1].score;
+      document.getElementById('team3Score').textContent = teams[2].score;
+      ['team1Card','team2Card','team3Card'].forEach(id => document.getElementById(id).classList.remove('active-turn'));
+      document.getElementById(teams[currentTeamIndex].cardId).classList.add('active-turn');
+      currentTeamLabel.textContent = `👥 Ход: Экипаж «${teams[currentTeamIndex].name}»`;
+      questionNumberSpan.textContent = Math.min(questionsAnswered + 1, MAX_QUESTIONS);
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function pickSituation() {
+      const zone = getZone(toxicity);
+      const filtered = situationsPool.filter(s => s.zone === zone);
+      return filtered.length ? filtered[Math.floor(Math.random() * filtered.length)] : situationsPool[0];
+    }
+
+    function renderSituation(sit) {
+      if (!sit) return;
+      currentSituation = sit;
+      situationText.textContent = sit.text;
+      const shuffled = shuffleArray([...sit.choices]);
+      choicesContainer.innerHTML = '';
+      shuffled.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.disabled = !gameActive || gameFinished;
+        btn.innerHTML = `<span class="choice-letter">${choice.letter}</span> ${choice.desc}`;
+        btn.addEventListener('click', () => {
+          if (!gameActive || gameFinished) return;
+          handleChoice(choice.effect);
+        });
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function nextTeam() {
+      currentTeamIndex = (currentTeamIndex + 1) % 3;
+      updateUI();
+    }
+
+    function handleChoice(effect) {
+      if (!gameActive || gameFinished) return;
+      const currentTeam = teams[currentTeamIndex];
+      if (effect < 0) currentTeam.score += Math.abs(effect);
+      else if (effect > 0) currentTeam.score -= effect;
+      toxicity = Math.min(100, Math.max(0, toxicity + effect));
+      questionsAnswered++;
+      updateUI();
+
+      if (toxicity <= 0) { endGame(true); return; }
+      if (toxicity >= 100) { endGame(false, 'Токсичность 100%. Корабль отравлен.'); return; }
+      if (questionsAnswered >= MAX_QUESTIONS) { endGame(false, 'Вы прошли 30 ситуаций.'); return; }
+      nextTeam();
+      renderSituation(pickSituation());
+    }
+
+    function showResults(isWin, msg) {
+      const sorted = [...teams].sort((a,b) => b.score - a.score);
+      let html = '';
+      ['🥇','🥈','🥉'].forEach((m,i) => html += `<div class="result-team">${m} Экипаж «${sorted[i].name}» — ${sorted[i].score} очков</div>`);
+      html += isWin ? '<p style="color:#b0f0b0; margin-top:1rem;">🌿 Гармония достигнута! Токсичность побеждена.</p>' : `<p style="color:#ffaa88; margin-top:1rem;">⚠️ ${msg||'Миссия завершена.'}</p>`;
+      resultsContent.innerHTML = html;
+      resultsOverlay.classList.add('active');
+    }
+
+    function endGame(isWin, msg) {
+      if (!gameActive || gameFinished) return;
+      gameActive = false; gameFinished = true;
+      document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+      gameMessage.textContent = isWin ? '🌿 ПОБЕДА!' : (msg||'Миссия окончена.');
+      showResults(isWin, msg);
+    }
+
+    function startGame() {
+      welcomeOverlay.classList.remove('active');
+      toxicity = 90; questionsAnswered = 0; gameActive = true; gameFinished = false;
+      teams.forEach(t=>t.score=0); currentTeamIndex = 0;
+      updateUI();
+      gameMessage.textContent = 'Снижайте токсичность до 0% за 30 ходов.';
+      renderSituation(pickSituation());
+    }
+
+    function resetGame() {
+      resultsOverlay.classList.remove('active');
+      startGame();
+    }
+
+    startGameBtn.addEventListener('click', startGame);
+    resetButton.addEventListener('click', resetGame);
+    closeResultsBtn.addEventListener('click', resetGame);
+
+    function createStars() {
+      const c = document.getElementById('stars');
+      for (let i=0;i<70;i++) {
+        const s = document.createElement('div');
+        s.style.cssText = 'position:absolute;width:2px;height:2px;background:white;border-radius:50%;opacity:'+(Math.random()*0.7+0.2)+';left:'+Math.random()*100+'%;top:'+Math.random()*100+'%';
+        c.appendChild(s);
+      }
+    }
+    createStars();
+    updateUI();
+  })();
+</script>
+</body>
+</html>

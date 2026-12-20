@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бюро находок Профессора Всезнайки</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+    background: linear-gradient(135deg, #ff6b9d 0%, #c44dff 50%, #667eea 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    color: #333;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  body::before {
+    width: 400px; height: 400px;
+    background: #ffd93d;
+    top: -100px; left: -100px;
+    animation: blob1 12s ease-in-out infinite;
+  }
+
+  body::after {
+    width: 350px; height: 350px;
+    background: #6bffd3;
+    bottom: -100px; right: -80px;
+    animation: blob2 14s ease-in-out infinite;
+  }
+
+  @keyframes blob1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(80px, 60px) scale(1.2); }
+  }
+
+  @keyframes blob2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-70px, -50px) scale(1.15); }
+  }
+
+  .game {
+    background: #fff;
+    border-radius: 30px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.35),
+                0 0 0 6px rgba(255,255,255,0.5);
+    width: 100%;
+    max-width: 880px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .game::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg,
+      #ff6b6b, #ffa94d, #ffd93d, #6bff8f,
+      #4dd0ff, #6b8fff, #c44dff, #ff6b9d);
+    background-size: 200% 100%;
+    animation: rainbow 4s linear infinite;
+  }
+
+  @keyframes rainbow {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 27px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #ff6b9d, #c44dff, #667eea);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+
+  /* ===== СЛАЙДЫ ИСТОРИИ ===== */
+  .slide {
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .slide-scene {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 0;
+  }
+
+  /* ===== СПЛОШНОЕ ОКНО ДИАЛОГА ===== */
+  .dialogue-box {
+    display: flex;
+    align-items: stretch;
+    gap: 22px;
+    background: linear-gradient(135deg, #f0f4ff, #e0f7ff);
+    border-radius: 25px;
+    padding: 26px;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 30px rgba(102,126,234,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dialogue-box::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,217,61,0.12) 0%, transparent 70%);
+    animation: rotate 25s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .images-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .prof-image {
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+    object-fit: cover;
+    position: relative;
+    z-index: 1;
+    border-radius: 25px;
+  }
+
+  .prof-image.full-height {
+    width: 200px;
+    height: auto;
+    align-self: stretch;
+    min-height: 100%;
+    object-fit: cover;
+    border-radius: 25px;
+  }
+
+  .prof-image.small {
+    width: 80px;
+    height: 80px;
+  }
+
+  .extra-image {
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+    animation: float 3s ease-in-out infinite 0.5s;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+    object-fit: cover;
+    border-radius: 25px;
+  }
+
+  .vzhik-image {
+    width: 130px;
+    height: 130px;
+    flex-shrink: 0;
+    animation: shakeIdle 2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px rgba(255,107,107,0.25));
+    object-fit: cover;
+    position: relative;
+    z-index: 1;
+    border-radius: 25px;
+  }
+
+  .vzhik-image.duo {
+    width: 90px;
+    height: 90px;
+    display: block;
+    margin: 0 auto 8px;
+    border-radius: 20px;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+  }
+
+  @keyframes shakeIdle {
+    0%, 100% { transform: rotate(-6deg) scale(1); }
+    50% { transform: rotate(6deg) scale(1.05); }
+  }
+
+  .dialogue-content {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .dialogue-name {
+    font-weight: 900;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #667eea;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dialogue-text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #444;
+  }
+
+  .dialogue-text p {
+    margin-bottom: 12px;
+  }
+
+  .dialogue-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .dialogue-text b { color: #667eea; }
+
+  .character-scene {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(135deg, #fff0f8, #f0f4ff);
+    border-radius: 25px;
+    padding: 24px;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 30px rgba(102,126,234,0.2);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .character-scene.villain {
+    background: linear-gradient(135deg, #fff5e0, #ffe0e0);
+    box-shadow: 0 10px 30px rgba(255,107,107,0.25);
+  }
+
+  .character-scene.professor {
+    background: linear-gradient(135deg, #f0f4ff, #e0f7ff);
+    box-shadow: 0 10px 30px rgba(102,126,234,0.25);
+  }
+
+  .speech {
+    flex: 1;
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px 22px;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    font-size: 16px;
+    line-height: 1.6;
+    color: #444;
+  }
+
+  .speech::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 30px;
+    border: 12px solid transparent;
+    border-right-color: #fff;
+  }
+
+  .speech-name {
+    font-weight: 900;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #c44dff;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .character-scene.villain .speech-name { color: #ff6b6b; }
+  .character-scene.professor .speech-name { color: #667eea; }
+
+  .speech b { color: #c44dff; }
+  .character-scene.villain .speech b { color: #ff6b6b; }
+  .character-scene.professor .speech b { color: #667eea; }
+
+  .vs-scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 20px;
+    background: linear-gradient(135deg, #fff0f8, #fff5e0);
+    border-radius: 25px;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 30px rgba(196,77,255,0.2);
+  }
+
+  .duo-character {
+    text-align: center;
+    flex: 1;
+    max-width: 200px;
+  }
+
+  .duo-avatar {
+    font-size: 80px;
+    display: block;
+    margin: 0 auto 8px;
+    filter: drop-shadow(0 8px 15px rgba(0,0,0,0.15));
+  }
+
+  .duo-avatar.prof {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .duo-name {
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #c44dff;
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 12px;
+    display: inline-block;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  }
+
+  .clash {
+    font-size: 48px;
+    animation: clashPulse 0.8s ease-in-out infinite;
+    align-self: center;
+  }
+
+  @keyframes clashPulse {
+    0%, 100% { transform: scale(1) rotate(-10deg); }
+    50% { transform: scale(1.3) rotate(10deg); }
+  }
+
+  .slide-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0 18px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e0d0f0;
+    transition: all 0.3s;
+  }
+
+  .dot.active {
+    background: linear-gradient(135deg, #ff6b9d, #c44dff);
+    width: 32px;
+    border-radius: 6px;
+    box-shadow: 0 3px 10px rgba(196,77,255,0.4);
+  }
+
+  .dot.done {
+    background: #c44dff;
+  }
+
+  .slide-nav {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-main {
+    flex: 1;
+    display: block;
+    background: linear-gradient(135deg, #ff6b9d, #c44dff, #667eea);
+    color: #fff;
+    border: none;
+    border-radius: 18px;
+    padding: 18px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.25s;
+    box-shadow: 0 6px 0 rgba(118,75,162,0.6),
+                0 10px 25px rgba(196,77,255,0.4);
+    letter-spacing: 0.5px;
+  }
+
+  .btn-main:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 rgba(118,75,162,0.6),
+                0 15px 35px rgba(196,77,255,0.55);
+  }
+
+  .btn-main:active {
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 rgba(118,75,162,0.6);
+  }
+
+  .btn-back {
+    background: linear-gradient(135deg, #b0b8d0, #8f97b0);
+    box-shadow: 0 6px 0 rgba(80,90,120,0.6),
+                0 10px 25px rgba(120,130,160,0.3);
+    flex: 0 0 auto;
+    padding: 18px 26px;
+    font-size: 18px;
+  }
+
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #fff5f8, #f0f4ff);
+    border-radius: 18px;
+    padding: 12px 20px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    color: #555;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 2px solid #ffd6e8;
+  }
+
+  .status span { color: #c44dff; font-weight: 900; }
+
+  .category-badge {
+    background: linear-gradient(135deg, #ff6b9d, #c44dff);
+    color: #fff !important;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: 0 4px 12px rgba(196,77,255,0.4);
+    animation: badgePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .keys-row {
+    display: flex;
+    gap: 4px;
+    font-size: 18px;
+  }
+
+  .key-item {
+    opacity: 0.25;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: grayscale(1);
+  }
+
+  .key-item.earned {
+    opacity: 1;
+    filter: grayscale(0);
+    animation: keyPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes keyPop {
+    0% { transform: scale(0) rotate(-180deg); }
+    60% { transform: scale(1.4) rotate(20deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .progress-bar {
+    height: 14px;
+    background: #f0f0f5;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    border: 2px solid #fff;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.08);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg,
+      #ff6b6b, #ffa94d, #ffd93d, #6bff8f, #4dd0ff, #6b8fff, #c44dff);
+    background-size: 200% 100%;
+    width: 0%;
+    transition: width 0.5s ease;
+    border-radius: 10px;
+    animation: rainbow 3s linear infinite;
+  }
+
+  .task-box {
+    background: linear-gradient(135deg, #fff9c4 0%, #ffe082 50%, #ffcc80 100%);
+    border-radius: 25px;
+    padding: 28px 22px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px rgba(255,193,7,0.35),
+                inset 0 -6px 0 rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+    border: 3px solid #fff;
+  }
+
+  .task-box::before {
+    content: '✨';
+    position: absolute;
+    top: 12px; left: 18px;
+    font-size: 22px;
+    animation: sparkle 2s ease-in-out infinite;
+  }
+
+  .task-box::after {
+    content: '✨';
+    position: absolute;
+    bottom: 12px; right: 18px;
+    font-size: 22px;
+    animation: sparkle 2s ease-in-out infinite 1s;
+  }
+
+  @keyframes sparkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+  }
+
+  .task-hint {
+    font-size: 13px;
+    color: #a06000;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+  }
+
+  .task-emoji {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 10px;
+    animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.15));
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0) rotate(-180deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .task-text {
+    font-size: 22px;
+    font-weight: 900;
+    color: #6d4c00;
+    line-height: 1.4;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.7);
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .answer-btn {
+    background: #fff;
+    border: 3px solid #c44dff;
+    border-radius: 18px;
+    padding: 16px 12px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #764ba2;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-family: inherit;
+    line-height: 1.3;
+    box-shadow: 0 4px 0 rgba(196,77,255,0.25);
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ff6b9d, #c44dff);
+    color: #fff;
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(196,77,255,0.45),
+                0 4px 0 rgba(118,75,162,0.5);
+    border-color: #ff6b9d;
+  }
+
+  .answer-btn:active:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(196,77,255,0.4);
+  }
+
+  .answer-btn:disabled { cursor: default; }
+
+  .answer-btn.correct {
+    background: linear-gradient(135deg, #6bff8f, #27ae60) !important;
+    border-color: #27ae60 !important;
+    color: #fff !important;
+    box-shadow: 0 4px 0 #1e8449, 0 0 25px rgba(39,174,96,0.6) !important;
+    animation: correctPulse 0.6s ease;
+  }
+
+  @keyframes correctPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .answer-btn.wrong {
+    background: linear-gradient(135deg, #ff8a8a, #e74c3c) !important;
+    border-color: #e74c3c !important;
+    color: #fff !important;
+    box-shadow: 0 4px 0 #a93226 !important;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 900;
+    min-height: 30px;
+    margin-bottom: 15px;
+    transition: all 0.3s;
+    line-height: 1.4;
+  }
+
+  .feedback.good {
+    color: #27ae60;
+    animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .feedback.bad {
+    color: #e74c3c;
+    animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fade 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(15px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .hall-card {
+    background: linear-gradient(135deg, #f0f4ff, #fff0f8);
+    border-radius: 25px;
+    padding: 28px 24px;
+    text-align: center;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 30px rgba(102,126,234,0.25);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hall-image {
+    width: 100px;
+    height: 100px;
+    display: block;
+    margin: 0 auto 12px;
+    animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    object-fit: cover;
+    border-radius: 20px;
+    filter: drop-shadow(0 8px 15px rgba(0,0,0,0.15));
+  }
+
+  .between-image {
+    width: 130px;
+    height: 130px;
+    display: block;
+    margin: 0 auto 12px;
+    animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    object-fit: cover;
+    border-radius: 20px;
+    filter: drop-shadow(0 8px 15px rgba(0,0,0,0.15));
+  }
+
+  .hall-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #764ba2;
+    margin-bottom: 12px;
+  }
+
+  .hall-desc {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #555;
+    background: rgba(255,255,255,0.7);
+    border-radius: 15px;
+    padding: 14px 18px;
+    margin-bottom: 15px;
+  }
+
+  .hall-desc b { color: #c44dff; }
+
+  /* ===== ФИНАЛЬНЫЕ ЭКРАНЫ ===== */
+  .final-emoji {
+    font-size: 110px;
+    text-align: center;
+    display: block;
+    animation: float 2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+  }
+
+  .final-title {
+    text-align: center;
+    font-size: 27px;
+    margin: 15px 0;
+    background: linear-gradient(135deg, #ff6b9d, #c44dff, #667eea);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+  }
+
+  .final-subtitle {
+    text-align: center;
+    font-size: 18px;
+    color: #555;
+    margin-bottom: 22px;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+
+  /* ОДНА широкая картинка с ключами */
+  .keys-final-wide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 24px 0;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .keys-final-wide img {
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    max-height: 160px;
+    object-fit: contain;
+    border-radius: 18px;
+    filter: drop-shadow(0 10px 25px rgba(255,193,7,0.55));
+  }
+
+  .congrats-big {
+    text-align: center;
+    font-size: 48px;
+    font-weight: 900;
+    margin: 20px 0;
+    background: linear-gradient(135deg, #ff6b9d, #ffd93d, #c44dff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: badgePulse 2s ease-in-out infinite;
+    letter-spacing: 2px;
+  }
+
+  .try-professions {
+    background: linear-gradient(135deg, #fff9c4, #ffe082, #ffcc80);
+    border-radius: 25px;
+    padding: 30px 28px;
+    margin: 20px 0;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 30px rgba(255,193,7,0.35);
+    text-align: center;
+  }
+
+  .try-professions .try-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #6d4c00;
+    margin-bottom: 18px;
+  }
+
+  .try-professions .try-text {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #5a3d00;
+    margin-bottom: 18px;
+  }
+
+  .prof-emoji-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .prof-emoji-item {
+    background: #fff;
+    border-radius: 20px;
+    padding: 14px 18px;
+    font-size: 40px;
+    box-shadow: 0 6px 0 rgba(196,77,255,0.2),
+                0 10px 20px rgba(0,0,0,0.08);
+    transition: transform 0.25s;
+    cursor: default;
+  }
+
+  .prof-emoji-item:hover {
+    transform: translateY(-6px) rotate(-5deg);
+  }
+
+  @media (max-width: 520px) {
+    .answers { grid-template-columns: 1fr; }
+    .task-emoji { font-size: 60px; }
+    .hall-image { width: 80px; height: 80px; }
+    .between-image { width: 100px; height: 100px; }
+    .task-text { font-size: 18px; }
+    h1 { font-size: 20px; }
+    .game { padding: 20px; border-radius: 22px; }
+    .status { font-size: 12px; padding: 10px 14px; }
+    .category-badge { font-size: 11px; padding: 5px 12px; }
+    .prof-image { width: 100px; height: 100px; }
+    .prof-image.full-height { width: 120px; }
+    .extra-image { width: 100px; height: 100px; }
+    .vzhik-image { width: 90px; height: 90px; }
+    .speech { font-size: 14px; padding: 14px 16px; }
+    .hall-title { font-size: 20px; }
+    .keys-row { font-size: 15px; }
+    .duo-avatar { font-size: 60px; }
+    .duo-avatar.prof { width: 70px; height: 70px; }
+    .vzhik-image.duo { width: 70px; height: 70px; }
+    .character-scene { flex-direction: column; text-align: center; padding: 18px; }
+    .speech::before { display: none; }
+    .dialogue-box { flex-direction: column; text-align: center; padding: 20px; }
+    .dialogue-text { font-size: 14px; }
+    .dialogue-name { justify-content: center; }
+    .images-column { flex-direction: row; justify-content: center; }
+    .prof-image.full-height { align-self: center; min-height: auto; height: 120px; }
+    .congrats-big { font-size: 34px; }
+    .keys-final-wide img { max-height: 110px; }
+    .try-professions .try-title { font-size: 20px; }
+    .try-professions .try-text { font-size: 15px; }
+    .prof-emoji-item { font-size: 32px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+
+  <!-- СЛАЙД 1 -->
+  <div class="screen active" id="screen-slide1">
+    <div class="slide">
+      <div class="slide-scene">
+        <div class="dialogue-box">
+          <div class="images-column">
+            <img class="prof-image"
+                 src="https://psv4.vkuserphoto.ru/s/v1/d2/vv6i_qDaRhJfqO5dkfA10JHHcgKPfztjS0PBVevpowsxePV4fGHk-4yECmVWpjQDMMmiQQV57iqKMvPCJOwlD7Slyu4j51qXoqZRBjYaDZ84To8obApFsN-KbqsGgQyFXPm2lomwfy0O/image-sq-1024x1024-1790363439039-0.png"
+                 alt="Профессор Всезнайка">
+            <img class="extra-image"
+                 src="https://psv4.vkuserphoto.ru/s/v1/d2/OkGNxOJTdY6QAkIQsOOYW_BbcqYyMuXRYXmEqJSDiWfW3qlYyHgUSkMRscLiQoHGy7QsiTxlF4ZmIwdFWXBEQuFLwK19IBRGex2Yyo9OIFtL4ymgfeOOycCc--xhHwMwqKQyzaRhkDkg/image-sq-1024x1024-1790364739963-1.png"
+                 alt="Профи-сканер">
+          </div>
+          <div class="dialogue-content">
+            <div class="dialogue-name">🔬 Профессор Всезнайка</div>
+            <div class="dialogue-text">
+              <p><b>Здравствуйте, юные друзья!</b> Меня зовут Профессор Всезнайка. Я живу в удивительном городе <b>Мастерград</b>, где каждый житель — настоящий мастер своего дела!</p>
+              <p>Я изобрёл чудо-машину — <b>«Профи-сканер»</b>! Она умеет определять профессию любого человека по его вещам. С её помощью в Мастерграде всегда царил порядок.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <button class="btn-main" onclick="showSlide(2)">Дальше ➡️</button>
+    </div>
+  </div>
+
+  <!-- СЛАЙД 2 -->
+  <div class="screen" id="screen-slide2">
+    <div class="slide">
+      <div class="slide-scene">
+        <div class="vs-scene">
+          <div class="duo-character">
+            <img class="duo-avatar prof"
+                 src="https://psv4.vkuserphoto.ru/s/v1/d2/lH9r888taHQdAcDHMXQRF1tHAie0D03Cn7mOVpcEx57rqIVZ_irjMg3w9aF45Yprps4_omOuDLSOk6vv4fzq5cm3LIjcy1An_GKXJz7SYEpcvRCUtHHfJA1ifDh5sed-KzWEJMhHED9H/image-sq-1024x1024-1790364558728-0.png"
+                 alt="Профессор Всезнайка">
+            <div class="duo-name">🔬 Профессор</div>
+          </div>
+          <div class="clash">⚡</div>
+          <div class="duo-character">
+            <img class="vzhik-image duo"
+                 src="https://psv4.vkuserphoto.ru/s/v1/d2/NCIlatwO2Q-_sqODrOTH7XQK0crsK3aBlkaImDG6k9zdd4UvqlNJ8mmZ0REWE4jX3Vvfg8PLOoe2e8gOkBT_Bps3R66KAx-RcGP7W_4j6uH9Rom5HFZu3Nlb4I8TqzcIK8Q0DEBQOnaH/image-sq-1024x1024-1790365743743-1.png"
+                 alt="Вжик">
+            <div class="duo-name">🌪️ Вжик</div>
+          </div>
+        </div>
+
+        <div class="character-scene villain">
+          <img class="vzhik-image"
+               src="https://psv4.vkuserphoto.ru/s/v1/d2/NCIlatwO2Q-_sqODrOTH7XQK0crsK3aBlkaImDG6k9zdd4UvqlNJ8mmZ0REWE4jX3Vvfg8PLOoe2e8gOkBT_Bps3R66KAx-RcGP7W_4j6uH9Rom5HFZu3Nlb4I8TqzcIK8Q0DEBQOnaH/image-sq-1024x1024-1790365743743-1.png"
+               alt="Вжик">
+          <div class="speech">
+            <div class="speech-name">🌪️ Озорной ветер Вжик</div>
+            <b>Хи-хи-хи!</b> Привет-привет, ребята! Я — озорной ветер <b>Вжик</b>! И я обожаю шалить! Сегодня я ворвался в лабораторию Профессора, <b>перевернул все ящики</b> и перепутал вещи из четырёх волшебных сундуков! Теперь никто не знает, <b>где чьи инструменты</b>! А ещё... ой! Кажется, я случайно сломал Профи-сканер! <b>Ха-ха-ха!</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-dots">
+        <span class="dot done"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-main btn-back" onclick="showSlide(1)">⬅️</button>
+        <button class="btn-main" onclick="showSlide(3)">Дальше ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- СЛАЙД 3 -->
+  <div class="screen" id="screen-slide3">
+    <div class="slide">
+      <div class="slide-scene">
+        <div class="dialogue-box">
+          <img class="prof-image full-height"
+               src="https://psv4.vkuserphoto.ru/s/v1/d2/vv6i_qDaRhJfqO5dkfA10JHHcgKPfztjS0PBVevpowsxePV4fGHk-4yECmVWpjQDMMmiQQV57iqKMvPCJOwlD7Slyu4j51qXoqZRBjYaDZ84To8obApFsN-KbqsGgQyFXPm2lomwfy0O/image-sq-1024x1024-1790363439039-0.png"
+               alt="Профессор Всезнайка">
+          <div class="dialogue-content">
+            <div class="dialogue-name">🔬 Профессор Всезнайка</div>
+            <div class="dialogue-text">
+              <p><b>Не беда, друзья!</b> Я знаю, как всё исправить. Нужно пройти по <b>4 залам Бюро находок</b> и разобраться, где чья профессия.</p>
+              <p>За каждый разобранный сундук вы получите <b>волшебный ключ 🔑</b>. Соберите все <b>4 ключа</b> — и мы починим Профи-сканер, и в Мастерграде снова воцарится порядок!</p>
+              <p>А хитрый Вжик спрятал в сундуках <b>сложные задания</b>. Но я уверен — вы справитесь! Вперёд, юные детективы!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-dots">
+        <span class="dot done"></span>
+        <span class="dot done"></span>
+        <span class="dot active"></span>
+      </div>
+
+      <div class="slide-nav">
+        <button class="btn-main btn-back" onclick="showSlide(2)">⬅️</button>
+        <button class="btn-main" onclick="startGame()">🚀 Начать расследование</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ЗАЛА -->
+  <div class="screen" id="screen-hall">
+    <div class="hall-card">
+      <img class="hall-image" id="hall-image" src="" alt="Сундук">
+      <div class="hall-title" id="hall-title">Сундук «Угадай по предмету»</div>
+      <div class="hall-desc" id="hall-desc"></div>
+    </div>
+
+    <div class="character-scene professor">
+      <img class="prof-image small"
+           src="https://psv4.vkuserphoto.ru/s/v1/d2/Q3OdmftwrjVr5-4zCh87AJGtfTnM2A96-IZu1tT1M0zKPkny1vrmgSCqJ96p-zOrRCGUfg3u4n7zV37m6d-wUV2ZPFuPpqJHkqjjdd8xd0vJv7ttxHQei90nk8hpJcDrHZ5yoSG2r1s4/Bez_zagolovka.png"
+           alt="Профессор Всезнайка">
+      <div class="speech">
+        <div class="speech-name">🔬 Профессор Всезнайка</div>
+        <span id="hall-prof-text">Начнём с первого сундука!</span>
+      </div>
+    </div>
+
+    <div class="slide-nav" style="margin-top:16px;">
+      <button class="btn-main" onclick="enterHall()">🔓 Открыть сундук</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ИГРЫ -->
+  <div class="screen" id="screen-game">
+    <div class="status">
+      <div>Задание: <span id="q-num">1</span> / <span id="q-total">20</span></div>
+      <div class="category-badge" id="cat-badge">🧰 Угадай по предмету</div>
+      <div>Очки: <span id="score">0</span></div>
+      <div class="keys-row" id="keys-row">
+        <span class="key-item" data-key="0">🔑</span>
+        <span class="key-item" data-key="1">🔑</span>
+        <span class="key-item" data-key="2">🔑</span>
+        <span class="key-item" data-key="3">🔑</span>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="task-box">
+      <div class="task-hint" id="task-hint">Что это за предмет?</div>
+      <span class="task-emoji" id="task-emoji">🍳</span>
+      <div class="task-text" id="task-text">Поварёшка</div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+
+  <!-- ЭКРАН МЕЖДУ ЗАЛАМИ -->
+  <div class="screen" id="screen-between">
+    <div class="hall-card">
+      <img class="between-image" id="between-image" src="" alt="Ключ">
+      <div class="hall-title" id="between-title">Вы получили ключ!</div>
+      <div class="hall-desc" id="between-desc">
+        Сундук разобран! Ещё один ключ в вашей связке.
+      </div>
+    </div>
+
+    <div class="character-scene villain">
+      <img class="vzhik-image"
+           src="https://psv4.vkuserphoto.ru/s/v1/d2/NCIlatwO2Q-_sqODrOTH7XQK0crsK3aBlkaImDG6k9zdd4UvqlNJ8mmZ0REWE4jX3Vvfg8PLOoe2e8gOkBT_Bps3R66KAx-RcGP7W_4j6uH9Rom5HFZu3Nlb4I8TqzcIK8Q0DEBQOnaH/image-sq-1024x1024-1790365743743-1.png"
+           alt="Вжик">
+      <div class="speech">
+        <div class="speech-name">🌪️ Озорной ветер Вжик</div>
+        <span id="between-villain-text">Ой-ой! Вы справились?! Но дальше будет сложнее!</span>
+      </div>
+    </div>
+
+    <div class="slide-nav" style="margin-top:16px;">
+      <button class="btn-main" onclick="nextHall()">➡️ Идти дальше</button>
+    </div>
+  </div>
+
+  <!-- ФИНАЛ 1: БЛАГОДАРНОСТЬ -->
+  <div class="screen" id="screen-final-thanks">
+    <span class="final-emoji">🏆</span>
+    <h2 class="final-title">Профи-сканер починен!</h2>
+
+    <div class="character-scene professor">
+      <img class="prof-image small"
+           src="https://psv4.vkuserphoto.ru/s/v1/d2/BKKP_5j0mHkQPvbYil56_LFb7Dk_Qvx6vp0U2c5nWmsrCg-FVW8uNHeyhSB683VF1sZNcO6QQ0jEbKDHZGb3yxzB9Jn5Ka1Woi3c6IQQNpqjqfLYkgO5zx6o6vGKLrnY36-EDz_XFiEV/image-sq-1024x1024-1790363439039-0.png"
+           alt="Профессор Всезнайка">
+      <div class="speech">
+        <div class="speech-name">🔬 Профессор Всезнайка</div>
+        <span id="final-prof-text">Спасибо вам, юные детективы!</span>
+      </div>
+    </div>
+
+    <div class="character-scene villain">
+      <img class="vzhik-image"
+           src="https://psv4.vkuserphoto.ru/s/v1/d2/NCIlatwO2Q-_sqODrOTH7XQK0crsK3aBlkaImDG6k9zdd4UvqlNJ8mmZ0REWE4jX3Vvfg8PLOoe2e8gOkBT_Bps3R66KAx-RcGP7W_4j6uH9Rom5HFZu3Nlb4I8TqzcIK8Q0DEBQOnaH/image-sq-1024x1024-1790365743743-1.png"
+           alt="Вжик">
+      <div class="speech">
+        <div class="speech-name">🌪️ Озорной ветер Вжик</div>
+        <span id="final-villain-text">Ладно, вы победили!</span>
+      </div>
+    </div>
+
+    <div class="slide-nav">
+      <button class="btn-main" onclick="showScreen('screen-final-congrats')">Дальше ➡️</button>
+    </div>
+  </div>
+
+  <!-- ФИНАЛ 2: МОЛОДЦЫ — ОДНА ШИРОКАЯ КАРТИНКА С КЛЮЧАМИ -->
+  <div class="screen" id="screen-final-congrats">
+    <span class="final-emoji">🎉</span>
+    <div class="congrats-big">МОЛОДЦЫ!</div>
+    <p class="final-subtitle">Вы прошли все 4 зала Бюро находок<br>и собрали все волшебные ключи!</p>
+
+    <!-- ОДНА широкая картинка с ключами -->
+    <div class="keys-final-wide">
+      <img src="https://psv4.vkuserphoto.ru/s/v1/d2/E5hbkVYB7oi5adWxMWSxyVFdH8ZRKdZx4lSYej6o3SiySOr8hm4fAvkQNZbxa5x_l1pmXRhRgGP8uO9UlrBS-X2fkUBmhFKepxCci1CGfWhgAeaCiTGpbJ5lkwhmuln7H1hFZV4VfCZt/image-history-1790370322966-9ypbej.png" alt="Все собранные ключи">
+    </div>
+
+    <div class="character-scene professor">
+      <img class="prof-image small"
+           src="https://psv4.vkuserphoto.ru/s/v1/d2/BKKP_5j0mHkQPvbYil56_LFb7Dk_Qvx6vp0U2c5nWmsrCg-FVW8uNHeyhSB683VF1sZNcO6QQ0jEbKDHZGb3yxzB9Jn5Ka1Woi3c6IQQNpqjqfLYkgO5zx6o6vGKLrnY36-EDz_XFiEV/image-sq-1024x1024-1790363439039-0.png"
+           alt="Профессор Всезнайка">
+      <div class="speech">
+        <div class="speech-name">🔬 Профессор Всезнайка</div>
+        Вы отлично справились с заданиями! В Мастерграде снова порядок, а мой Профи-сканер снова работает!
+      </div>
+    </div>
+
+    <div class="slide-nav">
+      <button class="btn-main" onclick="showScreen('screen-final-try')">Дальше ➡️</button>
+    </div>
+  </div>
+
+  <!-- ФИНАЛ 3: ПОПРОБУЙ СЕБЯ -->
+  <div class="screen" id="screen-final-try">
+    <span class="final-emoji">🚀</span>
+    <h2 class="final-title">А теперь — попробуйте себя!</h2>
+
+    <div class="try-professions">
+      <div class="try-title">🌟 Почувствуйте себя в этих профессиях!</div>
+      <div class="try-text">
+        Попробуйте представить себя на месте настоящих мастеров:
+        <b>приготовьте обед</b> как повар, <b>полечите куклу</b> как врач,
+        <b>постройте дом</b> из кубиков как строитель,
+        <b>нарисуйте картину</b> как художник!
+      </div>
+
+      <div class="prof-emoji-row">
+        <div class="prof-emoji-item">👨‍🍳</div>
+        <div class="prof-emoji-item">👩‍⚕️</div>
+        <div class="prof-emoji-item">👷</div>
+        <div class="prof-emoji-item">🎨</div>
+        <div class="prof-emoji-item">👮</div>
+        <div class="prof-emoji-item">✈️</div>
+        <div class="prof-emoji-item">🚒</div>
+        <div class="prof-emoji-item">📚</div>
+      </div>
+    </div>
+
+    <div class="character-scene professor">
+      <img class="prof-image small"
+           src="https://psv4.vkuserphoto.ru/s/v1/d2/BKKP_5j0mHkQPvbYil56_LFb7Dk_Qvx6vp0U2c5nWmsrCg-FVW8uNHeyhSB683VF1sZNcO6QQ0jEbKDHZGb3yxzB9Jn5Ka1Woi3c6IQQNpqjqfLYkgO5zx6o6vGKLrnY36-EDz_XFiEV/image-sq-1024x1024-1790363439039-0.png"
+           alt="Профессор Всезнайка">
+      <div class="speech">
+        <div class="speech-name">🔬 Профессор Всезнайка</div>
+        Попробуйте разные профессии — вдруг одна из них станет вашей любимой!
+      </div>
+    </div>
+
+    <div class="slide-nav">
+      <button class="btn-main" onclick="restartGame()">🔁 Пройти заново</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   ДАННЫЕ: 4 ЗАЛА ПО 5 ЗАДАНИЙ = 20 ЗАДАНИЙ
+   ========================================================= */
+const halls = [
+  {
+    title: "Сундук «Угадай по предмету»",
+    category: "🧰 Угадай по предмету",
+    image: "https://psv4.vkuserphoto.ru/s/v1/d2/pJG7UfQ1Up0Wq-gHQRZJ0jViMtf7NBinjK1cVi8qdRwXJemBDI9dnH7OY2cGfsA3b4sOIv8ULFdzUrs9CGbtIxufjngNXbmg8CA33r4dC3hg74SpVk6V6KjWgdYQRdoBofz-WJQaEhI6/image-sq-1024x1024-1790365195657-0.png",
+    keyImage: "https://psv4.vkuserphoto.ru/s/v1/d2/fM4SHZ1Q4rM7tYBbpBDi_JwgtBciIVBqOtLnRT6G4N9rBuPEdDpBlvHCLlOB1Pj_11C5P3GRH6a_p6arvDfSHD2HFaXueMr4ESKOzKJLaAQiborByCZIwu9Arqdlw64AF7ZtlwdWl9Ey/image-sq-1024x1024-1790366882753-0.png",
+    desc: "В первом сундуке лежат <b>разные вещи</b>. Вжик перепутал их так, что никто не может понять, кому они принадлежат. Помогите определить профессию по каждому предмету!",
+    profIntro: "Начнём с первого сундука! Здесь лежат вещи из разных профессий.",
+    villainAfter: "Ой-ой! Вы справились?! Но дальше будет сложнее!",
+    tasks: [
+      { hint: "Какой профессии принадлежит предмет?", emoji: "🍳", text: "Поварёшка", correct: "Повар", options: ["Повар", "Полицейский", "Художник", "Врач"] },
+      { hint: "Какой профессии принадлежит предмет?", emoji: "🌡️", text: "Градусник", correct: "Врач", options: ["Строитель", "Врач", "Парикмахер", "Пилот"] },
+      { hint: "Какой профессии принадлежит предмет?", emoji: "🖌️", text: "Рулон обоев и валик", correct: "Маляр", options: ["Полицейский", "Водитель", "Маляр", "Врач"] },
+      { hint: "🤔 Хитрый вопрос! Подумайте внимательно", emoji: "🪡", text: "Иголка с ниткой и напёрсток", correct: "Швея", options: ["Врач", "Швея", "Художник", "Учитель"] },
+      { hint: "🤔 Хитрый вопрос! Подумайте внимательно", emoji: "🪓", text: "Топор и рубанок", correct: "Плотник", options: ["Пожарный", "Полицейский", "Плотник", "Дворник"] }
+    ]
+  },
+  {
+    title: "Сундук «Кто что делает?»",
+    category: "🎭 Кто что делает?",
+    image: "https://psv4.vkuserphoto.ru/s/v1/d2/_Erj0X-i6Daj-GTzxntDFv8_Z2CTxggEOc-I4m1H4-gdh_nFljzVOb2x-Kz7-fmecPppjWxYpxdf3LLVCZgMCdmzDWBJv5gMf-W1H_Kk7ixmDVXI5wMuIzYeECCfMm2IGoakxSXEykD3/image-sq-1024x1024-1790367141447-0.png",
+    keyImage: "https://psv4.vkuserphoto.ru/s/v1/d2/fTSy7BaFNndjjU_fhRMwi1fJxoWyrM11s_EhCMra3TxiTGxGP159ZT83qScB9d23sqs4GvyGkZVyunrycSRRAn3vn7IG0W-ECFt0WuJj92NrvIlappQzxb8Q_8c_SRq5xiSF_00aGgSA/image-sq-1024x1024-1790367602037-0.png",
+    desc: "В этом сундуке — <b>волшебный диктофон</b>. Он записал фразы разных людей. Угадайте, человек какой профессии так говорит!",
+    profIntro: "Второй сундук! Здесь мы услышим голоса разных мастеров.",
+    villainAfter: "Ха! А вот эти фразы вы точно не угадаете!",
+    tasks: [
+      { hint: "Человек какой профессии так говорит?", emoji: "🗣️", text: "«Откройте рот и скажите: „А-а-а!“»", correct: "Врач", options: ["Учитель", "Врач", "Повар", "Водитель"] },
+      { hint: "Человек какой профессии так говорит?", emoji: "🗣️", text: "«Ваше домашнее задание на странице 45»", correct: "Учитель", options: ["Учитель", "Полицейский", "Парикмахер", "Пилот"] },
+      { hint: "Человек какой профессии так говорит?", emoji: "🗣️", text: "«Сегодня я подстригу вас покороче»", correct: "Парикмахер", options: ["Швея", "Повар", "Парикмахер", "Маляр"] },
+      { hint: "🤔 Хитрый вопрос! Подумайте внимательно", emoji: "🗣️", text: "«Взлетаем! Пристегните ремни»", correct: "Пилот", options: ["Водитель автобуса", "Пилот", "Машинист", "Капитан"] },
+      { hint: "🤔 Хитрый вопрос! Подумайте внимательно", emoji: "🗣️", text: "«Следующая станция — „Площадь Мира“»", correct: "Машинист метро", options: ["Пилот", "Водитель такси", "Машинист метро", "Кондуктор"] }
+    ]
+  },
+  {
+    title: "Сундук «Где работает?»",
+    category: "🏢 Где работает?",
+    image: "https://psv4.vkuserphoto.ru/s/v1/d2/l9k45_zBxrmj-odKdvh_gCUnHrDSFwCNkCSKyDVPtCFmgXCzBJwcus90fp_plv8QZ2A_SOcfMX11s07uhZtZee66x7TrGuihDKIPqtWzfMrWZI9XnGROmPrNcXVv2cmnToQDrdaNpLjb/image-sq-1024x1024-1790369258578-0.png",
+    keyImage: "https://psv4.vkuserphoto.ru/s/v1/d2/cbK72HAeOLQ7hVBU9hjqbtEYH1uUVQvr7J2XSRUXPMy9XBbciFsCcIqRgHkCQEudNLksH0OFJ_R3W_1ZVC_tWSMdy0tibcmRk0JvIuQJcmwL1JMvGfs3mrOmBtIlMU3FiJe5ttZeaoNO/image-sq-1024x1024-1790369590302-0.png",
+    desc: "В этом сундуке — <b>карта Мастерграда</b>. Вжик стёр названия зданий! Помогите вспомнить, где работают разные мастера.",
+    profIntro: "Третий сундук! Здесь лежит карта нашего города.",
+    villainAfter: "Ну и ладно! Всё равно в следующем сундуке вам не справиться!",
+    tasks: [
+      { hint: "Определите место работы", emoji: "🍽️", text: "Где работает повар?", correct: "На кухне", options: ["В школе", "На кухне", "В аптеке", "В гараже"] },
+      { hint: "Определите место работы", emoji: "🚒", text: "Где работает пожарный?", correct: "В пожарной части", options: ["В библиотеке", "В пожарной части", "В ателье", "В цирке"] },
+      { hint: "Определите место работы", emoji: "📚", text: "Где работает библиотекарь?", correct: "В библиотеке", options: ["В библиотеке", "На стройке", "В самолёте", "В больнице"] },
+      { hint: "🤔 Хитрый вопрос! Подумайте внимательно", emoji: "🐬", text: "Где работает тренер дельфинов?", correct: "В дельфинарии", options: ["В зоопарке", "В дельфинарии", "В аквариуме", "В цирке"] },
+      { hint: "🤔 Хитрый вопрос! Подумайте внимательно", emoji: "🚀", text: "Где работает космонавт?", correct: "На космической станции", options: ["В аэропорту", "На космической станции", "В обсерватории", "В порту"] }
+    ]
+  },
+  {
+    title: "Сундук «Собери профессию»",
+    category: "🧩 Собери профессию",
+    image: "https://psv4.vkuserphoto.ru/s/v1/d2/JB9zGTB36TEOQ7CojDGs5H5BpVf9psiSf7gT6g6J0OX2rXxeoZ-C3YZ8MYlXtOBf3e8YVrhX5Ft3nIgaQVKmvz9De8MiYru7oL-wZbn_3Fh4ooV8np9bicUM8wtiKpExaS_rFK7d3_2K/image-sq-1024x1024-1790369716085-0.png",
+    keyImage: "https://psv4.vkuserphoto.ru/s/v1/d2/E12sWnyd417TlWyik0PygC0oyKycyEOAmd_uh8PbkzgRU8zehcAntu2xYUS0Tqr4FcqaBQoww4KMu-qgOk7GTxmLZjRShEb5mWYmtB8Qf7c4VHA1BrMV3qf1Jq_-k2kWJhMs_dbvODOr/image-sq-1024x1024-1790369881241-0.png",
+    desc: "В последнем сундуке — <b>настоящие ребусы</b>! Вжик перепутал части слов. Соберите профессию из двух частей — но будьте внимательны!",
+    profIntro: "Последний, четвёртый сундук! Здесь самые сложные ребусы — соберите профессию из двух частей.",
+    villainAfter: "НЕ-Е-ЕТ! Вы собрали все ключи! Но я ещё вернусь!",
+    tasks: [
+      { hint: "🧩 РЕБУС: соедините две части", emoji: "🐟 ➕ 🎣", text: "«Рыба» + «Ловить» = ?", correct: "Рыбак", options: ["Рыбак", "Повар", "Пловец", "Моряк"] },
+      { hint: "🧩 РЕБУС: соедините две части", emoji: "📚 ➕ 🏠", text: "«Книга» + «Хранить» = ?", correct: "Библиотекарь", options: ["Библиотекарь", "Учитель", "Писатель", "Продавец"] },
+      { hint: "🧩 РЕБУС: соедините две части", emoji: "🌳 ➕ 🪚", text: "«Дерево» + «Пилить» = ?", correct: "Плотник", options: ["Плотник", "Лесник", "Строитель", "Столяр"] },
+      { hint: "🤔 СЛОЖНЫЙ РЕБУС! Подумайте внимательно", emoji: "🧵 ➕ 👗", text: "«Ткань» + «Шить» = ?", correct: "Швея", options: ["Швея", "Портной", "Модельер", "Вязальщица"] },
+      { hint: "🤔 СЛОЖНЫЙ РЕБУС! Подумайте внимательно", emoji: "💊 ➕ 🏪", text: "«Лекарство» + «Продавать» = ?", correct: "Аптекарь", options: ["Аптекарь", "Врач", "Медсестра", "Продавец"] }
+    ]
+  }
+];
+
+/* =========================================================
+   СОСТОЯНИЕ
+   ========================================================= */
+let currentHall = 0;
+let currentTaskInHall = 0;
+let totalAnswered = 0;
+let score = 0;
+let answered = false;
+let keysEarned = 0;
+
+const TOTAL_TASKS = halls.reduce((s, h) => s + h.tasks.length, 0);
+
+/* =========================================================
+   ЭЛЕМЕНТЫ
+   ========================================================= */
+const el = {
+  qNum:      document.getElementById('q-num'),
+  qTotal:    document.getElementById('q-total'),
+  score:     document.getElementById('score'),
+  progress:  document.getElementById('progress'),
+  catBadge:  document.getElementById('cat-badge'),
+  taskHint:  document.getElementById('task-hint'),
+  taskEmoji: document.getElementById('task-emoji'),
+  taskText:  document.getElementById('task-text'),
+  feedback:  document.getElementById('feedback'),
+  answers:   document.getElementById('answers'),
+  keysRow:   document.getElementById('keys-row'),
+  hallImage: document.getElementById('hall-image'),
+  hallTitle:  document.getElementById('hall-title'),
+  hallDesc:   document.getElementById('hall-desc'),
+  hallProfText: document.getElementById('hall-prof-text'),
+  betweenImage: document.getElementById('between-image'),
+  betweenTitle: document.getElementById('between-title'),
+  betweenDesc:  document.getElementById('between-desc'),
+  betweenVillainText: document.getElementById('between-villain-text'),
+};
+
+/* =========================================================
+   ЭКРАНЫ
+   ========================================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showSlide(n) {
+  showScreen('screen-slide' + n);
+}
+
+/* =========================================================
+   СТАРТ ИГРЫ
+   ========================================================= */
+function startGame() {
+  currentHall = 0;
+  currentTaskInHall = 0;
+  totalAnswered = 0;
+  score = 0;
+  answered = false;
+  keysEarned = 0;
+
+  el.qTotal.textContent = TOTAL_TASKS;
+  el.score.textContent = 0;
+  el.keysRow.querySelectorAll('.key-item').forEach(k => k.classList.remove('earned'));
+
+  showHallIntro();
+}
+
+/* =========================================================
+   ЗАСТАВКА ЗАЛА
+   ========================================================= */
+function showHallIntro() {
+  const h = halls[currentHall];
+  el.hallImage.src = h.image;
+  el.hallImage.alt = h.title;
+  el.hallTitle.textContent = h.title;
+  el.hallDesc.innerHTML = h.desc;
+  el.hallProfText.textContent = h.profIntro;
+
+  el.hallImage.style.animation = 'none';
+  void el.hallImage.offsetWidth;
+  el.hallImage.style.animation = 'pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+  showScreen('screen-hall');
+}
+
+/* =========================================================
+   ВХОД В ЗАЛ
+   ========================================================= */
+function enterHall() {
+  currentTaskInHall = 0;
+  showScreen('screen-game');
+  loadTask();
+}
+
+/* =========================================================
+   ЗАГРУЗКА ЗАДАНИЯ
+   ========================================================= */
+function loadTask() {
+  answered = false;
+  const h = halls[currentHall];
+  const t = h.tasks[currentTaskInHall];
+
+  el.qNum.textContent = totalAnswered + 1;
+  el.catBadge.textContent = h.category;
+  el.taskHint.textContent = t.hint;
+  el.taskEmoji.textContent = t.emoji;
+  el.taskText.textContent = t.text;
+
+  el.feedback.textContent = '';
+  el.feedback.className = 'feedback';
+
+  el.taskEmoji.style.animation = 'none';
+  void el.taskEmoji.offsetWidth;
+  el.taskEmoji.style.animation = 'pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+  el.progress.style.width = (totalAnswered / TOTAL_TASKS * 100) + '%';
+
+  el.answers.innerHTML = '';
+  t.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(btn, opt, t.correct);
+    el.answers.appendChild(btn);
+  });
+}
+
+/* =========================================================
+   ПРОВЕРКА ОТВЕТА
+   ========================================================= */
+function checkAnswer(btn, chosen, correct) {
+  if (answered) return;
+  answered = true;
+
+  const buttons = el.answers.querySelectorAll('.answer-btn');
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+  });
+
+  if (chosen === correct) {
+    score += 10;
+    el.score.textContent = score;
+    el.feedback.textContent = '✅ Верно! Отличная работа!';
+    el.feedback.className = 'feedback good';
+  } else {
+    btn.classList.add('wrong');
+    el.feedback.textContent = '❌ Ой! Правильный ответ: ' + correct;
+    el.feedback.className = 'feedback bad';
+  }
+
+  totalAnswered++;
+
+  setTimeout(() => {
+    currentTaskInHall++;
+    if (currentTaskInHall < halls[currentHall].tasks.length) {
+      loadTask();
+    } else {
+      endHall();
+    }
+  }, 1600);
+}
+
+/* =========================================================
+   ЗАЛ ПРОЙДЕН
+   ========================================================= */
+function endHall() {
+  const keyEl = el.keysRow.querySelector(`.key-item[data-key="${keysEarned}"]`);
+  if (keyEl) keyEl.classList.add('earned');
+
+  const h = halls[currentHall];
+  el.betweenTitle.textContent = `Зал ${currentHall + 1} пройден! Получен ключ!`;
+  el.betweenDesc.innerHTML = `Вы разобрали сундук <b>«${h.category}»</b>. В вашей связке уже <b>${keysEarned + 1} из ${halls.length}</b> ключей!`;
+  el.betweenVillainText.textContent = h.villainAfter;
+
+  el.betweenImage.src = h.keyImage;
+  el.betweenImage.alt = 'Ключ зала ' + (currentHall + 1);
+
+  el.betweenImage.style.animation = 'none';
+  void el.betweenImage.offsetWidth;
+  el.betweenImage.style.animation = 'pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+  keysEarned++;
+
+  showScreen('screen-between');
+}
+
+/* =========================================================
+   СЛЕДУЮЩИЙ ЗАЛ
+   ========================================================= */
+function nextHall() {
+  currentHall++;
+  if (currentHall < halls.length) {
+    showHallIntro();
+  } else {
+    finishGame();
+  }
+}
+
+/* =========================================================
+   ФИНАЛ
+   ========================================================= */
+function finishGame() {
+  el.progress.style.width = '100%';
+
+  const max = TOTAL_TASKS * 10;
+
+  let profText, villainText;
+  if (score === max) {
+    profText = 'Невероятно! Вы ответили на все вопросы без ошибок! Профи-сканер работает идеально! Вы — настоящие герои Мастерграда!';
+    villainText = 'Как?! Ни одной ошибки?! Ладно, ладно, вы лучшие детективы! Я улетаю... но обещаю вернуться!';
+  } else if (score >= max * 0.8) {
+    profText = 'Замечательно! Профи-сканер снова работает! Спасибо вам, юные детективы, за помощь!';
+    villainText = 'Хм! Вы почти справились! Но в следующий раз я придумаю что-нибудь похитрее!';
+  } else if (score >= max * 0.5) {
+    profText = 'Спасибо, друзья! Вы помогли мне разобрать большинство сундуков. Профи-сканер работает!';
+    villainText = 'Хи-хи! Ну, вы старались! Но я всё равно пошалил немного!';
+  } else {
+    profText = 'Не переживайте, юные друзья! Даже детективы иногда ошибаются. Главное — вы старались!';
+    villainText = 'Ура-а-а! Я снова всех запутал! Но вы не сдавайтесь — попробуйте ещё разок!';
+  }
+
+  document.getElementById('final-prof-text').textContent = profText;
+  document.getElementById('final-villain-text').textContent = villainText;
+
+  showScreen('screen-final-thanks');
+}
+
+/* =========================================================
+   РЕСТАРТ
+   ========================================================= */
+function restartGame() {
+  showSlide(1);
+}
+</script>
+
+</body>
+</html>

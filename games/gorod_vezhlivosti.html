@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спасение Города Вежливости</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@600;700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+  body { font-family: 'Nunito', sans-serif; user-select: none; -webkit-user-select: none; }
+  .font-magic { font-family: 'Comfortaa', cursive; }
+  .font-script { font-family: 'Caveat', cursive; }
+  .sky-gradient { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #4338ca 70%, #6366f1 100%); }
+  .hero-btn { transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 6px 0 rgba(0,0,0,0.25), 0 10px 15px rgba(0,0,0,0.15); }
+  .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 rgba(0,0,0,0.25), 0 14px 20px rgba(0,0,0,0.2); }
+  .hero-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.25), 0 4px 6px rgba(0,0,0,0.15); }
+  .quest-card { background: rgba(255,255,255,0.98); box-shadow: 0 20px 45px rgba(0,0,0,0.4); border: 4px solid #f59e0b; }
+  .dark-card { background: rgba(15,23,42,0.97); box-shadow: 0 20px 45px rgba(0,0,0,0.6); border: 4px solid #e11d48; }
+  .shake-anim { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-3px, 0, 0); }
+    20%, 80% { transform: translate3d(5px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
+  }
+  .boss-glow { animation: bossPulse 2s infinite ease-in-out; }
+  @keyframes bossPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(225,29,72,0.4); }
+    50% { box-shadow: 0 0 45px rgba(244,63,94,0.85); }
+  }
+  .scene-img-wrap {
+    width: 100%; max-width: 640px; margin: 0 auto 1.25rem auto;
+    border: 4px solid #f59e0b; border-radius: 1.5rem; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45); background: #f8fafc;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .scene-img-wrap img { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: contain; background: #fff; }
+
+  .video-embed-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto 1.25rem auto;
+    border: 5px solid #f59e0b;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+    background: #000;
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+  .video-embed-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .hero-portrait {
+    width: 76px; height: 76px; flex-shrink: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 3px solid #f59e0b;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    background: #fff;
+  }
+  .hero-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-portrait.dark { border-color: #e11d48; }
+
+  .numbered-list { counter-reset: polite-counter; list-style: none; padding-left: 0; }
+  .numbered-list li { counter-increment: polite-counter; position: relative; padding-left: 3rem; margin-bottom: 0.75rem; font-weight: 600; color: #1e293b; font-size: 0.95rem; line-height: 1.5; }
+  .numbered-list li::before { content: counter(polite-counter); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; box-shadow: 0 3px 0 rgba(0,0,0,0.2); }
+
+  .inner-progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; border: 2px solid #cbd5e1; }
+  .inner-progress-fill { height: 100%; background: linear-gradient(90deg,#34d399,#10b981,#059669); border-radius: 999px; transition: width 0.5s; }
+
+  .floor-flags { display: flex; flex-direction: column-reverse; gap: 4px; align-items: center; }
+  .floor-flag { width: 2.5rem; height: 0.75rem; border-radius: 4px; background: #e2e8f0; border: 1px solid #94a3b8; transition: background 0.3s; }
+  .floor-flag.filled { background: linear-gradient(90deg,#34d399,#10b981); border-color: #059669; }
+
+  .train-track { background: linear-gradient(180deg,#f1f5f9,#e2e8f0); border: 3px solid #94a3b8; border-radius: 1.25rem; padding: 1rem; position: relative; overflow-x: auto; }
+  .train-track::after { content: ''; position: absolute; left: 1rem; right: 1rem; top: 50%; height: 6px; background: repeating-linear-gradient(90deg,#64748b 0 8px, transparent 8px 16px); transform: translateY(-50%); }
+  .train-stations { display: flex; gap: 0.5rem; align-items: center; position: relative; z-index: 2; min-width: max-content; }
+  .train-station { width: 3rem; height: 3rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1rem; border: 3px solid #94a3b8; background: #f8fafc; color: #475569; flex-shrink: 0; transition: all 0.3s; }
+  .train-station.done { background: linear-gradient(135deg,#34d399,#10b981); border-color: #059669; color: white; box-shadow: 0 0 12px rgba(52,211,153,0.6); }
+  .train-station.current { background: #fbbf24; border-color: #d97706; color: white; animation: stationPulse 1.2s infinite; }
+  @keyframes stationPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.7); } 50% { box-shadow: 0 0 0 12px rgba(251,191,36,0); } }
+
+  .mirror-frame { background: linear-gradient(135deg,#c7d2fe,#a5b4fc,#818cf8); border: 6px solid #a78bfa; border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; padding: 0.5rem; box-shadow: 0 15px 40px rgba(99,102,241,0.5), inset 0 0 30px rgba(255,255,255,0.5); }
+  .mirror-inner { background: linear-gradient(160deg,#f5f3ff,#ede9fe,#ddd6fe); border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; padding: 1.25rem; text-align: center; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+
+  .bridge-visual { display: flex; align-items: flex-end; justify-content: center; gap: 3px; background: linear-gradient(180deg, transparent 55%, #7dd3fc 55%, #0ea5e9 100%); border-radius: 1rem; padding: 1rem 0.5rem 0.5rem 0.5rem; min-height: 80px; border: 3px solid #0284c7; position: relative; overflow: hidden; }
+  .bridge-plank { width: 2.4rem; height: 0.9rem; background: #e2e8f0; border: 2px solid #94a3b8; border-radius: 4px; transition: all 0.3s; align-self: flex-start; margin-top: 0.25rem; }
+  .bridge-plank.built { background: linear-gradient(180deg,#d97706,#92400e); border-color: #78350f; box-shadow: 0 3px 0 rgba(0,0,0,0.3); }
+
+  .villain-hp-bar { width: 100%; height: 20px; background: #e2e8f0; border-radius: 999px; padding: 2px; border: 2px solid #cbd5e1; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+  .villain-hp-fill { height: 100%; background: linear-gradient(90deg,#dc2626,#f43f5e,#a855f7); border-radius: 999px; transition: width 0.7s; }
+
+  @media print {
+    body * { visibility: hidden !important; }
+    #printableCertificate, #printableCertificate * { visibility: visible !important; }
+    #printableCertificate { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important; border: 14px double #b45309 !important; box-shadow: none !important; background: #fffdf5 !important; z-index: 999999 !important; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="sky-gradient min-h-screen text-slate-800 flex flex-col justify-between overflow-x-hidden">
+
+<header class="relative z-30 w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-1 space-y-2">
+  <div id="topStatsPanel" class="hidden bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-400 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center space-x-2 sm:space-x-3">
+      <span class="text-2xl sm:text-3xl">🛡️</span>
+      <div>
+        <div class="text-[10px] sm:text-xs uppercase font-extrabold tracking-wider text-indigo-900">Битва за Вежливость</div>
+        <div id="towerBadgeName" class="font-magic font-bold text-amber-700 text-xs sm:text-base">Испытание</div>
+      </div>
+    </div>
+
+    <div class="flex-1 min-w-[150px] max-w-md mx-auto">
+      <div class="flex justify-between items-center text-xs font-black text-slate-700 mb-1">
+        <span class="flex items-center gap-1 text-rose-700">😈 Злые чары Ругателя:</span>
+        <span id="villainHpText" class="text-rose-600 font-extrabold">100%</span>
+      </div>
+      <div class="villain-hp-bar">
+        <div id="villainHpFill" class="villain-hp-fill" style="width:100%;"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-2 sm:space-x-3 ml-auto">
+      <button id="audioBtn" onclick="toggleAudio()" class="w-10 h-10 rounded-xl bg-indigo-50 border-2 border-indigo-200 hover:bg-indigo-100 flex items-center justify-center text-xl transition active:scale-95 shadow-sm" title="Звук">🔊</button>
+    </div>
+  </div>
+</header>
+
+<main id="mainContainer" class="relative z-20 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-col justify-center">
+
+  <!-- ===== СЛАЙД 0: ПРИВЕТСТВИЕ ===== -->
+  <div id="slide0" class="slide-block flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-4 sm:p-7 max-w-4xl w-full text-center relative overflow-hidden">
+      <span class="inline-block bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">🎬 Добро пожаловать в игру!</span>
+      <h1 class="font-magic text-2xl sm:text-4xl font-black text-indigo-950 mb-3 leading-tight">Спасение Города Вежливости</h1>
+      <p class="text-slate-600 font-semibold text-sm sm:text-base mb-4 max-w-2xl mx-auto">Посмотрите приветственное видео, а затем отправляйтесь в путь — пройдите 4 испытания и спасите город!</p>
+
+      <div class="video-embed-wrap">
+        <iframe src="https://vk.ru/video_ext.php?oid=1102027881&id=456239017&hash=5f714544d5fe409c" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" frameborder="0" allowfullscreen></iframe>
+      </div>
+
+      <button onclick="nextSlide(1)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">Начать приключение! 🚀</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 1: ЗАВЯЗКА ===== -->
+  <div id="slide1" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-5 sm:p-8 max-w-3xl w-full text-center relative overflow-hidden">
+      <div class="scene-img-wrap">
+        <img src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/qX1rFpSjor0veODrFBkuQnQcFCBbqa0KA6fzDONRcN6DXW9p22d2-SfdZ2nSU1EURx-3JFZmwdSfQo3nXYxH_LD_Mza1jQ.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,540x295,640x349,720x393,1080x589,1280x698,1408x768&from=bu&u=VGeSyez1PLnt5NEHG6znQoc_dYVLLKL4hmFzmaywTos&cs=1280x0" alt="Волшебник Слов">
+      </div>
+      <span class="inline-block bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-2">Начало путешествия</span>
+      <h1 class="font-magic text-2xl sm:text-4xl font-black text-indigo-950 mb-3 leading-tight">Спасение Города Вежливости!</h1>
+      <div class="bg-amber-50 border-2 border-amber-300 p-4 sm:p-5 rounded-2xl text-left mb-6 shadow-sm">
+        <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов обращается к вам:</div>
+        <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">«Здравствуйте, юные друзья! Наш Город погрузился в сумрак. Злой Колдун Ругатель заколдовал жителей: они забыли волшебные слова, спорят и грубят друг другу. Четыре испытания отделяют нас от победы. Пройдите их все — и чары падут! Следите за шкалой злых чар: с каждым правильным ответом она уменьшается!»</p>
+      </div>
+      <button onclick="nextSlide(2)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">В путь! Спасти Город! 🚀</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 2: РУГАТЕЛЬ ===== -->
+  <div id="slide2" class="slide-block hidden flex flex-col items-center">
+    <div class="dark-card rounded-3xl p-5 sm:p-8 max-w-3xl w-full text-center relative overflow-hidden boss-glow">
+      <div class="scene-img-wrap" style="border-color:#e11d48;">
+        <img src="https://sun9-62.vkuserphoto.ru/s/v1/ig2/BeM1jx0ViZMNMjstyu74xCcngj-1ao0WFaG223QzYLhmJh13GIfibiiIi2nax9IeHwdcLcfcYeduNeUGyi9EBeTSLtMCXg.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&u=9sQioH29Z2Y9QlFZR4D8WBU5yAg_WcfyvBl_PN2dch8&cs=1280x0" alt="Колдун Ругатель">
+      </div>
+      <span class="inline-block bg-rose-900 text-rose-200 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-2">Угроза над городом</span>
+      <h2 class="font-magic text-2xl sm:text-3xl font-black text-rose-400 mb-2">«Ха-ха-ха! Вежливость уничтожена!»</h2>
+      <div class="bg-slate-800/90 border-2 border-rose-500 p-4 sm:p-5 rounded-2xl text-left mb-6 shadow-inner">
+        <div class="text-xs font-bold text-rose-400 uppercase mb-1">😈 Ругатель злорадствует:</div>
+        <p class="text-slate-200 text-base font-semibold leading-relaxed">«Я спрятал свою силу в четырёх местах! Наверху экрана вы видите шкалу — это сила моих чар. Ваши правильные ответы будут её ослаблять. Но вам меня не одолеть!»</p>
+      </div>
+      <button onclick="nextSlide(3)" class="hero-btn bg-amber-500 hover:bg-amber-400 text-slate-900 font-black text-lg sm:text-xl px-8 py-3.5 rounded-2xl border-b-4 border-amber-700">Принять вызов! ⚡</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 3: ПРАВИЛА ===== -->
+  <div id="slide3" class="slide-block hidden">
+    <div class="quest-card rounded-3xl p-4 sm:p-8 max-w-4xl mx-auto">
+      <div class="text-center mb-5">
+        <span class="inline-block bg-amber-100 text-amber-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-2">📜 Правила игры</span>
+        <h2 class="font-magic text-2xl sm:text-4xl font-black text-indigo-950">Как спасти Город Вежливости</h2>
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 p-4 sm:p-5 rounded-2xl mb-4 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов объясняет правила:</div>
+            <ol class="numbered-list mt-2">
+              <li>Вас ждут <b>4 испытания</b>: 🏰 Башня Вежливых Слов, 🚂 Волшебный поезд, 🔮 Зеркало невежества, 🌉 Мост через реку Грубости.</li>
+              <li>Вверху экрана — <b>шкала урона «Злые чары Ругателя»</b>. Каждый правильный ответ уменьшает её. Когда шкала опустеет — Ругатель падёт!</li>
+              <li>Внутри каждого испытания несколько заданий. Отвечайте вместе, дружно!</li>
+              <li>Пройдите все испытания и победите Колдуна в финальной дуэли!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="nextSlide(4)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl px-8 sm:px-12 py-3.5 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">К испытанию 1! 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 4: ЗАСТАВКА БАШНИ 1 ===== -->
+  <div id="slide4" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-5 sm:p-8 max-w-3xl w-full text-center relative overflow-hidden">
+      <span class="inline-block bg-amber-100 text-amber-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">🏰 Испытание 1</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-amber-800 mb-3">🗣️ Башня Вежливых Слов</h2>
+
+      <div class="scene-img-wrap">
+        <img src="https://sun9-63.vkuserphoto.ru/s/v1/ig2/VZbZXib_CiWmGojk5nt9SIIVqJN6w3FuDUcX8ZIflvddjybsRBaYRZT1J8cYaRvJky2Ln48oycSIKn3R6a9aX_cA.jpg?quality=95&as=32x21,48x32,72x48,108x72,160x107,240x160,360x240,480x320,540x360,640x427,720x480,1080x720,1280x853,1440x960,1536x1024&from=bu&u=PSn227SmQgcvLXi1nR2HNWSmKad2-qB99vJRDhROkSQ&cs=1280x0" alt="Башня Вежливых Слов">
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 p-4 sm:p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов напутствует:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Первая башня хранит самые главные слова. Ругатель их крепко заколдовал. Разбейте его чары своими вежливыми ответами — и шкала его силы начнёт уменьшаться!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(5)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">Войти в башню ⬆️</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 5: БАШНЯ 1 — ЗАДАНИЯ ===== -->
+  <div id="slide5" class="slide-block hidden">
+    <div id="tower1Header"></div>
+    <div class="quest-card rounded-3xl p-4 sm:p-7 max-w-4xl mx-auto mt-3">
+      <div class="flex items-center justify-between border-b pb-2 mb-3 flex-wrap gap-2">
+        <span class="text-xs sm:text-sm font-black text-amber-700 uppercase bg-amber-100 px-3 py-1 rounded-full">🏰 Башня 1: Вежливые слова</span>
+        <span id="t1Counter" class="text-xs font-bold text-slate-500">Этаж 1 из 5</span>
+      </div>
+      <div class="mb-4"><div class="inner-progress-track"><div id="t1Progress" class="inner-progress-fill" style="width:0%"></div></div></div>
+      <div id="t1Body"></div>
+      <div id="t1Feedback" class="mt-4 p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 hidden text-sm font-bold text-center"></div>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 6: БЛАГОДАРНОСТЬ ПОСЛЕ БАШНИ 1 ===== -->
+  <div id="slide6" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-6 sm:p-10 max-w-3xl w-full text-center relative overflow-hidden">
+      <div class="text-6xl mb-3">🏆</div>
+      <span class="inline-block bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">Испытание 1 пройдено!</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-emerald-800 mb-4">🗣️ Башня Вежливых Слов пройдена!</h2>
+
+      <div class="scene-img-wrap">
+        <img src="https://sun9-50.vkuserphoto.ru/s/v1/ig2/774ORJklUPNb9MMR8CHh6-UNEEiO9h3dIOsObGl_34LdFvIujuUqwcsMwO_cQtpvnzfr2CmF3_wZdWY8yh2rPtHW.jpg?quality=95&as=32x21,48x32,72x48,108x72,160x107,240x160,360x240,480x320,540x360,640x427,720x480,1080x720,1280x853,1440x960,1536x1024&from=bu&u=vks5LYKclR5gU7dvpUjinQFcCBbXBtdVydSXHy4YYRk&cs=1280x0" alt="Башня Вежливых Слов пройдена">
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов благодарит вас:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Браво! Первое испытание позади! Волшебные слова снова звучат в городе. <b>Шкала силы Ругателя уменьшилась!</b> Впереди — Волшебный поезд вежливости. Спешите на перрон!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(7)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">К испытанию 2 ➡️</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 7: ЗАСТАВКА ПОЕЗДА ===== -->
+  <div id="slide7" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-5 sm:p-8 max-w-3xl w-full text-center relative overflow-hidden">
+      <span class="inline-block bg-pink-100 text-pink-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">🚂 Испытание 2</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-pink-800 mb-3">Волшебный поезд вежливости</h2>
+
+      <div class="scene-img-wrap" style="border-color:#ec4899;">
+        <img src="https://sun9-54.vkuserphoto.ru/s/v1/ig2/u53ie4n0xy4bAIYs7t-Qubw8qe7UGOECw_s_ck3tq7EtDIZSsG-RGwhAttUqHZ2cpYcb45JqG1eW2lyOg9OvbZzgKoErOg.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,540x295,640x349,720x393,1080x589,1280x698,1408x768&from=bu&u=EpxEfo9Ee22EJ3dFNzIsAZawkCFbsf6Larf69vKPOaE&cs=1280x0" alt="Волшебный поезд">
+      </div>
+
+      <div class="bg-pink-50 border-2 border-pink-300 p-4 sm:p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-pink-800 uppercase mb-1">🧙‍♂️ Волшебник Слов напутствует:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Этот поезд едет по маршруту вежливости. На каждой станции — своё задание. Отвечайте правильно, чтобы поезд шёл дальше! Пять станций — и мы прибудем в Добрый город!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(8)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">Сесть в поезд 🚂</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 8: ПОЕЗД — ЗАДАНИЯ ===== -->
+  <div id="slide8" class="slide-block hidden">
+    <div class="quest-card rounded-3xl p-4 sm:p-7 max-w-4xl mx-auto">
+      <div class="flex items-center justify-between border-b pb-2 mb-3 flex-wrap gap-2">
+        <span class="text-xs sm:text-sm font-black text-pink-700 uppercase bg-pink-100 px-3 py-1 rounded-full">🚂 Волшебный поезд вежливости</span>
+        <span id="trainCounter" class="text-xs font-bold text-slate-500">Станция 1 из 5</span>
+      </div>
+
+      <div class="train-track mb-4">
+        <div id="trainStations" class="train-stations"></div>
+      </div>
+
+      <div id="trainBody"></div>
+      <div id="trainFeedback" class="mt-4 p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 hidden text-sm font-bold text-center"></div>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 9: БЛАГОДАРНОСТЬ ПОСЛЕ ПОЕЗДА ===== -->
+  <div id="slide9" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-6 sm:p-10 max-w-3xl w-full text-center relative overflow-hidden">
+      <div class="text-6xl mb-3">🏆</div>
+      <span class="inline-block bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">Испытание 2 пройдено!</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-emerald-800 mb-4">🚂 Волшебный поезд прибыл в Добрый город!</h2>
+
+      <div class="scene-img-wrap" style="border-color:#ec4899;">
+        <img src="https://sun9-80.vkuserphoto.ru/s/v1/ig2/BmUMnAMz3Po1CRIkaHOJDGZ9nn5tDy0iX-saHrApW3BWT2M3zPq0d8FzKh0L1UFOG6n4EaDo0dNnK5d4Twnq9igRW5W47Q.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,512x279&from=bu&u=OS0HV3PcLiSp5_zAWohejO-AkRYxOpxHAJQ8m9q1RX0&cs=512x0" alt="Поезд прибыл в Добрый город">
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов благодарит вас:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Вы прошли все станции вежливости! Теперь люди снова желают друг другу доброго пути и уступают место. <b>Шкала Ругателя тает на глазах!</b> Нас ждёт Зеркало невежества. Идём!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(10)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">К испытанию 3 ➡️</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 10: ЗАСТАВКА ЗЕРКАЛА ===== -->
+  <div id="slide10" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-5 sm:p-8 max-w-3xl w-full text-center relative overflow-hidden">
+      <span class="inline-block bg-violet-100 text-violet-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">🔮 Испытание 3</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-violet-800 mb-3">Зеркало невежества</h2>
+
+      <div class="scene-img-wrap" style="border-color:#8b5cf6;">
+        <img src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/ZO6Zx5IEkxodMRpAv4q4PIKLcZcvYTEd025yjJ16WZ4wBMX4QKxp262pbSvIWhIfoB1jl0Daj9E2wnb3TDD4KK64vlJ4UA.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0" alt="Зеркало невежества">
+      </div>
+
+      <div class="bg-violet-50 border-2 border-violet-300 p-4 sm:p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait dark">
+            <img src="https://sun9-7.vkuserphoto.ru/s/v1/ig2/hJrIoONyY501dkgCnGugD8G3xobYjVCx9eOvBceiD7gbHIDPBSlBuK4PIeApovYchSAwD6TMpeCSLga4tsYZs7QY.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0" alt="Колдун Ругатель">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-rose-700 uppercase mb-1">😈 Ругатель предупреждает:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Это моё любимое Зеркало невежества! Оно показывает грубые отражения. Попробуйте-ка выбрать вежливые слова — посмотрим, хватит ли у вас доброты!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(11)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">Посмотреть в зеркало 🔮</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 11: ЗЕРКАЛО — ЗАДАНИЯ ===== -->
+  <div id="slide11" class="slide-block hidden">
+    <div class="quest-card rounded-3xl p-4 sm:p-7 max-w-4xl mx-auto">
+      <div class="flex items-center justify-between border-b pb-2 mb-3 flex-wrap gap-2">
+        <span class="text-xs sm:text-sm font-black text-violet-700 uppercase bg-violet-100 px-3 py-1 rounded-full">🔮 Зеркало невежества</span>
+        <span id="mirrorCounter" class="text-xs font-bold text-slate-500">Отражение 1 из 5</span>
+      </div>
+
+      <div class="mb-4"><div class="inner-progress-track"><div id="mirrorProgress" class="inner-progress-fill" style="width:0%"></div></div></div>
+      <div id="mirrorBody"></div>
+      <div id="mirrorFeedback" class="mt-4 p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 hidden text-sm font-bold text-center"></div>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 12: БЛАГОДАРНОСТЬ ПОСЛЕ ЗЕРКАЛА ===== -->
+  <div id="slide12" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-6 sm:p-10 max-w-3xl w-full text-center relative overflow-hidden">
+      <div class="text-6xl mb-3">🏆</div>
+      <span class="inline-block bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">Испытание 3 пройдено!</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-emerald-800 mb-4">🔮 Зеркало невежества разбито!</h2>
+
+      <div class="scene-img-wrap" style="border-color:#8b5cf6;">
+        <img src="https://sun9-64.vkuserphoto.ru/s/v1/ig2/V6k3JUxm6a5O7mBdXVzzJH1gJGQXSDn63KEDeqrCRqTqpsNqL9ByoM3FTw7laTJHOqHYzBGoEl8E2gZ7Lpjk_eIW.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&u=fI5KNeq0J4pHgl6cInVc5UtY5m84chwfPQBGwcV-u0I&cs=1200x0" alt="Зеркало невежества разбито">
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов благодарит вас:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Вы выбрали вежливые отражения — и Зеркало невежества треснуло! Грубые слова больше не возвращаются бумерангом. <b>Сила Ругателя почти иссякла!</b> Нас ждёт последнее испытание — Мост через реку Грубости. Соберитесь!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(13)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:px-12 px-8 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">К испытанию 4 ➡️</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 13: ЗАСТАВКА МОСТА ===== -->
+  <div id="slide13" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-5 sm:p-8 max-w-3xl w-full text-center relative overflow-hidden">
+      <span class="inline-block bg-sky-100 text-sky-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">🌉 Испытание 4</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-sky-800 mb-3">Мост через реку Грубости</h2>
+
+      <div class="scene-img-wrap" style="border-color:#0ea5e9;">
+        <img src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/dmBJLNXa_iYUexmeUzWMO2U-4s8Xef7GJNoliqPYQz1-7AnEagLyGdDBHF8uQw8ehzG70ROH8s0IrQsJi4tymsR8Ky451Q.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&u=XZPsKjTgMOU22FrTgUk7cGRdB5DF3_pcfPlSUyj1xac&cs=1200x0" alt="Мост через реку Грубости">
+      </div>
+
+      <div class="bg-sky-50 border-2 border-sky-300 p-4 sm:p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-sky-800 uppercase mb-1">🧙‍♂️ Волшебник Слов напутствует:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Река Грубости разрушила старый мост. Чтобы перейти её, нужно построить новый — из дощечек вежливости. Каждый правильный ответ — новая дощечка. Готовы? Стройте мост!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(14)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:px-12 px-8 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">Начать строить мост 🌉</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 14: МОСТ — ЗАДАНИЯ ===== -->
+  <div id="slide14" class="slide-block hidden">
+    <div class="quest-card rounded-3xl p-4 sm:p-7 max-w-4xl mx-auto">
+      <div class="flex items-center justify-between border-b pb-2 mb-3 flex-wrap gap-2">
+        <span class="text-xs sm:text-sm font-black text-sky-700 uppercase bg-sky-100 px-3 py-1 rounded-full">🌉 Мост через реку Грубости</span>
+        <span id="bridgeCounter" class="text-xs font-bold text-slate-500">Дощечка 1 из 5</span>
+      </div>
+
+      <div class="mb-4"><div class="inner-progress-track"><div id="bridgeProgress" class="inner-progress-fill" style="width:0%"></div></div></div>
+
+      <div class="bridge-visual mb-4">
+        <div id="bridgeVisual" class="flex items-end gap-1"></div>
+      </div>
+
+      <div id="bridgeBody"></div>
+      <div id="bridgeFeedback" class="mt-4 p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 hidden text-sm font-bold text-center"></div>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 15: БЛАГОДАРНОСТЬ ПОСЛЕ МОСТА ===== -->
+  <div id="slide15" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-6 sm:p-10 max-w-3xl w-full text-center relative overflow-hidden">
+      <div class="text-6xl mb-3">🏆</div>
+      <span class="inline-block bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">Испытание 4 пройдено!</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-emerald-800 mb-4">🌉 Мост через реку Грубости построен!</h2>
+
+      <div class="scene-img-wrap" style="border-color:#0ea5e9;">
+        <img src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/dmBJLNXa_iYUexmeUzWMO2U-4s8Xef7GJNoliqPYQz1-7AnEagLyGdDBHF8uQw8ehzG70ROH8s0IrQsJi4tymsR8Ky451Q.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&u=XZPsKjTgMOU22FrTgUk7cGRdB5DF3_pcfPlSUyj1xac&cs=1200x0" alt="Мост построен">
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов благодарит вас:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Вы перешли реку Грубости! Все четыре испытания покорены! <b>Шкала Ругателя пуста — его чары почти иссякли!</b> Пришло время финальной дуэли! Идите и развейте их навсегда!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(16)" class="hero-btn bg-rose-600 hover:bg-rose-500 text-white font-black text-xl sm:px-12 px-8 py-3.5 sm:py-4 rounded-2xl border-b-4 border-rose-800 uppercase tracking-wide">⚔️ К Финальной Дуэли!</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 16: ФИНАЛЬНАЯ ДУЭЛЬ ===== -->
+  <div id="slide16" class="slide-block hidden">
+    <div class="dark-card rounded-3xl p-5 sm:p-7 max-w-4xl mx-auto text-white">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3 flex-wrap gap-2">
+        <span class="text-xs sm:text-sm font-black text-rose-400 uppercase bg-rose-950 px-3 py-1 rounded-full">⚔️ Финальная дуэль доброты</span>
+        <span id="duelRoundCounter" class="text-xs font-bold text-amber-400">Раунд 1 из 3</span>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
+        <div class="bg-slate-800 p-3 rounded-2xl border-2 border-rose-600 flex-1 w-full">
+          <div class="flex gap-3 items-start">
+            <div class="hero-portrait dark">
+              <img src="https://sun9-7.vkuserphoto.ru/s/v1/ig2/hJrIoONyY501dkgCnGugD8G3xobYjVCx9eOvBceiD7gbHIDPBSlBuK4PIeApovYchSAwD6TMpeCSLga4tsYZs7QY.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0" alt="Колдун Ругатель">
+            </div>
+            <div class="flex-1 text-left">
+              <div class="text-[11px] font-bold text-rose-400 uppercase">😈 Ругатель мечет грубость:</div>
+              <div id="evilSpellText" class="font-magic font-bold text-base sm:text-lg text-rose-200 mt-1">«Че надо?! Че встал?!»</div>
+            </div>
+          </div>
+        </div>
+        <div class="text-2xl font-black text-amber-400">⚡ VS ⚡</div>
+        <div class="bg-indigo-950 p-3 rounded-2xl border-2 border-amber-400 flex-1 w-full">
+          <div class="flex gap-3 items-start">
+            <div class="hero-portrait">
+              <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+            </div>
+            <div class="flex-1 text-left">
+              <div class="text-[11px] font-bold text-amber-300 uppercase">🧙‍♂️ Щит вежливости:</div>
+              <div class="text-xs font-semibold text-slate-300 mt-1">Выберите достойный ответ!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="duelOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div id="duelFeedback" class="mt-3 p-3 rounded-2xl bg-slate-800 border-2 border-amber-400 text-center font-bold text-sm hidden"></div>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 17: БЛАГОДАРНОСТЬ С VK ВИДЕО ===== -->
+  <div id="slide17" class="slide-block hidden flex flex-col items-center">
+    <div class="quest-card rounded-3xl p-6 sm:p-10 max-w-3xl w-full text-center relative overflow-hidden">
+      <div class="text-6xl mb-3">🎉</div>
+      <span class="inline-block bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full uppercase mb-3">Победа!</span>
+      <h2 class="font-magic text-2xl sm:text-4xl font-black text-emerald-800 mb-4">Колдун Ругатель побеждён!</h2>
+
+      <div class="video-embed-wrap">
+        <iframe src="https://vk.ru/video_ext.php?oid=1102027881&id=456239019&hash=ffe2d8a3e91b07c5" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" frameborder="0" allowfullscreen></iframe>
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-300 p-5 rounded-2xl mb-6 shadow-sm">
+        <div class="flex gap-3 items-start">
+          <div class="hero-portrait">
+            <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+          </div>
+          <div class="flex-1 text-left">
+            <div class="text-xs font-bold text-amber-800 uppercase mb-1">🧙‍♂️ Волшебник Слов благодарит вас:</div>
+            <p class="text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+              «Спасибо вам, юные герои! Вы развеяли все чары Ругателя и вернули в наш Город Вежливости свет, доброту и вежливые слова! Примите заслуженную награду — Почётную грамоту!»
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="nextSlide(18)" class="hero-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl sm:text-2xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 uppercase tracking-wide">Получить Грамоту 🏆</button>
+    </div>
+  </div>
+
+  <!-- ===== СЛАЙД 18: ГРАМОТА ===== -->
+  <div id="slide18" class="slide-block hidden">
+    <div class="max-w-3xl mx-auto">
+      <div id="printableCertificate" class="bg-gradient-to-b from-amber-50 via-orange-50 to-amber-100 border-8 border-double border-amber-600 rounded-3xl p-6 sm:p-10 shadow-2xl relative text-center">
+        <div class="absolute top-3 left-4 text-3xl opacity-75">⚜️</div>
+        <div class="absolute top-3 right-4 text-3xl opacity-75">⚜️</div>
+        <div class="absolute bottom-3 left-4 text-3xl opacity-75">⚜️</div>
+        <div class="absolute bottom-3 right-4 text-3xl opacity-75">⚜️</div>
+        <div class="border-b-2 border-amber-400 pb-3 mb-4">
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-amber-800">Совет Хранителей Культуры и Добрых Дел</div>
+          <h1 class="font-magic text-3xl sm:text-5xl font-black text-amber-900 mt-1">ПОЧЁТНАЯ ГРАМОТА</h1>
+          <div class="text-sm sm:text-base font-bold text-amber-700">Магистры Вежливости и Покорители Четырёх Испытаний</div>
+        </div>
+        <p class="text-slate-600 font-semibold text-sm sm:text-base mb-2">С благодарностью и гордостью вручается:</p>
+        <div class="my-3">
+          <input id="certChildName" type="text" value="Юные Защитники" class="font-script text-3xl sm:text-4xl text-indigo-950 font-bold bg-white/70 border-b-4 border-amber-500 rounded-xl px-4 py-1 text-center w-72 sm:w-96 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner" placeholder="Введите имя...">
+          <div class="text-[11px] text-slate-500 mt-1 italic no-print">(кликните, чтобы вписать имя)</div>
+        </div>
+        <p class="text-slate-700 text-sm sm:text-base max-w-xl mx-auto leading-relaxed my-4">За блестящую победу над Колдуном Ругателем, прохождение всех четырёх испытаний (Башни, Поезда, Зеркала и Моста), знание этикета и доброту к окружающим!</p>
+
+        <div class="my-5 p-4 bg-amber-200/60 rounded-2xl border-2 border-amber-500">
+          <div class="text-sm font-black text-amber-900 uppercase mb-3">🏆 Итоги игры</div>
+          <div class="text-amber-900 font-black text-base">
+            Общие звёзды мудрости: <span id="finalScoreVal" class="text-indigo-900 text-xl">0</span> ⭐
+          </div>
+          <div class="mt-2 text-xs text-amber-800 font-bold">
+            Испытаний пройдено: <span id="finalTowersCount" class="text-indigo-900">0</span> из 4
+          </div>
+        </div>
+
+        <div class="flex justify-between items-end pt-4 border-t-2 border-amber-400 text-left text-xs sm:text-sm text-amber-900 font-bold">
+          <div>
+            <div>Волшебник Слов</div>
+            <div class="text-[10px] text-slate-500 font-normal">Главный Наставник Города</div>
+          </div>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-red-600 to-rose-800 rounded-full border-4 border-yellow-300 flex flex-col items-center justify-center text-white shadow-xl rotate-6 text-center">
+            <span class="text-[9px] font-black uppercase tracking-tighter">ПЕЧАТЬ</span>
+            <span class="text-lg">👑</span>
+            <span class="text-[8px] font-bold">ДОБРО</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 mt-6 no-print">
+        <button onclick="window.print()" class="hero-btn bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-6 py-3.5 rounded-2xl border-b-4 border-indigo-800 flex items-center gap-2 text-base"><span>🖨️ Распечатать Грамоту</span></button>
+        <button onclick="restartGame()" class="hero-btn bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl border-b-4 border-amber-700 flex items-center gap-2 text-base"><span>🔄 Пройти снова</span></button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer id="bottomAdvisor" class="relative z-20 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-3 no-print">
+  <div class="bg-amber-50/95 backdrop-blur-md rounded-2xl p-3 border-2 border-amber-400 shadow-lg flex items-center gap-3">
+    <div class="hero-portrait" style="width:56px;height:56px;">
+      <img src="https://sun9-83.vkuserphoto.ru/s/v1/ig2/khl38N2oH6-CMPjXWMzOpytgKIUlDRo-kUqobrJbBMRwycYkyzxYnIJxWswIFYrMpCEC3Vr4M7MU39Sz3mw9gKbNq_xnHw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1066x595&from=bu&u=G1I_3K02udVHboIJ7rzbhs_4fhZbuD5ISFiWTvvhtZY&cs=1066x0" alt="Волшебник Слов">
+    </div>
+    <div class="flex-1 text-xs sm:text-sm">
+      <span class="font-bold text-amber-800">Совет Волшебника Слов:</span>
+      <span id="advisorText" class="text-slate-700 font-semibold ml-1">«Внимательно читайте ситуации! Добрые слова помогают растопить любое зло!»</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== ЗВУК ===== */
+class SoundEngine {
+  constructor() { this.ctx = null; this.enabled = true; }
+  init() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  playNote(freq, type='sine', duration=0.15, gainVal=0.15, delay=0) {
+    if (!this.enabled) return; this.init();
+    setTimeout(() => {
+      try {
+        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + duration);
+      } catch(e) {}
+    }, delay*1000);
+  }
+  click() { this.playNote(450,'sine',0.08,0.1); }
+  magicHit() { if(!this.enabled) return; this.init(); [523.25,659.25,783.99,1046.5].forEach((f,i)=>this.playNote(f,'triangle',0.2,0.2,i*0.07)); }
+  error() { if(!this.enabled) return; this.init(); this.playNote(220,'sawtooth',0.2,0.15); this.playNote(170,'sawtooth',0.25,0.15,0.1); }
+  victory() { if(!this.enabled) return; this.init(); [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>this.playNote(f,'triangle',0.35,0.25,i*0.14)); }
+  towerWin() { if(!this.enabled) return; this.init(); [392,523.25,659.25,783.99,1046.5].forEach((f,i)=>this.playNote(f,'triangle',0.3,0.25,i*0.12)); }
+  train() { if(!this.enabled) return; this.init(); [392,440,493.88].forEach((f,i)=>this.playNote(f,'sine',0.15,0.2,i*0.15)); }
+  bridge() { if(!this.enabled) return; this.init(); [523.25,659.25].forEach((f,i)=>this.playNote(f,'square',0.1,0.12,i*0.1)); }
+}
+const sound = new SoundEngine();
+function toggleAudio() { sound.enabled = !sound.enabled; const b = document.getElementById('audioBtn'); if(b) b.innerText = sound.enabled ? '🔊' : '🔇'; }
+
+let globalScore = 0;
+let villainHp = 100;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function addPoints(pts) { globalScore += pts; }
+
+function damageVillain(amount) {
+  villainHp = Math.max(0, villainHp - amount);
+  updateVillainHpUI();
+}
+function updateVillainHpUI() {
+  const fill = document.getElementById('villainHpFill');
+  const text = document.getElementById('villainHpText');
+  if (fill) fill.style.width = villainHp + '%';
+  if (text) text.textContent = villainHp + '%';
+}
+
+/* ===== ИСПЫТАНИЯ ===== */
+const CHALLENGES = {
+  t1: {
+    id:'t1', emoji:'🏰', name:'Башня Вежливых Слов',
+    color:'#f59e0b', border:'#b45309',
+    gradient:'linear-gradient(135deg,#fef3c7,#fcd34d)',
+    floors:5, tasks:[
+      { q:"Что говорят, когда получают подарок?", options:[
+        {text:"«Спасибо!»", correct:true}, {text:"«Дай ещё!»", correct:false}, {text:"Молча взять и уйти.", correct:false}
+      ]},
+      { q:"Какое слово поможет вежливо попросить?", options:[
+        {text:"«Пожалуйста».", correct:true}, {text:"«Живо!»", correct:false}, {text:"«Ну-ка!»", correct:false}
+      ]},
+      { q:"Как поприветствовать учителя при встрече?", options:[
+        {text:"«Здравствуйте!»", correct:true}, {text:"«Привет!»", correct:false}, {text:"Кивнуть и убежать.", correct:false}
+      ]},
+      { q:"Что сказать, когда уходишь из гостей?", options:[
+        {text:"«До свидания! Спасибо за угощение!»", correct:true}, {text:"«Ну, я пошёл».", correct:false}, {text:"Тихо исчезнуть.", correct:false}
+      ]},
+      { q:"Как начать телефонный разговор?", options:[
+        {text:"«Алло, здравствуйте! Это Маша».", correct:true}, {text:"«Кто это?!»", correct:false}, {text:"Сразу бросить трубку.", correct:false}
+      ]}
+    ]
+  },
+  train: {
+    id:'train', emoji:'🚂', name:'Волшебный поезд вежливости',
+    floors:5, tasks:[
+      { station:"Станция «Приветствие»", q:"Проводник вошёл в вагон и поздоровался. Что делать?", options:[
+        {text:"Встать, улыбнуться и поздороваться в ответ.", correct:true},
+        {text:"Сделать вид, что не заметил.", correct:false},
+        {text:"Крикнуть: «Проходите быстрее!»", correct:false}
+      ]},
+      { station:"Станция «Добрый путь»", q:"Вы выходите на станции. Что сказать проводнику?", options:[
+        {text:"«Спасибо за поездку, до свидания!»", correct:true},
+        {text:"«Ну, пока».", correct:false},
+        {text:"Молча выйти.", correct:false}
+      ]},
+      { station:"Станция «Уступи место»", q:"В вагон вошла пожилая женщина. Как поступить?", options:[
+        {text:"Уступить место и сказать: «Садитесь, пожалуйста».", correct:true},
+        {text:"Сделать вид, что спишь.", correct:false},
+        {text:"Продолжать смотреть в окно.", correct:false}
+      ]},
+      { station:"Станция «Помоги попутчику»", q:"Попутчик уронил чемодан. Что делать?", options:[
+        {text:"«Разрешите, я помогу вам поднять?»", correct:true},
+        {text:"Засмеяться.", correct:false},
+        {text:"Отвернуться.", correct:false}
+      ]},
+      { station:"Станция «Добрый город»", q:"Вы приехали в Добрый город. Как поприветствовать его жителей?", options:[
+        {text:"«Здравствуйте! Мы приехали с миром!»", correct:true},
+        {text:"«Эй вы, подвиньтесь!»", correct:false},
+        {text:"Молча пройти мимо.", correct:false}
+      ]}
+    ]
+  },
+  mirror: {
+    id:'mirror', emoji:'🔮', name:'Зеркало невежества',
+    floors:5, tasks:[
+      { rough:"«Отойди, ты мне мешаешь!»", q:"Зеркало показало грубую фразу. Как её вежливо переделать?", options:[
+        {text:"«Извините, пожалуйста, вы не могли бы чуть-чуть подвинуться?»", correct:true},
+        {text:"«Уйди отсюда!»", correct:false},
+        {text:"«Ты мне мешаешь, отойди».", correct:false}
+      ]},
+      { rough:"«Дай сюда, это моё!»", q:"Как сказать вежливо, если вам нужна чужая вещь?", options:[
+        {text:"«Можно, пожалуйста, посмотреть? Я потом верну».", correct:true},
+        {text:"«Быстро отдай!»", correct:false},
+        {text:"Молча выхватить.", correct:false}
+      ]},
+      { rough:"«Отстань, некогда!»", q:"Как вежливо попросить подождать?", options:[
+        {text:"«Извини, пожалуйста, я занят. Дай мне минутку, хорошо?»", correct:true},
+        {text:"«Отойди, я занят!»", correct:false},
+        {text:"Просто отмахнуться.", correct:false}
+      ]},
+      { rough:"«Ты чего тут стоишь?!»", q:"Как вежливо спросить, что человек делает?", options:[
+        {text:"«Здравствуйте! Извините, вы не заняты?»", correct:true},
+        {text:"«Чего стоишь?!»", correct:false},
+        {text:"Пройти мимо с усмешкой.", correct:false}
+      ]},
+      { rough:"«Какой кошмар!»", q:"Как вежливо выразить удивление, если что-то не понравилось?", options:[
+        {text:"«Спасибо, мне, если честно, немного другое по душе. Но всё равно благодарю!»", correct:true},
+        {text:"«Какая гадость!»", correct:false},
+        {text:"Скривить лицо и промолчать.", correct:false}
+      ]}
+    ]
+  },
+  bridge: {
+    id:'bridge', emoji:'🌉', name:'Мост через реку Грубости',
+    floors:5, tasks:[
+      { q:"Ты случайно наступил на ногу соседу. Что сказать?", options:[
+        {text:"«Извините, пожалуйста, я нечаянно!»", correct:true},
+        {text:"«Сам виноват!»", correct:false},
+        {text:"Промолчать.", correct:false}
+      ]},
+      { q:"Ты получил плохую оценку и злишься. Как поступить?", options:[
+        {text:"Спокойно спросить учителя, как исправить.", correct:true},
+        {text:"Нагрубить учителю.", correct:false},
+        {text:"Порвать тетрадь.", correct:false}
+      ]},
+      { q:"Мама попросила помочь по дому. Что ответить?", options:[
+        {text:"«Конечно, мамочка, сейчас помогу!»", correct:true},
+        {text:"«Не хочу, отстань!»", correct:false},
+        {text:"Молча уйти в комнату.", correct:false}
+      ]},
+      { q:"Друг рассказал тебе свою тайну. Как поступить?", options:[
+        {text:"Хранить её и не рассказывать другим.", correct:true},
+        {text:"Рассказать всем во дворе.", correct:false},
+        {text:"Посмеяться над ним.", correct:false}
+      ]},
+      { q:"Ты увидел бездомного котёнка. Что делать?", options:[
+        {text:"Покормить и позвать взрослых на помощь.", correct:true},
+        {text:"Кинуть в него камень.", correct:false},
+        {text:"Пнуть и убежать.", correct:false}
+      ]}
+    ]
+  }
+};
+
+const progress = {
+  t1:     { done:false, idx:0, count:0 },
+  train:  { done:false, idx:0, count:0 },
+  mirror: { done:false, idx:0, count:0 },
+  bridge: { done:false, idx:0, count:0 }
+};
+
+/* ===== СОСТОЯНИЕ ===== */
+const state = {
+  currentSlide: 0,
+  duelRound: 0,
+  duelTasks: [
+    { evilSpell: "«Че надо?! Че встал?!»", options: [
+      { text: "«Здравствуйте! Простите, пожалуйста, можно задать вопрос?»", correct: true },
+      { text: "«Сам че встал! Уйди с дороги!»", correct: false },
+      { text: "Молча толкнуть плечом.", correct: false },
+      { text: "«Чего уставился?! Проходи!»", correct: false }
+    ]},
+    { evilSpell: "«Ты всё сломал, криворукий!»", options: [
+      { text: "«Сам такой!»", correct: false },
+      { text: "«Мне очень жаль, я случайно. Давай починим вместе!»", correct: true },
+      { text: "Бросить обломки на пол со злости.", correct: false },
+      { text: "«Ну и что? Мне-то что!»", correct: false }
+    ]},
+    { evilSpell: "«Дай сюда быстро, это моё!»", options: [
+      { text: "«Не дам, жадина!»", correct: false },
+      { text: "«Пожалуйста, возьми посмотреть, а потом верни».", correct: true },
+      { text: "Спрятать за спину и показать язык.", correct: false },
+      { text: "«Оно моё! Уходи!»", correct: false }
+    ]}
+  ]
+};
+
+function updateTopPanel() {
+  const panel = document.getElementById('topStatsPanel');
+  const badgeName = document.getElementById('towerBadgeName');
+  if ([0,1,2,18].includes(state.currentSlide)) {
+    panel.classList.add('hidden');
+    return;
+  }
+  panel.classList.remove('hidden');
+
+  const towerKey = { 5:'t1', 8:'train', 11:'mirror', 14:'bridge' }[state.currentSlide];
+  if (towerKey) {
+    const t = CHALLENGES[towerKey];
+    badgeName.innerText = `${t.name} — шаг ${progress[towerKey].idx + 1}/${t.floors}`;
+  } else {
+    badgeName.innerText = 'Испытание';
+  }
+  updateVillainHpUI();
+}
+
+function updateAdvisorVisibility() {
+  const adv = document.getElementById('bottomAdvisor');
+  if ([0,1,2,18].includes(state.currentSlide)) {
+    adv.classList.add('hidden');
+  } else {
+    adv.classList.remove('hidden');
+  }
+}
+
+/* ===== ПЕРЕХОД ===== */
+function nextSlide(slideNum) {
+  sound.click();
+  for (let i = 0; i <= 18; i++) {
+    const s = document.getElementById(`slide${i}`);
+    if (s) s.classList.add('hidden');
+  }
+  state.currentSlide = slideNum;
+  const target = document.getElementById(`slide${slideNum}`);
+  if (target) target.classList.remove('hidden');
+
+  if (slideNum === 5)  { progress.t1.idx = 0; progress.t1.count = 0; renderTowerTask(); }
+  else if (slideNum === 8)  { progress.train.idx = 0; progress.train.count = 0; renderTrainTask(); }
+  else if (slideNum === 11) { progress.mirror.idx = 0; progress.mirror.count = 0; renderMirrorTask(); }
+  else if (slideNum === 14) { progress.bridge.idx = 0; progress.bridge.count = 0; renderBridgeTask(); }
+  else if (slideNum === 16) startDuel();
+  else if (slideNum === 18) {
+    sound.victory();
+    if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+    document.getElementById('finalScoreVal').innerText = globalScore;
+    const doneCount = Object.values(progress).filter(p => p.done).length;
+    document.getElementById('finalTowersCount').innerText = doneCount;
+  }
+
+  updateTopPanel();
+  updateAdvisorVisibility();
+}
+
+/* ===== ОБЩИЕ ОБРАБОТЧИКИ ===== */
+function handleSuccess(key, btn) {
+  const t = CHALLENGES[key];
+  const pr = progress[key];
+
+  sound.magicHit();
+  addPoints(15);
+  damageVillain(12);
+  pr.count = Math.min(pr.idx + 1, t.floors);
+  pr.idx++;
+
+  btn.classList.add('bg-emerald-500','text-white','border-emerald-600');
+  if (btn.parentElement) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.disabled = true);
+  }
+}
+
+function handleError(btn) {
+  sound.error();
+  btn.classList.add('shake-anim','bg-rose-100','border-rose-400','text-rose-700');
+  setTimeout(()=>btn.classList.remove('shake-anim'), 450);
+}
+
+function buildOptionButtons(task, onClickHandler) {
+  const shuffled = shuffle(task.options);
+  const opts = document.createElement('div');
+  opts.className = 'space-y-2';
+  shuffled.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'hero-btn w-full text-left bg-indigo-50 hover:bg-amber-50 border-2 border-indigo-200 p-3 rounded-xl font-bold text-sm text-slate-800 transition';
+    b.innerText = opt.text;
+    b.onclick = () => onClickHandler(opt, b);
+    opts.appendChild(b);
+  });
+  return opts;
+}
+
+/* ===== ИСПЫТАНИЕ 1: БАШНЯ ===== */
+function renderTowerHeader() {
+  const t = CHALLENGES.t1;
+  const pr = progress.t1;
+  const wrap = document.getElementById('tower1Header');
+  if (!wrap) return;
+  const flags = Array.from({length:t.floors}).map((_, fi) =>
+    `<div class="floor-flag ${fi < pr.count ? 'filled' : ''}"></div>`
+  ).join('');
+  wrap.innerHTML = `
+    <div class="rounded-3xl p-4 sm:p-5 border-4 shadow-xl" style="background:${t.gradient};border-color:${t.border};">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-5xl">${t.emoji}</span>
+          <div>
+            <div class="text-[10px] font-black uppercase tracking-widest" style="color:${t.border};">Волшебная башня</div>
+            <div class="font-magic font-black text-xl sm:text-2xl" style="color:${t.border};">${t.name}</div>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1">
+          <div class="text-[10px] font-black uppercase text-slate-600">Огоньков: ${pr.count}/${t.floors}</div>
+          <div class="floor-flags">${flags}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTowerTask() {
+  const t = CHALLENGES.t1;
+  const pr = progress.t1;
+
+  document.getElementById('t1Counter').innerText = `Этаж ${pr.idx + 1} из ${t.floors}`;
+  document.getElementById('t1Progress').style.width = `${(pr.idx / t.floors) * 100}%`;
+
+  const task = t.tasks[pr.idx];
+  const body = document.getElementById('t1Body');
+  body.innerHTML = '';
+
+  const qDiv = document.createElement('h3');
+  qDiv.className = 'font-magic text-lg sm:text-xl font-black text-indigo-950 mb-3';
+  qDiv.innerText = task.q;
+  body.appendChild(qDiv);
+
+  body.appendChild(buildOptionButtons(task, (opt, b) => {
+    if (opt.correct) {
+      handleSuccess('t1', b);
+      const fb = document.getElementById('t1Feedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-bold block text-center';
+      document.getElementById('t1Progress').style.width = `${(pr.idx / t.floors) * 100}%`;
+      if (pr.idx < t.floors) {
+        renderTowerHeader();
+        fb.innerHTML = `✨ Верно! Этаж пройден!<br>
+          <button onclick="renderTowerTask()" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Подняться выше ⬆️</button>`;
+      } else {
+        pr.done = true;
+        renderTowerHeader();
+        sound.towerWin();
+        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
+        fb.innerHTML = `✨ Последний этаж пройден!<br>
+          <button onclick="nextSlide(6)" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Далее ➡️</button>`;
+      }
+    } else {
+      handleError(b);
+      const fb = document.getElementById('t1Feedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold block text-center';
+      fb.innerText = 'Ой! Это невежливо или неверно. Попробуйте другой вариант!';
+    }
+  }));
+
+  document.getElementById('t1Feedback').classList.add('hidden');
+  renderTowerHeader();
+}
+
+/* ===== ИСПЫТАНИЕ 2: ПОЕЗД ===== */
+function renderTrainTrack() {
+  const t = CHALLENGES.train;
+  const pr = progress.train;
+  const wrap = document.getElementById('trainStations');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (let i = 0; i < t.floors; i++) {
+    const s = document.createElement('div');
+    s.className = 'train-station';
+    if (i < pr.count) s.classList.add('done');
+    else if (i === pr.idx) s.classList.add('current');
+    s.innerText = i < pr.count ? '✓' : (i + 1);
+    s.title = t.tasks[i].station;
+    wrap.appendChild(s);
+    if (i < t.floors - 1) {
+      const dash = document.createElement('div');
+      dash.style.cssText = 'width:1.5rem;height:4px;background:#94a3b8;flex-shrink:0;';
+      if (i < pr.count) dash.style.background = '#10b981';
+      wrap.appendChild(dash);
+    }
+  }
+}
+
+function renderTrainTask() {
+  const t = CHALLENGES.train;
+  const pr = progress.train;
+
+  document.getElementById('trainCounter').innerText = `Станция ${pr.idx + 1} из ${t.floors}`;
+  renderTrainTrack();
+
+  const task = t.tasks[pr.idx];
+  const body = document.getElementById('trainBody');
+  body.innerHTML = '';
+
+  const stationBadge = document.createElement('div');
+  stationBadge.className = 'bg-pink-100 border-2 border-pink-300 rounded-2xl px-4 py-2 mb-3 text-center';
+  stationBadge.innerHTML = `<span class="font-magic font-black text-pink-800 text-base sm:text-lg">${task.station}</span>`;
+  body.appendChild(stationBadge);
+
+  const qDiv = document.createElement('h3');
+  qDiv.className = 'font-magic text-lg sm:text-xl font-black text-indigo-950 mb-3';
+  qDiv.innerText = task.q;
+  body.appendChild(qDiv);
+
+  body.appendChild(buildOptionButtons(task, (opt, b) => {
+    if (opt.correct) {
+      handleSuccess('train', b);
+      sound.train();
+      const fb = document.getElementById('trainFeedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-bold block text-center';
+      renderTrainTrack();
+      if (pr.idx < t.floors) {
+        fb.innerHTML = `🚂 Поезд едет дальше!<br>
+          <button onclick="renderTrainTask()" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Следующая станция ➡️</button>`;
+      } else {
+        pr.done = true;
+        sound.towerWin();
+        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
+        fb.innerHTML = `🚂 Поезд прибыл в Добрый город!<br>
+          <button onclick="nextSlide(9)" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Далее ➡️</button>`;
+      }
+    } else {
+      handleError(b);
+      const fb = document.getElementById('trainFeedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold block text-center';
+      fb.innerText = 'Ой! Поезд не может ехать дальше. Попробуйте другой вариант!';
+    }
+  }));
+
+  document.getElementById('trainFeedback').classList.add('hidden');
+}
+
+/* ===== ИСПЫТАНИЕ 3: ЗЕРКАЛО ===== */
+function renderMirrorTask() {
+  const t = CHALLENGES.mirror;
+  const pr = progress.mirror;
+
+  document.getElementById('mirrorCounter').innerText = `Отражение ${pr.idx + 1} из ${t.floors}`;
+  document.getElementById('mirrorProgress').style.width = `${(pr.idx / t.floors) * 100}%`;
+
+  const task = t.tasks[pr.idx];
+  const body = document.getElementById('mirrorBody');
+  body.innerHTML = '';
+
+  const mirrorDiv = document.createElement('div');
+  mirrorDiv.className = 'mb-5';
+  mirrorDiv.innerHTML = `
+    <div class="text-[11px] font-black uppercase text-violet-700 mb-1 text-center">😈 Ругатель в зеркале:</div>
+    <div class="mirror-frame">
+      <div class="mirror-inner">
+        <div>
+          <div class="text-4xl mb-2">😈</div>
+          <div class="font-magic font-black text-lg sm:text-xl text-violet-900">${task.rough}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  body.appendChild(mirrorDiv);
+
+  const qDiv = document.createElement('h3');
+  qDiv.className = 'font-magic text-lg sm:text-xl font-black text-indigo-950 mb-3 text-center';
+  qDiv.innerText = task.q;
+  body.appendChild(qDiv);
+
+  body.appendChild(buildOptionButtons(task, (opt, b) => {
+    if (opt.correct) {
+      handleSuccess('mirror', b);
+      const fb = document.getElementById('mirrorFeedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-bold block text-center';
+      document.getElementById('mirrorProgress').style.width = `${(pr.idx / t.floors) * 100}%`;
+      if (pr.idx < t.floors) {
+        fb.innerHTML = `🔮 Зеркало показало доброе отражение!<br>
+          <button onclick="renderMirrorTask()" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Следующее отражение ➡️</button>`;
+      } else {
+        pr.done = true;
+        sound.towerWin();
+        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
+        fb.innerHTML = `🔮 Зеркало треснуло от доброты!<br>
+          <button onclick="nextSlide(12)" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Далее ➡️</button>`;
+      }
+    } else {
+      handleError(b);
+      const fb = document.getElementById('mirrorFeedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold block text-center';
+      fb.innerText = 'Ой! Это не лучшее отражение. Попробуйте вежливее!';
+    }
+  }));
+
+  document.getElementById('mirrorFeedback').classList.add('hidden');
+}
+
+/* ===== ИСПЫТАНИЕ 4: МОСТ ===== */
+function renderBridgeVisual() {
+  const t = CHALLENGES.bridge;
+  const pr = progress.bridge;
+  const wrap = document.getElementById('bridgeVisual');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (let i = 0; i < t.floors; i++) {
+    const p = document.createElement('div');
+    p.className = 'bridge-plank' + (i < pr.count ? ' built' : '');
+    wrap.appendChild(p);
+  }
+}
+
+function renderBridgeTask() {
+  const t = CHALLENGES.bridge;
+  const pr = progress.bridge;
+
+  document.getElementById('bridgeCounter').innerText = `Дощечка ${pr.idx + 1} из ${t.floors}`;
+  document.getElementById('bridgeProgress').style.width = `${(pr.idx / t.floors) * 100}%`;
+  renderBridgeVisual();
+
+  const task = t.tasks[pr.idx];
+  const body = document.getElementById('bridgeBody');
+  body.innerHTML = '';
+
+  const qDiv = document.createElement('h3');
+  qDiv.className = 'font-magic text-lg sm:text-xl font-black text-indigo-950 mb-3';
+  qDiv.innerText = task.q;
+  body.appendChild(qDiv);
+
+  body.appendChild(buildOptionButtons(task, (opt, b) => {
+    if (opt.correct) {
+      handleSuccess('bridge', b);
+      sound.bridge();
+      const fb = document.getElementById('bridgeFeedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-bold block text-center';
+      document.getElementById('bridgeProgress').style.width = `${(pr.idx / t.floors) * 100}%`;
+      renderBridgeVisual();
+      if (pr.idx < t.floors) {
+        fb.innerHTML = `🌉 Дощечка установлена!<br>
+          <button onclick="renderBridgeTask()" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Следующая дощечка ➡️</button>`;
+      } else {
+        pr.done = true;
+        sound.towerWin();
+        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
+        fb.innerHTML = `🌉 Мост готов! Вы можете перейти реку!<br>
+          <button onclick="nextSlide(15)" class="mt-2 hero-btn bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs uppercase font-extrabold">Далее ➡️</button>`;
+      }
+    } else {
+      handleError(b);
+      const fb = document.getElementById('bridgeFeedback');
+      fb.className = 'mt-4 p-3 rounded-2xl bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold block text-center';
+      fb.innerText = 'Ой! Дощечка треснула. Попробуйте другой вариант!';
+    }
+  }));
+
+  document.getElementById('bridgeFeedback').classList.add('hidden');
+}
+
+/* ===== ДУЭЛЬ ===== */
+function startDuel() {
+  state.duelRound = 0;
+  renderDuelRound();
+}
+function renderDuelRound() {
+  const st = state;
+  const task = st.duelTasks[st.duelRound];
+  document.getElementById('duelRoundCounter').innerText = `Раунд ${st.duelRound + 1} из ${st.duelTasks.length}`;
+  document.getElementById('evilSpellText').innerText = task.evilSpell;
+  const fb = document.getElementById('duelFeedback');
+  fb.classList.add('hidden');
+  const c = document.getElementById('duelOptions');
+  c.innerHTML = '';
+  const shuffled = shuffle(task.options);
+  shuffled.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'hero-btn w-full text-left bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 p-3 rounded-xl font-bold text-xs sm:text-sm text-slate-100 transition';
+    b.innerText = opt.text;
+    b.onclick = () => {
+      if (opt.correct) {
+        sound.magicHit(); addPoints(20); damageVillain(15);
+        fb.classList.remove('hidden');
+        fb.className = 'mt-3 p-3 rounded-2xl bg-emerald-950 border-2 border-emerald-400 text-center font-bold text-sm text-emerald-200 block';
+        fb.innerText = '✨ Злое заклинание разбито вежливостью!';
+        b.classList.add('bg-emerald-600');
+        setTimeout(() => {
+          st.duelRound++;
+          if (st.duelRound < st.duelTasks.length) renderDuelRound();
+          else nextSlide(17);
+        }, 1100);
+      } else {
+        sound.error();
+        fb.classList.remove('hidden');
+        fb.className = 'mt-3 p-3 rounded-2xl bg-rose-950 border-2 border-rose-500 text-center font-bold text-sm text-rose-200 block';
+        fb.innerText = 'Грубость на грубость лишь питает зло!';
+        b.classList.add('shake-anim');
+        setTimeout(()=>b.classList.remove('shake-anim'), 450);
+      }
+    };
+    c.appendChild(b);
+  });
+}
+
+/* ===== СТАРТ / РЕСТАРТ ===== */
+function restartGame() {
+  globalScore = 0;
+  villainHp = 100;
+  ['t1','train','mirror','bridge'].forEach(k => { progress[k] = { done:false, idx:0, count:0 }; });
+  nextSlide(0);
+  updateVillainHpUI();
+}
+
+document.addEventListener('pointerdown', () => sound.init(), { once: true });
+updateTopPanel();
+updateAdvisorVisibility();
+updateVillainHpUI();
+</script>
+</body>
+</html>

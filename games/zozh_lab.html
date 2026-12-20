@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаборатория Суперсилы — Разговоры о важном (4 класс)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Анимации и эффекты */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(56, 189, 248, 0.35); }
+            50% { border-color: rgba(56, 189, 248, 0.85); }
+        }
+        .pulse-box {
+            animation: pulse-border 3s infinite;
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(18px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .slide-enter {
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25%, 75% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+
+        /* Слот под пользовательскую иллюстрацию */
+        .image-slot {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+            border: 2px dashed rgba(56, 189, 248, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Холст для фейерверков */
+        #fireworks-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Печать диплома */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-area, #certificate-area * { visibility: visible; }
+            #certificate-area {
+                position: fixed;
+                left: 0; top: 0; width: 100%; height: 100%;
+                background: white !important;
+                color: #0f172a !important;
+                border: 6px solid #1d4ed8 !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col justify-between p-2 sm:p-4 lg:p-6">
+
+    <!-- ХОЛСТ ДЛЯ ПРАЗДНИЧНОГО САЛЮТА -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- ШАПКА ЛАБОРАТОРИИ -->
+    <header class="w-full mx-auto glass-panel rounded-2xl p-3 sm:p-4 mb-3 flex flex-wrap items-center justify-between gap-3 shadow-xl relative z-20">
+        <div class="flex items-center gap-3">
+            <!-- Векторный логотип-молния -->
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-xl font-black tracking-wide text-white uppercase">
+                    Лаборатория Суперсилы
+                </h1>
+                <p class="text-xs text-cyan-300 font-bold">Разговоры о важном • 4 класс</p>
+            </div>
+        </div>
+
+        <!-- Навигация по слайдам, шкала энергии и кнопка полноэкранного режима -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+            <!-- Быстрый переход по нумерованному списку слайдов -->
+            <div class="flex flex-col">
+                <label for="slide-selector" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">Навигация по слайдам</label>
+                <select id="slide-selector" onchange="goToSlide(parseInt(this.value))" 
+                    class="bg-slate-900 border border-slate-600 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-cyan-300 outline-none focus:border-cyan-400 cursor-pointer max-w-[220px] sm:max-w-[300px]">
+                </select>
+            </div>
+
+            <div class="flex flex-col items-end">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-300">
+                    <span>ЭНЕРГИЯ СИСТЕМЫ:</span>
+                    <span id="total-charge-text" class="text-cyan-400 font-black text-sm sm:text-base">20%</span>
+                </div>
+                <div class="w-36 sm:w-48 h-3.5 bg-slate-900 rounded-full p-0.5 border border-slate-600 mt-1 overflow-hidden">
+                    <div id="total-charge-bar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-500" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <button id="fullscreen-toggle" onclick="toggleFullscreen()" class="px-3.5 py-2.5 rounded-xl bg-cyan-600/30 hover:bg-cyan-500/40 border border-cyan-400/60 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-200 transition cursor-pointer flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                </svg>
+                <span id="fullscreen-text">Во весь экран</span>
+            </button>
+
+            <button id="sound-toggle" onclick="toggleSound()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200 transition cursor-pointer">
+                Звук: ВКЛ
+            </button>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР СЛАЙДОВ (ВО ВСЮ ШИРИНУ И ВЫСОТУ) -->
+    <main id="slide-viewport" class="w-full mx-auto flex-grow flex flex-col justify-center relative z-10">
+        <!-- Сюда рендерятся все 22 слайда игры -->
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО ОБРАТНОЙ СВЯЗИ -->
+    <div id="feedback-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div id="feedback-card" class="glass-panel rounded-3xl p-6 sm:p-10 max-w-xl w-full text-center border-2 border-cyan-400 shadow-2xl">
+            <div id="feedback-badge" class="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider mb-3">
+                Анализ системы
+            </div>
+            <h3 id="feedback-title" class="text-2xl sm:text-3xl font-black text-white mb-4">Заголовок</h3>
+            <p id="feedback-text" class="text-slate-300 text-base sm:text-lg leading-relaxed mb-7">
+                Текст пояснения
+            </p>
+            <button id="feedback-btn" onclick="closeFeedback()" class="w-full py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg shadow-lg transition cursor-pointer">
+                Продолжить
+            </button>
+        </div>
+    </div>
+
+    <footer class="w-full mx-auto text-center text-xs text-slate-500 mt-3">
+        Интерактивный сюжетно-дидактический модуль «Разговоры о важном» • 4 класс
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           0. ПОЛНОЭКРАННЫЙ РЕЖИМ БРАУЗЕРА (ДЛЯ ПРОЕКТОРА И ИНТЕРАКТИВНОЙ ДОСКИ)
+           ========================================================================== */
+        function toggleFullscreen() {
+            playTone('click');
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {});
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const label = document.getElementById('fullscreen-text');
+            if (label) {
+                label.textContent = document.fullscreenElement ? 'Обычный экран' : 'Во весь экран';
+            }
+        });
+
+        /* ==========================================================================
+           1. ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO API) И ВИЗУАЛЬНЫЙ САЛЮТ
+           ========================================================================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'good') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    osc.frequency.setValueAtTime(783.99, now + 0.18);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } else if (type === 'bad') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.29);
+                } else if (type === 'firework') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.22);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                }
+            } catch (e) {
+                // Игнорируем ограничения автовоспроизведения звука до первого клика
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? 'Звук: ВКЛ' : 'Звук: ВЫКЛ';
+            if (soundEnabled) playTone('click');
+        }
+
+        // Система частиц для праздничного фейерверка
+        let particles = [];
+        let fwAnimId = null;
+
+        function launchFireworks(burstCount = 5) {
+            playTone('firework');
+            const canvas = document.getElementById('fireworks-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#fb923c'];
+
+            for (let b = 0; b < burstCount; b++) {
+                setTimeout(() => {
+                    const cx = canvas.width * (0.2 + Math.random() * 0.6);
+                    const cy = canvas.height * (0.18 + Math.random() * 0.42);
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    for (let i = 0; i < 42; i++) {
+                        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.2;
+                        const speed = 2 + Math.random() * 5.5;
+                        particles.push({
+                            x: cx,
+                            y: cy,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            alpha: 1,
+                            color: color,
+                            size: 2.5 + Math.random() * 2.5
+                        });
+                    }
+                }, b * 240);
+            }
+
+            if (!fwAnimId) {
+                function animateFireworks() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (let i = particles.length - 1; i >= 0; i--) {
+                        const p = particles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.08;
+                        p.alpha -= 0.015;
+                        if (p.alpha <= 0) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                    if (particles.length > 0) {
+                        fwAnimId = requestAnimationFrame(animateFireworks);
+                    } else {
+                        fwAnimId = null;
+                    }
+                }
+                animateFireworks();
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('fireworks-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        /* ==========================================================================
+           2. ГЛОБАЛЬНОЕ СОСТОЯНИЕ И НУМЕРОВАННЫЙ СПИСОК СЛАЙДОВ (22 СЛАЙДА)
+           ========================================================================== */
+        const slideTitles = [
+            '1. Приветствие и мультфильм о ЗОЖ',
+            '2. Вопрос классу: Что такое ЗОЖ?',
+            '3. Вход в Лабораторию Суперсилы',
+            '4. Секрет энергии: Из чего состоит ЗОЖ',
+            '5. Главные герои',
+            '6. Главные злодеи',
+            '7. Тревога в лаборатории',
+            '8. Вызов: Барон Сахарный Шум',
+            '9. Испытание 1: Тарелка Здоровья',
+            '10. Победа над Бароном!',
+            '11. Вызов: Генерал Лень-Вирус',
+            '12. Испытание 2: Режим дня',
+            '13. Победа над Лень-Вирусом!',
+            '14. Вызов: Капитан Диван',
+            '15. Испытание 3: Физминутка',
+            '16. Победа над Капитаном Диваном!',
+            '17. Вызов: Тень Ночного Экрана',
+            '18. Испытание 4: Детектор мифов',
+            '19. Восстановление работы лаборатории',
+            '20. Финал: Благодарность героям',
+            '21. Итоговое видео о ЗОЖ',
+            '22. Диплом Хранителя здоровья'
+        ];
+
+        const state = {
+            currentSlide: 0,
+            playerName: 'Команда 4 класса',
+            energy: 20,
+            onModalClose: null,
+            zojGuessRevealed: false,
+
+            // Задание 1: Тарелка здоровья
+            shuffledFoods: [],
+            selectedFoods: [],
+
+            // Задание 2: Хроно-лента дня
+            scheduleOrder: [],
+
+            // Задание 3: Физминутка у парт
+            sportCharge: 0,
+            sportStep: 0,
+
+            // Задание 4: Детектор мифов
+            mythIndex: 0
+        };
+
+        // Заполнение выпадающего списка навигации по слайдам
+        function initSlideSelector() {
+            const sel = document.getElementById('slide-selector');
+            if (!sel) return;
+            sel.innerHTML = slideTitles.map((title, idx) => 
+                `<option value="${idx}">${title}</option>`
+            ).join('');
+        }
+
+        // Генерация стильного слота под иллюстрацию пользователя (без смайликов)
+        function renderImagePlaceholder(label, aspectClass = 'h-48', theme = 'lab') {
+            let strokeColor = '#38bdf8';
+            let svgPath = '<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>';
+
+            if (theme === 'hero') {
+                strokeColor = '#34d399';
+                svgPath = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>';
+            } else if (theme === 'villain') {
+                strokeColor = '#fb7185';
+                svgPath = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>';
+            }
+
+            const svgGraphic = `
+                <div class="w-12 h-12 rounded-2xl bg-slate-800/90 border border-slate-600 flex items-center justify-center mb-2.5 shadow-inner">
+                    <svg class="w-6 h-6" style="color: ${strokeColor}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        ${svgPath}
+                    </svg>
+                </div>
+            `;
+
+            return `
+                <div class="image-slot ${aspectClass} w-full rounded-2xl flex flex-col items-center justify-center p-4 text-center">
+                    ${svgGraphic}
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">${label}</span>
+                    <span class="text-[11px] text-slate-500 mt-1">Место для иллюстрации</span>
+                </div>
+            `;
+        }
+
+        // Вспомогательная функция для отображения пользовательской картинки в рамке
+        function renderCustomImage(src, alt, aspectClass = 'aspect-video', borderClass = 'border-cyan-400/50', fitClass = 'object-cover') {
+            return `
+                <div class="${aspectClass} w-full rounded-2xl overflow-hidden border-2 ${borderClass} bg-slate-900 shadow-lg flex items-center justify-center">
+                    <img src="${src}" alt="${alt}" referrerpolicy="no-referrer" class="w-full h-full ${fitClass}" />
+                </div>
+            `;
+        }
+
+        // Вспомогательная функция для генерации слота под видеоролик/мультфильм
+        function renderVideoPlaceholder(label, hintText = 'Вставьте сюда тег <video src="..."></video> или iframe') {
+            return `
+                <div class="image-slot h-64 sm:h-80 w-full rounded-2xl flex flex-col items-center justify-center p-6 text-center bg-slate-950/90 border-2 border-dashed border-cyan-400/60">
+                    <div class="w-16 h-16 rounded-full bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center mb-3 shadow-lg">
+                        <svg class="w-8 h-8 text-cyan-300 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                    <span class="text-sm sm:text-base font-black uppercase tracking-wider text-white">${label}</span>
+                    <span class="text-xs text-cyan-300/80 mt-1.5 max-w-md">${hintText}</span>
+                </div>
+            `;
+        }
+
+        function updateHUD() {
+            const chargeText = document.getElementById('total-charge-text');
+            const chargeBar = document.getElementById('total-charge-bar');
+            const selector = document.getElementById('slide-selector');
+
+            if (chargeText) chargeText.textContent = `${state.energy}%`;
+            if (chargeBar) chargeBar.style.width = `${state.energy}%`;
+            if (selector) selector.value = String(state.currentSlide);
+        }
+
+        function showModal(isSuccess, badge, title, text, callback) {
+            playTone(isSuccess ? 'good' : 'bad');
+            const modal = document.getElementById('feedback-modal');
+            const card = document.getElementById('feedback-card');
+            const badgeEl = document.getElementById('feedback-badge');
+            const titleEl = document.getElementById('feedback-title');
+            const textEl = document.getElementById('feedback-text');
+
+            badgeEl.textContent = badge;
+            titleEl.textContent = title;
+            textEl.textContent = text;
+            state.onModalClose = callback || null;
+
+            if (isSuccess) {
+                card.className = 'glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border-2 border-emerald-400 shadow-2xl slide-enter';
+                badgeEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+            } else {
+                card.className = 'glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border-2 border-rose-500 shadow-2xl animate-shake';
+                badgeEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 bg-rose-500/20 text-rose-300 border border-rose-400/40';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFeedback() {
+            playTone('click');
+            const modal = document.getElementById('feedback-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (typeof state.onModalClose === 'function') {
+                const cb = state.onModalClose;
+                state.onModalClose = null;
+                cb();
+            }
+        }
+
+        function goToSlide(index) {
+            playTone('click');
+            state.currentSlide = index;
+
+            // Автоматическая подготовка данных при ручном переключении через список
+            if (index === 8 && state.shuffledFoods.length === 0) prepareTask1Data();
+            if (index === 11 && state.scheduleOrder.length === 0) prepareTask2Data();
+            if (index === 14) { state.sportCharge = 0; state.sportStep = 0; }
+            if (index === 17) { state.mythIndex = 0; }
+
+            // Запускаем салют на экранах победы над злодеями, в финале и на дипломе
+            if ([9, 12, 15, 18, 19, 21].includes(index)) {
+                launchFireworks(index >= 18 ? 8 : 5);
+            }
+
+            updateHUD();
+            renderCurrentSlide();
+        }
+
+        /* ==========================================================================
+           3. РЕНДЕР ВСЕХ 22 СЛАЙДОВ (ВО ВСЮ ШИРИНУ И ВЫСОТУ ЭКРАНА)
+           ========================================================================== */
+        function renderCurrentSlide() {
+            const vp = document.getElementById('slide-viewport');
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 1 (index 0): ПРИВЕТСТВЕННЫЙ СЛАЙД С МУЛЬТФИЛЬМОМ ПРО ЗОЖ
+            // ----------------------------------------------------------------------
+            if (state.currentSlide === 0) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl pulse-box slide-enter">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                    Слайд 1 • Добро пожаловать на занятие!
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-2">
+                                Привет, ребята! Сегодня у нас особенный урок!
+                            </h2>
+                            <p class="text-slate-300 text-base sm:text-lg lg:text-xl mb-5">
+                                Давайте посмотрим небольшой мультфильм, чтобы настроиться на интересное приключение.
+                            </p>
+                        </div>
+
+                        <div class="my-auto w-full max-w-5xl mx-auto rounded-2xl overflow-hidden border-2 border-cyan-400/60 bg-black shadow-2xl aspect-video">
+                            <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239026&hash=7b75fa64a1d03a26" class="w-full h-full" frameborder="0" allowfullscreen="1" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                        </div>
+
+                        <div class="flex justify-end pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(1)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                Обсудить с классом
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 2 (index 1): ДЕТИ, ЗНАЕТЕ ЛИ ВЫ, ЧТО ТАКОЕ ЗОЖ?
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 1) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl slide-enter">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                Слайд 2 • Вопрос для размышления
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center my-auto py-4">
+                            <div>
+                                <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-5">
+                                    Дети, знаете ли вы, что такое ЗОЖ?
+                                </h2>
+                                <p class="text-slate-300 text-base sm:text-xl leading-relaxed mb-6">
+                                    Как расшифровываются эти три загадочные буквы и зачем человеку соблюдать правила здорового образа жизни? Поделитесь своими идеями в классе!
+                                </p>
+
+                                ${state.zojGuessRevealed ? `
+                                    <div class="p-5 rounded-2xl bg-emerald-950/70 border-2 border-emerald-400 text-emerald-200 text-base sm:text-xl font-bold slide-enter">
+                                        <span class="text-emerald-400 font-black uppercase block text-xs sm:text-sm mb-1">Правильная расшифровка:</span>
+                                        ЗОЖ — это <strong>Здоровый Образ Жизни</strong>: полезные привычки, которые делают нас сильными, бодрыми и счастливыми!
+                                    </div>
+                                ` : `
+                                    <button onclick="revealZojMeaning()" class="px-8 py-4 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border-2 border-amber-400 text-amber-300 font-black text-base sm:text-lg uppercase tracking-wider transition cursor-pointer">
+                                        Открыть расшифровку
+                                    </button>
+                                `}
+                            </div>
+                            <div>
+                                ${renderCustomImage('https://sun9-6.vkuserphoto.ru/s/v1/ig2/KrBpckP4BsyhzScEgWd53qFRrTC2zU6406mc9o0-FeWWdbY8AwYc2K23AQSIpwKpOXE5D3Xpck0bTpJXt6pq59JW-JIT0w.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&u=cDmmCdsV8RmCg5NGXh1-7Ujiest69UGxes99VFMmPrA&cs=1280x0', 'Загадочные буквы ЗОЖ', 'aspect-video', 'border-amber-400/50')}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(0)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(2)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                Войти в Лабораторию Суперсилы!
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 3 (index 2): ТИТУЛЬНЫЙ ЭКРАН ИГРЫ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 2) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-center shadow-2xl pulse-box slide-enter">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <div class="inline-block px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4">
+                                    Слайд 3 • Интерактивная игра
+                                </div>
+                                <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-5">
+                                    ЛАБОРАТОРИЯ СУПЕРСИЛЫ
+                                </h2>
+                                <p class="text-slate-300 text-base sm:text-xl leading-relaxed mb-7">
+                                    Откройте главный секрет энергии человека, познакомьтесь с хранителями здоровья и остановите хитрых похитителей сил!
+                                </p>
+                                <div class="mb-6">
+                                    <label class="block text-xs sm:text-sm font-extrabold uppercase text-cyan-300 mb-2">Название вашей команды:</label>
+                                    <input type="text" id="input-team-name" value="${state.playerName}" 
+                                        class="w-full px-5 py-4 rounded-2xl bg-slate-900 border-2 border-slate-600 focus:border-cyan-400 text-white text-lg sm:text-xl font-bold outline-none transition">
+                                </div>
+                                <div class="flex flex-wrap gap-4">
+                                    <button onclick="goToSlide(1)" class="px-6 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                        Назад
+                                    </button>
+                                    <button onclick="saveNameAndNext()" class="flex-grow sm:flex-grow-0 px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                        Начать приключение
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                ${renderCustomImage('https://sun9-51.vkuserphoto.ru/s/v1/ig2/KDHsnGTtHRb-fR5O_5lsL0JgwAVQZVYTdJX1PYqMOTwFmWfYFAw__bBKGrTPjkCsr5AgivTKP6pqC9ONXMM2JUsJ.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&u=SCd2LdtxW2emxxtHq8lP8CyuBR8xLEr9bfdylR98hY0&cs=1280x0', 'Обложка: Лаборатория Суперсилы', 'aspect-video', 'border-cyan-400/50')}
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 4 (index 3): СЕКРЕТ ЭНЕРГИИ — ИЗ ЧЕГО СОСТОИТ ЗОЖ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 3) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl slide-enter">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                    Слайд 4 • Секрет энергии
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-5">
+                                Четыре источника нашей суперсилы
+                            </h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+                            <div class="lg:col-span-7 space-y-5 text-slate-200 text-base sm:text-xl leading-relaxed">
+                                <p>
+                                    Чтобы заряжать свою внутреннюю батарейку на 100% и всё успевать, человеку нужны четыре главных помощника:
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-emerald-500/40">
+                                        <div class="font-black text-emerald-300 text-lg sm:text-xl">Полезная еда</div>
+                                        <div class="text-sm sm:text-base text-slate-300 mt-1.5">Топливо для роста и работы мозга.</div>
+                                    </div>
+                                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-cyan-500/40">
+                                        <div class="font-black text-cyan-300 text-lg sm:text-xl">Чёткий режим дня</div>
+                                        <div class="text-sm sm:text-base text-slate-300 mt-1.5">Порядок, который помогает всё успевать.</div>
+                                    </div>
+                                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-amber-500/40">
+                                        <div class="font-black text-amber-300 text-lg sm:text-xl">Активное движение</div>
+                                        <div class="text-sm sm:text-base text-slate-300 mt-1.5">Сила мышц, ловкость и бодрость.</div>
+                                    </div>
+                                    <div class="p-5 rounded-2xl bg-slate-900/80 border border-indigo-500/40">
+                                        <div class="font-black text-indigo-300 text-lg sm:text-xl">Крепкий сон</div>
+                                        <div class="text-sm sm:text-base text-slate-300 mt-1.5">Полная перезагрузка сил каждую ночь.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-5">
+                                ${renderCustomImage('https://sun9-55.vkuserphoto.ru/s/v1/ig2/MYjdEefpGoH6Uz5lpFe1B6101mZ_ytJqfVgiz1KOsxVN6Xdr4e7mBT-xC4c9flURhKI6V-zIQkCugP6e79crYeLdkUeVEQ.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&u=5sgETENkj71HkXxYjWkGsa1liaIdbNI-gLmdxVt9N8Y&cs=1376x0', 'Схема: Батарейка здоровья', 'aspect-video', 'border-emerald-400/50', 'object-contain')}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(2)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(4)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                Далее: Главные герои
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 5 (index 4): ГЛАВНЫЕ ГЕРОИ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 4) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl slide-enter">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                    Слайд 5 • Команда спасения
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-6">
+                                Главные герои Лаборатории
+                            </h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto">
+                            <div class="bg-slate-900/80 rounded-2xl p-5 border border-cyan-500/30 flex flex-col">
+                                ${renderCustomImage('https://sun9-48.vkuserphoto.ru/s/v1/ig2/hRlMHnNUQMmwKQOCgF9_WdfLfa4coNxln5ZzwNpWkgoDPbomq3WUanGH05CkKYQOVawU2sZFgSGhtYTLvmZhGXy8.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Профессор Импульс', 'aspect-video', 'border-cyan-400/50', 'object-cover')}
+                                <h3 class="text-xl sm:text-2xl font-black text-cyan-300 mt-4">Профессор Импульс</h3>
+                                <p class="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+                                    Создатель прибора жизненной энергии. Главный эксперт по режиму дня и работе мозга.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-900/80 rounded-2xl p-5 border border-amber-500/30 flex flex-col">
+                                ${renderCustomImage('https://sun9-16.vkuserphoto.ru/s/v1/ig2/VbXh8leklP_vEeI_x5yZaEqRZwso5QZ8WZQLgXfXlo4htaLv1UVVtyoXn1J86-rK98bWaixhSfG_jS6hvDixHYFh.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Капитан Динамика', 'aspect-video', 'border-amber-400/50', 'object-cover')}
+                                <h3 class="text-xl sm:text-2xl font-black text-amber-300 mt-4">Капитан Динамика</h3>
+                                <p class="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+                                    Чемпионка по спорту и подвижным играм. Знает, как победить скуку и усталость движением.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-900/80 rounded-2xl p-5 border border-emerald-500/30 flex flex-col">
+                                ${renderCustomImage('https://sun9-71.vkuserphoto.ru/s/v1/ig2/2v3_9EJcI-hPGc3Q9ONWddxB6-WDmU9qKpkml-K85mD5tUVUUs1GIVbF7USxVl15189564DjCM-OyfVIJf4m5lHdHFK4JQ.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Доктор Вита', 'aspect-video', 'border-emerald-400/50', 'object-cover')}
+                                <h3 class="text-xl sm:text-2xl font-black text-emerald-300 mt-4">Доктор Вита</h3>
+                                <p class="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+                                    Мастер здорового питания и отдыха. Учит отличать полезную еду от вредных пустышек.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(3)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(5)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                Далее: Главные злодеи
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 6 (index 5): ГЛАВНЫЕ ЗЛОДЕИ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 5) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-rose-500/30 slide-enter">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                    Слайд 6 • Похитители сил
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-6">
+                                Главные злодеи — воры нашей энергии
+                            </h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 my-auto">
+                            <div class="bg-rose-950/30 rounded-2xl p-5 border border-rose-500/40 flex flex-col">
+                                ${renderCustomImage('https://sun9-71.vkuserphoto.ru/s/v1/ig2/wY3wdCL2cJ_7gw67JVwPon2cBikMSSQRlMy6yYCJnfY4AUXpiyVWmciph_oBSn_Q3X5FvNp7413g843YjG7Q1F6KKfiwNg.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Барон Сахарный Шум', 'aspect-video', 'border-rose-400/50')}
+                                <h3 class="text-lg sm:text-xl font-black text-rose-400 mt-4">Барон Сахарный Шум</h3>
+                                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                    Подменяет полезную еду сладкой газировкой и чипсами, от которых быстро кончаются силы.
+                                </p>
+                            </div>
+
+                            <div class="bg-rose-950/30 rounded-2xl p-5 border border-rose-500/40 flex flex-col">
+                                ${renderCustomImage('https://sun9-50.vkuserphoto.ru/s/v1/ig2/EdnYHs7JmXyreoRIIEsusGANVb66xhOJjIt1OSkHWxmHnVdiOb0V1OE17TxMehgic4J7yc0N4TgYlZWBy8Z6kSM3.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Генерал Лень-Вирус', 'aspect-video', 'border-emerald-400/50')}
+                                <h3 class="text-lg sm:text-xl font-black text-emerald-400 mt-4">Генерал Лень-Вирус</h3>
+                                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                    Сбивает режим дня и путает часы, чтобы школьники ничего не успевали вовремя.
+                                </p>
+                            </div>
+
+                            <div class="bg-rose-950/30 rounded-2xl p-5 border border-rose-500/40 flex flex-col">
+                                ${renderCustomImage('https://sun9-84.vkuserphoto.ru/s/v1/ig2/Pojn7uBFeUeHzJHij_L_qCMlDr-bq8dAOhtLWolpZoTdxGlPYUFbrzN1upGqQ4-jaxpSm0zgPJhwPkNYkZNc9R3R.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Капитан Диван', 'aspect-video', 'border-amber-400/50')}
+                                <h3 class="text-lg sm:text-xl font-black text-amber-400 mt-4">Капитан Диван</h3>
+                                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                    Заставляет сидеть без движения весь день и прячет спортивный инвентарь.
+                                </p>
+                            </div>
+
+                            <div class="bg-rose-950/30 rounded-2xl p-5 border border-rose-500/40 flex flex-col">
+                                ${renderCustomImage('https://sun9-61.vkuserphoto.ru/s/v1/ig2/jwPrghY_sBg8MYbXM5nQooF4YQjNgAouW-Pzy-SniWbiMUgSh97KhpJs0kbn19j_FO9s7-9Kxtk83dvu-O32Ye4rgM4RRw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Тень Ночного Экрана', 'aspect-video', 'border-purple-400/50')}
+                                <h3 class="text-lg sm:text-xl font-black text-purple-400 mt-4">Тень Ночного Экрана</h3>
+                                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                    Ворует крепкий сон из-за телефона перед сном и распространяет глупые мифы.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(4)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(6)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                Что случилось дальше?
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 7 (index 6): ЗАВЯЗКА КОНФЛИКТА
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 6) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-2 border-rose-500/50 slide-enter">
+                        <div>
+                            <div class="inline-block px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400 text-rose-300 text-xs sm:text-sm font-black uppercase tracking-wider mb-4">
+                                Слайд 7 • Тревога в лаборатории
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center my-auto">
+                            <div>
+                                <h2 class="text-3xl sm:text-5xl font-black text-white mb-5 leading-tight">
+                                    Главный реактор разряжен!
+                                </h2>
+                                <p class="text-slate-200 text-base sm:text-xl leading-relaxed mb-5">
+                                    Банда злодеев пробралась в Лабораторию Суперсилы! Они отключили генераторы энергии, и заряд системы упал до <span class="text-rose-400 font-black">20%</span>.
+                                </p>
+                                <div class="p-5 rounded-2xl bg-slate-900/90 border border-cyan-500/40 text-sm sm:text-lg text-cyan-200 font-bold leading-relaxed">
+                                    Профессор Импульс: «Ребята, каждый из четырёх злодеев захватил свой отсек! Пора одолеть их по очереди и вернуть энергию на 100%!»
+                                </div>
+                            </div>
+                            <div>
+                                ${renderCustomImage('https://sun9-9.vkuserphoto.ru/s/v1/ig2/DO8A9T3-h0Da3WfGk_JNmzmtKE7Nq1gfsDoy3EqvCQtRJjfHixKihkc5mV7Qagpfu1npFZ7U-QPcwjacXKvVNuDQ.jpg?as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&cs=1280x0&from=bu&quality=95', 'Сцена: Тревога на пульте управления', 'aspect-video', 'border-rose-500/60')}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(5)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(7)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                К первому злодею!
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 8 (index 7): ВЫЗОВ ЗЛОДЕЯ №1 (БАРОН САХАРНЫЙ ШУМ)
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 7) {
+                vp.innerHTML = renderVillainIntroSlide({
+                    slideNum: 8,
+                    villainName: 'Барон Сахарный Шум',
+                    zoneName: 'Отсек питания',
+                    quote: '«Ха-ха-ха! Зачем вам скучные каши и овощи?! Я заменил весь обед на шипучку и конфеты! Вы ни за что не соберёте полезную тарелку!»',
+                    storyText: 'Барон Сахарный Шум захватил пищевой блок и перемешал все продукты. Помогите Доктору Вите выбрать 4 полезных блюда для обеда чемпиона!',
+                    imgLabel: 'Вызов: Барон Сахарный Шум',
+                    imgSrc: 'https://sun9-37.vkuserphoto.ru/s/v1/ig2/RCALMnpL9qnfvN8dQRP-ALwvLLm2sN1PPv5f73jEWtIVCFracrWSx4Oq01D78n8S-dOfCTD98S9QCeMnhWZaIGIG.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                    backSlide: 6,
+                    nextAction: 'startTask1()',
+                    btnText: 'Принять вызов Барона!'
+                });
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 9 (index 8): ИСПЫТАНИЕ 1 — ТАРЕЛКА ЗДОРОВЬЯ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 8) {
+                renderTask1Plate();
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 10 (index 9): ПОБЕДА НАД БАРОНОМ САХАРНЫМ ШУМОМ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 9) {
+                vp.innerHTML = renderVictorySlide({
+                    slideNum: 10,
+                    villainName: 'Барон Сахарный Шум',
+                    title: 'Барон Сахарный Шум повержен!',
+                    text: 'Вы собрали идеальную Тарелку Здоровья! Вредные сладости потеряли силу, а энергия лаборатории выросла до 40%!',
+                    imgLabel: 'Победа над Бароном Сахарным Шумом',
+                    imgSrc: 'https://sun9-37.vkuserphoto.ru/s/v1/ig2/fXuhR1juGYAQKGi0JVLL1N9rLlMsY5YSAzQaGDRfthYsJI0Gx5aUKHhRES2YcbE2Mt-JUNLCs_C_KnL037wXKDzV.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                    nextSlide: 10,
+                    btnText: 'Вперёд, к следующему отсеку!'
+                });
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 11 (index 10): ВЫЗОВ ЗЛОДЕЯ №2 (ГЕНЕРАЛ ЛЕНЬ-ВИРУС)
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 10) {
+                vp.innerHTML = renderVillainIntroSlide({
+                    slideNum: 11,
+                    villainName: 'Генерал Лень-Вирус',
+                    zoneName: 'Башня времени',
+                    quote: '«Ой, да зачем вам этот режим дня? Ложитесь спать в полночь, а уроки делайте кое-как! Я перепутал все часы — вы никогда не наведёте порядок!»',
+                    storyText: 'Генерал Лень-Вирус сбил главные часы лаборатории! Расставьте дела школьника в правильном порядке с утра до вечера.',
+                    imgLabel: 'Вызов: Генерал Лень-Вирус',
+                    imgSrc: 'https://sun9-50.vkuserphoto.ru/s/v1/ig2/qgZ4gCAqr6IAoIGiBBYU1kjR233l_BvfDQmyXifSc_fUY-p-a3gvYG1CwO17qVzdQMqJ7-WPZORlv2jrffjqCwCC.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                    backSlide: 9,
+                    nextAction: 'startTask2()',
+                    btnText: 'Остановить Лень-Вирус!'
+                });
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 12 (index 11): ИСПЫТАНИЕ 2 — ХРОНО-ЛЕНТА ДНЯ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 11) {
+                renderTask2Schedule();
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 13 (index 12): ПОБЕДА НАД ГЕНЕРАЛОМ ЛЕНЬ-ВИРУСОМ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 12) {
+                vp.innerHTML = renderVictorySlide({
+                    slideNum: 13,
+                    villainName: 'Генерал Лень-Вирус',
+                    title: 'Генерал Лень-Вирус побеждён!',
+                    text: 'Хронометр дня снова работает точно! Лень отступила, а энергия лаборатории поднялась до 60%!',
+                    imgLabel: 'Победа над Генералом Лень-Вирусом',
+                    imgSrc: 'https://sun9-77.vkuserphoto.ru/s/v1/ig2/bTotvYOW0tF7HX84sKOWnQjdk5ANKlVdnziEJkb-tT2iZGKvrzMlLry7XZMqCA_Q1qhJeY-7HM67132SrpsvUF7P.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                    nextSlide: 13,
+                    btnText: 'Идти дальше!'
+                });
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 14 (index 13): ВЫЗОВ ЗЛОДЕЯ №3 (КАПИТАН ДИВАН)
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 13) {
+                vp.innerHTML = renderVillainIntroSlide({
+                    slideNum: 14,
+                    villainName: 'Капитан Диван',
+                    zoneName: 'Зал движения и спорта',
+                    quote: '«Лежать на мягких подушках намного приятнее, чем бегать и прыгать! Я заблокировал спортивный генератор ленивыми ловушками — вам его не запустить!»',
+                    storyText: 'Капитан Диван завалил спортивный зал подушками и отговорками. Вместе с Капитаном Динамикой раскрутите генератор движения!',
+                    imgLabel: 'Вызов: Капитан Диван',
+                    imgSrc: 'https://sun9-51.vkuserphoto.ru/s/v1/ig2/WTs97Q3wsVAiBklC7vEWYGHRJ7KT_uDHMEPDjhN0IEm2ReYM0V03TShgBkmTfGDAeuQElbezqD4m2X1p4jZuSLaL.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                    backSlide: 12,
+                    nextAction: 'startTask3()',
+                    btnText: 'Разогнать Капитана Дивана!'
+                });
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 15 (index 14): ИСПЫТАНИЕ 3 — ФИЗМИНУТКА У ПАРТ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 14) {
+                renderTask3SportGame();
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 16 (index 15): ПОБЕДА НАД КАПИТАНОМ ДИВАНОМ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 15) {
+                vp.innerHTML = renderVictorySlide({
+                    slideNum: 16,
+                    villainName: 'Капитан Диван',
+                    title: 'Капитан Диван сдулся!',
+                    text: 'Спортивный генератор запущен на полную мощность! Бодрость вернулась в лабораторию, а заряд достиг 80%!',
+                    imgLabel: 'Победа над Капитаном Диваном',
+                    imgSrc: 'https://sun9-87.vkuserphoto.ru/s/v1/ig2/FerxUeWIm05rV0_cKKwBCXy5uJwOHey3cLgaQfoZWZbzeNwwyPUNu-TYqoUMbxnInH21XLyFw6pFC8tHPLb6K_MN.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                    nextSlide: 16,
+                    btnText: 'К последнему злодею!'
+                });
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 17 (index 16): ВЫЗОВ ЗЛОДЕЯ №4 (ТЕНЬ НОЧНОГО ЭКРАНА)
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 16) {
+                vp.innerHTML = renderVillainIntroSlide({
+                    slideNum: 17,
+                    villainName: 'Тень Ночного Экрана',
+                    zoneName: 'Центральный пульт',
+                    quote: '«Я наполнила сеть хитрыми выдумками о здоровье! Вы поверите моим обманам, засидитесь в телефоне до ночи и никогда не включите главный щит!»',
+                    storyText: 'Остался последний злодей! Проверьте хитрые утверждения Тени Ночного Экрана на Детекторе мифов и зарядите систему на 100%!',
+                    imgLabel: 'Вызов: Тень Ночного Экрана',
+                    imgSrc: 'https://sun9-71.vkuserphoto.ru/s/v1/ig2/vXL-Ut-MKmVuVQ4T4cCKssK7UDIniKB-eOy87EppduKvklOtaNkS0PoNWqwILg_cug4pXnVwYLD2C7FhVpiHarzK.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                    backSlide: 15,
+                    nextAction: 'startTask4()',
+                    btnText: 'Включить Детектор мифов!'
+                });
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 18 (index 17): ИСПЫТАНИЕ 4 — ДЕТЕКТОР МИФОВ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 17) {
+                renderTask4Myths();
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 19 (index 18): ВОССТАНОВЛЕНИЕ НОРМАЛЬНОЙ РАБОТЫ ЛАБОРАТОРИИ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 18) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-2 border-cyan-400/80 slide-enter">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs sm:text-sm font-black uppercase tracking-wider">
+                                Слайд 19 • Система восстановлена на 100%!
+                            </span>
+                            <button onclick="launchFireworks(5)" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-500/30 transition cursor-pointer">
+                                Салют!
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center my-auto">
+                            <div>
+                                <h2 class="text-3xl sm:text-5xl font-black text-white mb-5 leading-tight">
+                                    Лаборатория снова работает в нормальном режиме!
+                                </h2>
+                                <p class="text-slate-200 text-base sm:text-xl leading-relaxed mb-5">
+                                    Все генераторы энергии запущены, сбои устранены, а злодеи больше не могут мешать! Все приборы и отсеки Лаборатории Суперсилы снова работают как часы.
+                                </p>
+                                <div class="p-5 rounded-2xl bg-emerald-950/60 border border-emerald-400/50 text-sm sm:text-lg text-emerald-200 font-bold">
+                                    Статус системы: Все 4 источника суперсилы активны. Заряд батареи — 100%!
+                                </div>
+                            </div>
+                            <div>
+                                ${renderCustomImage('https://sun9-72.vkuserphoto.ru/s/v1/ig2/CwsMiUNSMTgAvt5OievL8pSJGNcwExA2pKpfz-n1nuqqk7IGFSGeZL_AlSBAoOH1aw0F_IwMIfixyMbDYKWOmQ9XsYJxDw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Лаборатория работает в нормальном режиме', 'aspect-video', 'border-cyan-400/60')}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(17)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(19)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                К поздравлению героев!
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 20 (index 19): ФИНАЛ И БЛАГОДАРНОСТЬ ДЕТЯМ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 19) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-2 border-emerald-400/80 slide-enter">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs sm:text-sm font-black uppercase tracking-wider">
+                                Слайд 20 • Финал приключения! Поздравление!
+                            </span>
+                            <button onclick="launchFireworks(5)" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-500/30 transition cursor-pointer">
+                                Салют!
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center my-auto">
+                            <div>
+                                <h2 class="text-3xl sm:text-5xl font-black text-white mb-5 leading-tight">
+                                    Спасибо вам, юные хранители здоровья!
+                                </h2>
+                                <p class="text-slate-200 text-base sm:text-xl leading-relaxed mb-5">
+                                    Ребята из команды <strong>«${state.playerName}»</strong>, вы блестяще справились со всеми испытаниями! Вы доказали, что отлично знаете правила здорового образа жизни, умеете выбирать полезную еду, соблюдать режим дня, делать зарядку и отличать правду от вымысла.
+                                </p>
+                                <div class="p-5 rounded-2xl bg-cyan-950/60 border border-cyan-400/50 text-sm sm:text-lg text-cyan-200 font-bold leading-relaxed">
+                                    Герои Лаборатории Суперсилы: «Теперь ваша внутренняя батарейка заряжена на все 100%! Помните: ваше здоровье и суперсила — в ваших руках каждый день!»
+                                </div>
+                            </div>
+                            <div>
+                                ${renderCustomImage('https://sun9-52.vkuserphoto.ru/s/v1/ig2/X9glVz6qN_mftKuSEH2DX5DjYWv0ieyYOEYZkqmMRsInCrGDNN-pxhe-0f4PnACDfxBUkv85tiLgvvj6wkReHOaG.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0', 'Финал: Герои благодарят класс', 'aspect-video', 'border-emerald-400/60')}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(18)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(20)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                Смотреть итоговое видео!
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 21 (index 20): ИТОГОВОЕ ВИДЕО ПЕРЕД ДИПЛОМОМ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 20) {
+                vp.innerHTML = `
+                    <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-2 border-cyan-400/60 slide-enter">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                    Слайд 21 • Заключительный видеоролик
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-2">
+                                Главное правило каждого дня
+                            </h2>
+                            <p class="text-slate-300 text-base sm:text-lg lg:text-xl mb-5">
+                                Посмотрите финальный ролик от героев Лаборатории Суперсилы перед торжественным вручением дипломов!
+                            </p>
+                        </div>
+
+                        <div class="my-auto w-full max-w-5xl mx-auto rounded-2xl overflow-hidden border-2 border-cyan-400/60 bg-black shadow-2xl aspect-video">
+                            <iframe src="https://vk.ru/video_ext.php?oid=200006545199&id=456239025&hash=36fbb583dd383dea" class="w-full h-full" frameborder="0" allowfullscreen="1" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                            <button onclick="goToSlide(19)" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                                Назад
+                            </button>
+                            <button onclick="goToSlide(21)" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                Получить Диплом героя!
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            // ----------------------------------------------------------------------
+            // СЛАЙД 22 (index 21): ДИПЛОМ
+            // ----------------------------------------------------------------------
+            else if (state.currentSlide === 21) {
+                vp.innerHTML = `
+                    <section class="w-full mx-auto slide-enter">
+                        <div id="certificate-area" class="glass-panel rounded-3xl p-8 sm:p-14 w-full min-h-[76vh] flex flex-col justify-center text-center border-2 border-amber-400 shadow-2xl bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900">
+                            <div class="inline-block mx-auto px-5 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-widest mb-4">
+                                Слайд 22 • Награда Лаборатории Суперсилы
+                            </div>
+                            <h2 class="text-4xl sm:text-6xl font-black text-white mb-4">
+                                ДИПЛОМ ХРАНИТЕЛЯ ЗДОРОВЬЯ
+                            </h2>
+                            <p class="text-slate-300 text-lg sm:text-xl mb-5">
+                                Награждается
+                            </p>
+                            
+                            <div class="mb-6 w-full max-w-2xl mx-auto">
+                                <input type="text" id="diploma-recipient-input" value="${state.playerName}" 
+                                    oninput="updateDiplomaRecipient(this.value)"
+                                    placeholder="Введите имя и фамилию..."
+                                    aria-label="Имя награждаемого в дипломе"
+                                    class="w-full text-center text-3xl sm:text-5xl font-black text-cyan-300 py-4 px-8 rounded-2xl bg-slate-800/90 border-2 border-cyan-500/40 focus:border-amber-400 outline-none transition">
+                                <span class="block text-xs sm:text-sm text-slate-400 mt-2 no-print">
+                                    Нажмите на поле выше, чтобы вписать любое имя или фамилию перед печатью
+                                </span>
+                            </div>
+
+                            <p class="text-slate-200 text-lg sm:text-2xl max-w-3xl mx-auto leading-relaxed mb-8">
+                                за блестящую победу над похитителями энергии, восстановление Лаборатории Суперсилы на <strong>100%</strong> и знание секретов здорового образа жизни!
+                            </p>
+
+                            <div class="flex flex-wrap justify-center gap-4 no-print">
+                                <button onclick="launchFireworks(6)" class="px-7 py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-base uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                    Запустить салют ещё раз
+                                </button>
+                                <button onclick="window.print()" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base uppercase tracking-wider shadow-lg transition cursor-pointer">
+                                    Распечатать диплом
+                                </button>
+                                <button onclick="resetFullGame()" class="px-7 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-base transition cursor-pointer">
+                                    В начало
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+        }
+
+        function updateDiplomaRecipient(value) {
+            state.playerName = value;
+        }
+
+        function revealZojMeaning() {
+            playTone('good');
+            state.zojGuessRevealed = true;
+            renderCurrentSlide();
+        }
+
+        // Шаблон слайда «Вызов злодея перед испытанием»
+        function renderVillainIntroSlide(cfg) {
+            return `
+                <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-2 border-rose-500/50 slide-enter">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400 text-rose-300 text-xs sm:text-sm font-black uppercase tracking-wider">
+                            Слайд ${cfg.slideNum} • ${cfg.zoneName}
+                        </span>
+                        <span class="text-xs sm:text-sm font-bold text-rose-400 uppercase">Внимание: Злодей на пути!</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center my-auto">
+                        <div>
+                            <h2 class="text-3xl sm:text-5xl font-black text-rose-400 mb-4">
+                                ${cfg.villainName}
+                            </h2>
+                            <div class="p-5 rounded-2xl bg-rose-950/50 border-l-4 border-rose-500 text-white font-bold text-base sm:text-xl italic mb-5 leading-relaxed">
+                                ${cfg.quote}
+                            </div>
+                            <p class="text-slate-300 text-base sm:text-xl leading-relaxed">
+                                ${cfg.storyText}
+                            </p>
+                        </div>
+                        <div>
+                            ${cfg.imgSrc 
+                                ? renderCustomImage(cfg.imgSrc, cfg.imgLabel, 'aspect-video', 'border-rose-400/60') 
+                                : renderImagePlaceholder(cfg.imgLabel, 'aspect-video', 'villain')}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-5 mt-5 border-t border-slate-700/70">
+                        <button onclick="goToSlide(${cfg.backSlide})" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-base transition cursor-pointer">
+                            Назад
+                        </button>
+                        <button onclick="${cfg.nextAction}" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                            ${cfg.btnText}
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        // Шаблон слайда «Победа над злодеем»
+        function renderVictorySlide(cfg) {
+            return `
+                <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-2 border-emerald-400/70 slide-enter">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs sm:text-sm font-black uppercase tracking-wider">
+                            Слайд ${cfg.slideNum} • Победа!
+                        </span>
+                        <button onclick="launchFireworks(4)" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-500/30 transition cursor-pointer">
+                            Салют!
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center my-auto">
+                        <div>
+                            <h2 class="text-3xl sm:text-5xl font-black text-emerald-300 mb-4">
+                                ${cfg.title}
+                            </h2>
+                            <p class="text-slate-200 text-base sm:text-xl leading-relaxed mb-5">
+                                ${cfg.text}
+                            </p>
+                            <div class="p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 text-sm sm:text-lg text-emerald-200 font-bold">
+                                Команда «${state.playerName}» блестяще справилась с задачей!
+                            </div>
+                        </div>
+                        <div>
+                            ${cfg.imgSrc
+                                ? renderCustomImage(cfg.imgSrc, cfg.imgLabel, 'aspect-video', 'border-emerald-400/60')
+                                : renderImagePlaceholder(cfg.imgLabel, 'aspect-video', 'hero')}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-5 mt-5 border-t border-slate-700/70">
+                        <button onclick="goToSlide(${cfg.nextSlide})" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                            ${cfg.btnText}
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        // Шаблон слайда «Победа над злодеем»
+        function renderVictorySlide(cfg) {
+            return `
+                <section class="glass-panel rounded-3xl p-6 sm:p-10 max-w-4xl mx-auto shadow-2xl border-2 border-emerald-400/70 slide-enter">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-black uppercase tracking-wider">
+                            Слайд ${cfg.slideNum} • Победа!
+                        </span>
+                        <button onclick="launchFireworks(4)" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold hover:bg-amber-500/30 transition cursor-pointer">
+                            Салют!
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-emerald-300 mb-3">
+                                ${cfg.title}
+                            </h2>
+                            <p class="text-slate-200 text-sm sm:text-base leading-relaxed mb-4">
+                                ${cfg.text}
+                            </p>
+                            <div class="p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-xs sm:text-sm text-emerald-200 font-bold">
+                                Команда «${state.playerName}» блестяще справилась с задачей!
+                            </div>
+                        </div>
+                        <div>
+                            ${cfg.imgSrc
+                                ? renderCustomImage(cfg.imgSrc, cfg.imgLabel, 'h-56 sm:h-64', 'border-emerald-400/60')
+                                : renderImagePlaceholder(cfg.imgLabel, 'h-56 sm:h-64', 'hero')}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-4 border-t border-slate-700/70">
+                        <button onclick="goToSlide(${cfg.nextSlide})" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm uppercase tracking-wider shadow-lg transition cursor-pointer">
+                            ${cfg.btnText}
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        function saveNameAndNext() {
+            const val = document.getElementById('input-team-name').value.trim();
+            if (val) state.playerName = val;
+            goToSlide(3);
+        }
+
+        /* ==========================================================================
+           4. ДИДАКТИЧЕСКОЕ ЗАДАНИЕ 1: КОНСТРУКТОР «ТАРЕЛКА ЗДОРОВЬЯ» (ВРАЗНОБОЙ)
+           ========================================================================== */
+        const foodCatalog = [
+            { id: 'veg', name: 'Салат из свежих овощей', healthy: true, img: 'https://img.magnific.com/premium-vector/fresh-salad-ingredients-dinner-image-vector_1322553-73203.jpg?semt=ais_hybrid&w=740&q=80' },
+            { id: 'soda', name: 'Сладкая газировка', healthy: false, img: 'https://thumbs.dreamstime.com/b/%D0%B1%D1%83%D1%82%D1%8B%D0%BB%D0%BA%D0%B0-%D1%81%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9-%D1%88%D0%B0%D1%80%D0%B6%D0%B0-%D0%B8%D0%B7%D0%BE%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BD%D0%B0-%D0%B1%D0%B5%D0%BB%D0%BE%D0%B9-%D0%BF%D1%80%D0%B5%D0%B4%D0%BF%D0%BE%D1%81%D1%8B%D0%BB%D0%BA%D0%B5-105735289.jpg' },
+            { id: 'buckwheat', name: 'Гречневая каша', healthy: true, img: 'https://st2.depositphotos.com/1257064/6668/v/450/depositphotos_66689735-stock-illustration-buckwheat-porridge.jpg' },
+            { id: 'chips', name: 'Картофельные чипсы', healthy: false, img: 'https://img.magnific.com/premium-vector/potato-crisps-white-bowl-with-snack-bag_1308-184078.jpg?semt=ais_hybrid&w=740&q=80' },
+            { id: 'chicken', name: 'Запечённая куриная грудка', healthy: true, img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlGo9RhDNII6Dlo2TX41f7AEzKtXSYxWWKJlMbN4TwIyZ7fyk8jiIAOwyo&s=10' },
+            { id: 'water', name: 'Чистая питьевая вода', healthy: true, img: 'https://media.istockphoto.com/id/476943012/ru/%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F/%D1%87%D0%B8%D1%81%D1%82%D0%BE%D0%B9-%D0%B2%D0%BE%D0%B4%D1%8B.jpg?s=612x612&w=0&k=20&c=YR1ixciArNG6RucC6ahcVb8G31xM1wcDp_eXLZ-J1L8=' },
+            { id: 'candy', name: 'Горсть карамельных конфет', healthy: false, img: 'https://i.pinimg.com/1200x/b9/24/e9/b924e97f057a9f33c2514e1516b55c81.jpg' },
+            { id: 'apple', name: 'Свежее яблоко', healthy: true, img: 'https://media.istockphoto.com/id/1141529240/ru/%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F/%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%BE%D0%B5-%D1%8F%D0%B1%D0%BB%D0%BE%D0%BA%D0%BE-%D0%B2-%D0%BF%D0%BB%D0%BE%D1%81%D0%BA%D0%BE%D0%BC-%D1%81%D1%82%D0%B8%D0%BB%D0%B5-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%B0.jpg?s=612x612&w=0&k=20&c=B-KXrA7VTm8E6t4jk9qcuFz8bDFzTJwiIGaYGYUcsZI=' }
+        ];
+
+        function prepareTask1Data() {
+            state.selectedFoods = [];
+            const copy = [...foodCatalog];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            state.shuffledFoods = copy;
+        }
+
+        function startTask1() {
+            prepareTask1Data();
+            goToSlide(8);
+        }
+
+        function toggleFoodItem(id) {
+            playTone('click');
+            const idx = state.selectedFoods.indexOf(id);
+            if (idx > -1) {
+                state.selectedFoods.splice(idx, 1);
+            } else {
+                if (state.selectedFoods.length >= 4) {
+                    showModal(false, 'Тарелка заполнена', 'Уже выбрано 4 продукта!', 'Сначала уберите один продукт с тарелки, чтобы добавить другой.', null);
+                    return;
+                }
+                state.selectedFoods.push(id);
+            }
+            renderTask1Plate();
+        }
+
+        function renderTask1Plate() {
+            const vp = document.getElementById('slide-viewport');
+
+            const catalogHTML = state.shuffledFoods.map(item => {
+                const isSelected = state.selectedFoods.includes(item.id);
+                return `
+                    <button onclick="toggleFoodItem('${item.id}')" 
+                        class="p-3 sm:p-4 rounded-2xl border-2 text-left transition flex items-center justify-between gap-3 cursor-pointer ${
+                            isSelected 
+                            ? 'bg-emerald-900/40 border-emerald-400 text-white' 
+                            : 'bg-slate-900/80 border-slate-700 hover:border-cyan-400 text-slate-200'
+                        }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${item.img}" alt="${item.name}" referrerpolicy="no-referrer" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover bg-white p-0.5 shrink-0 border border-slate-600">
+                            <div class="font-extrabold text-sm sm:text-base lg:text-lg leading-tight">${item.name}</div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl text-sm font-black shrink-0 ${isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-cyan-300'}">
+                            ${isSelected ? '✓' : '+'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            const plateSlotsHTML = [0, 1, 2, 3].map(slotIdx => {
+                const foodId = state.selectedFoods[slotIdx];
+                const foodObj = foodCatalog.find(f => f.id === foodId);
+                if (foodObj) {
+                    return `
+                        <div onclick="toggleFoodItem('${foodObj.id}')"
+                            class="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-rose-500/20 hover:border-rose-400 transition">
+                            <img src="${foodObj.img}" alt="${foodObj.name}" referrerpolicy="no-referrer" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover bg-white p-0.5 mb-1.5">
+                            <div class="text-xs sm:text-sm font-black text-white leading-tight line-clamp-2">${foodObj.name}</div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="p-3 rounded-2xl border-2 border-dashed border-slate-600 flex items-center justify-center text-xs sm:text-sm font-bold text-slate-500">
+                        Сектор ${slotIdx + 1}
+                    </div>
+                `;
+            }).join('');
+
+            vp.innerHTML = `
+                <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl slide-enter">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                Слайд 9 • Испытание 1: Тарелка Здоровья
+                            </span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-4xl font-black text-white mb-1">
+                            Выберите 4 полезных продукта для обеда чемпиона
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-lg mb-5">
+                            Нажимайте на полезные блюда из списка слева, чтобы заполнить все 4 сектора тарелки.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+                        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            ${catalogHTML}
+                        </div>
+
+                        <div class="lg:col-span-5 bg-slate-900/90 rounded-3xl p-6 border-2 border-cyan-500/40 flex flex-col items-center">
+                            <div class="text-sm sm:text-base font-black uppercase tracking-wider text-cyan-300 mb-4">
+                                Тарелка (${state.selectedFoods.length} / 4)
+                            </div>
+                            <div class="w-full aspect-square max-w-[320px] rounded-full border-4 border-slate-700 bg-slate-800/80 p-4 grid grid-cols-2 gap-3 shadow-inner mb-6">
+                                ${plateSlotsHTML}
+                            </div>
+                            <button onclick="checkTask1Plate()" 
+                                class="w-full py-4 rounded-2xl font-black text-base sm:text-lg uppercase tracking-wider transition cursor-pointer ${
+                                    state.selectedFoods.length === 4 
+                                    ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg' 
+                                    : 'bg-slate-800 text-slate-500 border border-slate-700'
+                                }">
+                                Проверить тарелку
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        function checkTask1Plate() {
+            if (state.selectedFoods.length < 4) {
+                showModal(false, 'Мало продуктов', 'Заполните все 4 сектора тарелки!', 'Выберите 4 полезных продукта из списка.', null);
+                return;
+            }
+
+            const unhealthySelected = state.selectedFoods
+                .map(id => foodCatalog.find(f => f.id === id))
+                .filter(item => !item.healthy);
+
+            if (unhealthySelected.length === 0) {
+                state.energy = 40;
+                updateHUD();
+                goToSlide(9);
+            } else {
+                const badNames = unhealthySelected.map(i => i.name).join(', ');
+                showModal(
+                    false,
+                    'Уловка Барона!',
+                    'В тарелку попали вредные продукты',
+                    `Уберите с тарелки: ${badNames}. Они не дают настоящей силы!`,
+                    null
+                );
+            }
+        }
+
+        /* ==========================================================================
+           5. ДИДАКТИЧЕСКОЕ ЗАДАНИЕ 2: ХРОНО-ЛЕНТА «РЕЖИМ ДНЯ»
+           ========================================================================== */
+        const correctSchedule = [
+            { id: 'wake', time: '07:00', title: 'Подъём, умывание и зарядка' },
+            { id: 'breakfast', time: '07:30', title: 'Полезный завтрак и выход в школу' },
+            { id: 'walk', time: '14:30', title: 'Обед и прогулка на свежем воздухе' },
+            { id: 'homework', time: '16:30', title: 'Выполнение уроков с перерывами' },
+            { id: 'sleep', time: '21:30', title: 'Уборка гаджетов и подготовка ко сну' }
+        ];
+
+        function prepareTask2Data() {
+            state.scheduleOrder = [
+                correctSchedule[3],
+                correctSchedule[0],
+                correctSchedule[4],
+                correctSchedule[1],
+                correctSchedule[2]
+            ];
+        }
+
+        function startTask2() {
+            prepareTask2Data();
+            goToSlide(11);
+        }
+
+        function moveScheduleItem(index, direction) {
+            playTone('click');
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= state.scheduleOrder.length) return;
+            const temp = state.scheduleOrder[index];
+            state.scheduleOrder[index] = state.scheduleOrder[newIndex];
+            state.scheduleOrder[newIndex] = temp;
+            renderTask2Schedule();
+        }
+
+        function renderTask2Schedule() {
+            const vp = document.getElementById('slide-viewport');
+
+            const listHTML = state.scheduleOrder.map((item, idx) => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <span class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-black text-base sm:text-lg flex items-center justify-center shrink-0">
+                            ${idx + 1}
+                        </span>
+                        <div class="text-base sm:text-xl font-bold text-white">${item.title}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="moveScheduleItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} 
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-cyan-600 disabled:opacity-30 text-white font-black text-sm transition cursor-pointer">
+                            Выше
+                        </button>
+                        <button onclick="moveScheduleItem(${idx}, 1)" ${idx === state.scheduleOrder.length - 1 ? 'disabled' : ''} 
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-cyan-600 disabled:opacity-30 text-white font-black text-sm transition cursor-pointer">
+                            Ниже
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            vp.innerHTML = `
+                <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl slide-enter">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                Слайд 12 • Испытание 2: Режим дня
+                            </span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-4xl font-black text-white mb-1">
+                            Выстройте дела дня по порядку с утра до вечера
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-lg mb-5">
+                            Нажимайте кнопки <strong>«Выше»</strong> и <strong>«Ниже»</strong>, чтобы навести порядок в расписании.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-3.5 my-auto max-w-5xl w-full mx-auto">
+                        ${listHTML}
+                    </div>
+
+                    <div class="flex justify-end pt-5 mt-5 border-t border-slate-700/70">
+                        <button onclick="checkTask2Schedule()" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-lg transition cursor-pointer">
+                            Проверить расписание
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        function checkTask2Schedule() {
+            const isCorrect = state.scheduleOrder.every((item, idx) => item.id === correctSchedule[idx].id);
+
+            if (isCorrect) {
+                state.energy = 60;
+                updateHUD();
+                goToSlide(12);
+            } else {
+                showModal(
+                    false,
+                    'Режим дня перепутан',
+                    'Порядок пока неверный',
+                    'Подумайте, с чего начинается утро школьника (подъём и зарядка) и чем заканчивается вечер (подготовка ко сну).',
+                    null
+                );
+            }
+        }
+
+        /* ==========================================================================
+           6. ДИДАКТИЧЕСКОЕ ЗАДАНИЕ 3: ФИЗМИНУТКА У ПАРТ (3 УПРАЖНЕНИЯ В КЛАССЕ)
+           ========================================================================== */
+        const sportStages = [
+            {
+                exerciseTitle: 'Упражнение 1: Потягивания до потолка',
+                instruction: 'Встаньте у своих парт! Поднимите руки высоко вверх, встаньте на носочки и потянитесь к солнцу 5 раз. Вдох — потянулись, выдох — опустили руки!',
+                goodBtn: 'Мы потянулись! Зарядить генератор (+33%)',
+                badBtn: 'Остаться сидеть за партой и зевать',
+                badReply: 'Капитан Диван радуется, когда вы сидите! Вставайте и потянитесь всем классом!'
+            },
+            {
+                exerciseTitle: 'Упражнение 2: Наклоны и повороты «Ветряная мельница»',
+                instruction: 'Руки на пояс! Сделайте 4 плавных наклона влево и вправо, а затем 4 поворота корпусом. Разминаем спину после письма!',
+                goodBtn: 'Упражнение выполнено! Добавить энергии (+33%)',
+                badBtn: 'Сгорбиться над партой и подпереть голову рукой',
+                badReply: 'Осанка портится, а энергия падает! Сделайте наклоны вместе с Капитаном Динамикой!'
+            },
+            {
+                exerciseTitle: 'Упражнение 3: Бодрый шаг на месте и встряска рук',
+                instruction: 'Пошагайте энергично на месте 10 секунд, высоко поднимая колени, а затем весело встряхните кистями рук, чтобы прогнать усталость!',
+                goodBtn: 'Все пошагали! Запустить генератор на 100%!',
+                badBtn: 'Сказать «Мы устали» и лечь головой на парту',
+                badReply: 'Движение даёт новые силы! Пошагайте дружно на месте, и генератор заработает!'
+            }
+        ];
+
+        function startTask3() {
+            state.sportCharge = 0;
+            state.sportStep = 0;
+            goToSlide(14);
+        }
+
+        function renderTask3SportGame() {
+            const vp = document.getElementById('slide-viewport');
+            const stage = sportStages[state.sportStep];
+            const pct = Math.round((state.sportStep / sportStages.length) * 100);
+
+            const swapButtons = state.sportStep % 2 === 1;
+            const btnGoodHTML = `
+                <button onclick="handleSportAction(true)" class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base sm:text-xl shadow-lg transition transform hover:scale-[1.01] cursor-pointer">
+                    ${stage.goodBtn}
+                </button>
+            `;
+            const btnBadHTML = `
+                <button onclick="handleSportAction(false)" class="p-5 sm:p-6 rounded-2xl bg-slate-800 hover:bg-rose-950/70 border-2 border-slate-600 hover:border-rose-500 text-slate-200 font-bold text-base sm:text-xl transition cursor-pointer">
+                    ${stage.badBtn}
+                </button>
+            `;
+
+            vp.innerHTML = `
+                <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-amber-500/40 slide-enter">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                Слайд 15 • Испытание 3: Классная физминутка (Шаг ${state.sportStep + 1} из ${sportStages.length})
+                            </span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-4xl font-black text-white mb-1">
+                            Раскрутите генератор движения всем классом!
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-lg mb-5">
+                            Выполните упражнение прямо возле своих мест, а затем нажмите кнопку зарядки генератора.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/90 rounded-3xl p-6 sm:p-8 border-2 border-amber-400/50 my-auto max-w-5xl w-full mx-auto">
+                        <div class="flex justify-between text-sm sm:text-base font-black uppercase mb-2">
+                            <span class="text-amber-300">Заряд генератора спорта</span>
+                            <span class="text-white">${pct}%</span>
+                        </div>
+                        <div class="w-full h-6 bg-slate-800 rounded-full p-1 border border-slate-600 overflow-hidden mb-6">
+                            <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-lime-400 transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+
+                        <div class="p-6 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-center">
+                            <div class="text-xl sm:text-3xl font-black text-amber-300 mb-3">
+                                ${stage.exerciseTitle}
+                            </div>
+                            <p class="text-base sm:text-2xl font-bold text-white leading-relaxed">
+                                ${stage.instruction}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 mt-5 max-w-5xl w-full mx-auto">
+                        ${swapButtons ? btnBadHTML + btnGoodHTML : btnGoodHTML + btnBadHTML}
+                    </div>
+                </section>
+            `;
+        }
+
+        function handleSportAction(isSporty) {
+            const stage = sportStages[state.sportStep];
+            if (isSporty) {
+                playTone('good');
+                state.sportStep++;
+                if (state.sportStep < sportStages.length) {
+                    renderTask3SportGame();
+                } else {
+                    state.energy = 80;
+                    updateHUD();
+                    goToSlide(15);
+                }
+            } else {
+                showModal(false, 'Ловушка Капитана Дивана!', 'Так энергия не появится!', stage.badReply, null);
+            }
+        }
+
+        /* ==========================================================================
+           7. ДИДАКТИЧЕСКОЕ ЗАДАНИЕ 4: ДЕТЕКТОР МИФОВ (ПРАВДА ИЛИ ВЫМЫСЕЛ)
+           ========================================================================== */
+        const mythStatements = [
+            {
+                author: 'Утверждает Тень Ночного Экрана',
+                statement: '«Если не позавтракать утром, мозг будет работать быстрее!»',
+                isTruth: false,
+                explanation: 'Это ВЫМЫСЕЛ! Без завтрака школьник быстро устаёт, а внимание на уроках падает.'
+            },
+            {
+                author: 'Утверждает Профессор Импульс',
+                statement: '«Во время ночного сна мозг запоминает всё, что вы выучили за день, а тело растёт».',
+                isTruth: true,
+                explanation: 'Это ПРАВДА! Полноценный сон 9–10 часов помогает учиться на пятёрки и расти сильным.'
+            },
+            {
+                author: 'Утверждает Тень Ночного Экрана',
+                statement: '«Смотреть яркий экран телефона прямо перед сном очень полезно для крепкого сна».',
+                isTruth: false,
+                explanation: 'Это ВЫМЫСЕЛ! Яркий свет экрана мешает мозгу уснуть и ворует утреннюю бодрость.'
+            }
+        ];
+
+        function startTask4() {
+            state.mythIndex = 0;
+            goToSlide(17);
+        }
+
+        function renderTask4Myths() {
+            const vp = document.getElementById('slide-viewport');
+            const item = mythStatements[state.mythIndex];
+
+            vp.innerHTML = `
+                <section class="glass-panel rounded-3xl p-6 sm:p-10 w-full min-h-[76vh] flex flex-col justify-between shadow-2xl border-purple-500/40 slide-enter">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-4 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-300 text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                Слайд 18 • Испытание 4: Детектор мифов (${state.mythIndex + 1} из ${mythStatements.length})
+                            </span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-4xl font-black text-white mb-4">
+                            Где правда, а где вымысел?
+                        </h2>
+                    </div>
+
+                    <div class="bg-slate-900/90 rounded-3xl p-8 sm:p-10 border-2 border-purple-400/40 my-auto max-w-5xl w-full mx-auto">
+                        <div class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-purple-300 mb-3">${item.author}</div>
+                        <p class="text-xl sm:text-3xl font-bold text-white leading-relaxed">
+                            ${item.statement}
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 mt-5 max-w-5xl w-full mx-auto">
+                        <button onclick="handleMythVerdict(true)" class="p-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-lg sm:text-xl uppercase tracking-wider shadow-lg transition cursor-pointer">
+                            Это правда!
+                        </button>
+                        <button onclick="handleMythVerdict(false)" class="p-6 rounded-2xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white font-black text-lg sm:text-xl uppercase tracking-wider shadow-lg transition cursor-pointer">
+                            Это вымысел!
+                        </button>
+                    </div>
+                </section>
+            `;
+        }
+
+        function handleMythVerdict(playerSaysTruth) {
+            const item = mythStatements[state.mythIndex];
+            if (playerSaysTruth === item.isTruth) {
+                showModal(true, 'Верно!', 'Сканер подтвердил ваш ответ!', item.explanation, () => {
+                    state.mythIndex++;
+                    if (state.mythIndex < mythStatements.length) {
+                        renderTask4Myths();
+                    } else {
+                        state.energy = 100;
+                        updateHUD();
+                        goToSlide(18);
+                    }
+                });
+            } else {
+                showModal(false, 'Не попадитесь на уловку!', 'Подумайте ещё раз', item.explanation, null);
+            }
+        }
+
+        function resetFullGame() {
+            state.energy = 20;
+            state.zojGuessRevealed = false;
+            state.selectedFoods = [];
+            state.sportStep = 0;
+            state.mythIndex = 0;
+            goToSlide(0);
+        }
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            initSlideSelector();
+            goToSlide(0);
+        };
+    </script>
+</body>
+</html>

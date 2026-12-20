@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Городской Патруль — ПДД</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        color: #fff;
+    }
+
+    #app {
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(15px);
+        border: 2px solid rgba(255,255,255,0.25);
+        border-radius: 30px;
+        padding: 25px 35px;
+        max-width: 1000px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 2.2em;
+        color: #ffd700;
+        text-shadow: 0 0 20px rgba(255,215,0,0.6);
+        margin-bottom: 5px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ====== СТАРТОВЫЙ ЭКРАН ====== */
+    .start-content { text-align: center; }
+
+    .hero-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+        animation: heroFloat 4s ease-in-out infinite;
+    }
+
+    .hero-wrapper img {
+        border-radius: 25px;
+        border: 3px solid rgba(255,215,0,0.5);
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5), 0 0 60px rgba(255,215,0,0.25);
+    }
+
+    @keyframes heroFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+
+    .start-title {
+        font-size: 2em;
+        color: #ffd700;
+        text-shadow: 0 0 20px rgba(255,215,0,0.6);
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .start-tagline {
+        font-size: 1.1em;
+        color: #b8c8e8;
+        margin-bottom: 20px;
+    }
+
+    .start-rules {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+        font-size: 1em;
+    }
+
+    .rule-chip {
+        background: rgba(0,0,0,0.3);
+        border-left: 4px solid #ffd700;
+        border-radius: 12px;
+        padding: 10px 18px;
+        color: #e8e8ff;
+    }
+
+    .rule-chip b { color: #ffd700; }
+
+    /* ====== ИГРА ====== */
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0,0,0,0.3);
+        border-radius: 20px;
+        padding: 12px 20px;
+        margin-bottom: 20px;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .stat { display: flex; align-items: center; gap: 8px; font-size: 1.2em; font-weight: bold; }
+    .stat .value { font-size: 1.6em; color: #ffd700; }
+
+    .progress-mini {
+        flex: 1;
+        min-width: 150px;
+        height: 12px;
+        background: rgba(255,255,255,0.15);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-mini-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #00d2ff, #ffd700);
+        width: 0%;
+        transition: width 0.5s;
+    }
+
+    /* Карточка вопроса */
+    .question-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+        border: 3px solid rgba(255,215,0,0.4);
+        border-radius: 25px;
+        padding: 20px 25px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 20px;
+        transition: all 0.4s;
+        min-height: 160px;
+    }
+
+    .question-icon-img {
+        display: block;
+        width: 140px;
+        height: 140px;
+        object-fit: cover;
+        border-radius: 20px;
+        border: 3px solid rgba(255,215,0,0.5);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        flex-shrink: 0;
+        background: rgba(255,255,255,0.1);
+    }
+
+    .question-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: left;
+    }
+
+    .question-number {
+        color: #ffd700;
+        font-size: 0.9em;
+        letter-spacing: 3px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .question-text {
+        font-size: 1.35em;
+        line-height: 1.4;
+    }
+
+    .answers {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .answer-btn {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 20px;
+        background: rgba(255,255,255,0.1);
+        border: 2px solid rgba(255,255,255,0.25);
+        border-radius: 15px;
+        color: #fff;
+        font-size: 1.15em;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+        background: rgba(255,215,0,0.2);
+        border-color: #ffd700;
+        transform: translateX(5px);
+    }
+
+    .answer-btn:disabled { cursor: default; }
+
+    .answer-num {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #ffd700;
+        color: #1e3c72;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        font-size: 1.25em;
+        flex-shrink: 0;
+    }
+
+    .answer-btn.correct { background: rgba(0,200,100,0.4); border-color: #00ff88; }
+    .answer-btn.correct .answer-num { background: #00ff88; }
+    .answer-btn.wrong { background: rgba(255,50,50,0.3); border-color: #ff5555; }
+    .answer-btn.wrong .answer-num { background: #ff5555; color: white; }
+
+    /* Пояснение + картинка-ответ */
+    .explanation {
+        background: rgba(0,0,0,0.35);
+        border-left: 5px solid #ffd700;
+        border-radius: 15px;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        display: none;
+        animation: fadeIn 0.4s;
+    }
+
+    .explanation.show { display: block; }
+    .explanation b { color: #ffd700; }
+
+    .explanation-inner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .explanation-text {
+        flex: 1;
+        min-width: 200px;
+        font-size: 1.05em;
+        line-height: 1.55;
+    }
+
+    .answer-image {
+        display: block;
+        width: 160px;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 20px;
+        border: 3px solid rgba(255,215,0,0.6);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 25px rgba(255,215,0,0.35);
+        animation: answerPop 0.5s ease-out;
+        flex-shrink: 0;
+    }
+
+    @keyframes answerPop {
+        0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+        60% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+        100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .controls { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+
+    .btn {
+        padding: 14px 35px;
+        font-size: 1.2em;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-family: inherit;
+        font-weight: bold;
+        transition: all 0.2s;
+        box-shadow: 0 5px 0 rgba(0,0,0,0.3);
+    }
+
+    .btn:active { transform: translateY(5px); box-shadow: none; }
+
+    .btn-next {
+        background: linear-gradient(135deg, #ffd700, #ff8c00);
+        color: #1e3c72;
+        display: none;
+    }
+
+    .btn-next.show { display: block; }
+
+    .btn-start {
+        background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+        color: white;
+        font-size: 1.5em;
+        padding: 18px 60px;
+        display: block;
+        margin: 0 auto;
+    }
+
+    .btn-start:hover { background: linear-gradient(135deg, #22e0ff, #4a8be5); }
+
+    /* Финальный экран */
+    .final-content { text-align: center; padding: 20px; }
+    .final-icon { font-size: 7em; margin-bottom: 15px; }
+    .final-title { font-size: 2.2em; margin-bottom: 15px; color: #ffd700; }
+    .final-message { font-size: 1.2em; color: #b8c8e8; margin-bottom: 20px; line-height: 1.5; }
+    .final-stats { display: flex; justify-content: center; gap: 40px; margin: 25px 0; flex-wrap: wrap; }
+    .final-stat { background: rgba(0,0,0,0.3); border-radius: 20px; padding: 20px 35px; text-align: center; }
+    .final-stat .num { font-size: 2.8em; font-weight: bold; color: #ffd700; }
+    .final-stat .label { color: #b8c8e8; font-size: 0.95em; }
+
+    @keyframes pulseCorrect {
+        0%, 100% { box-shadow: 0 0 0 rgba(0,255,100,0); }
+        50% { box-shadow: 0 0 40px rgba(0,255,100,0.8); }
+    }
+    .pulse-correct { animation: pulseCorrect 0.8s; }
+
+    @media (max-width: 700px) {
+        #app { padding: 15px; }
+        .question-card { flex-direction: column; text-align: center; }
+        .question-body { text-align: center; }
+        .question-icon-img { width: 110px; height: 110px; }
+        .question-text { font-size: 1.15em; }
+        .answer-btn { font-size: 1em; padding: 12px 15px; }
+        .start-title { font-size: 1.4em; }
+        .start-tagline { font-size: 1em; }
+        .rule-chip { font-size: 0.9em; padding: 8px 14px; }
+        .answer-image { width: 110px; height: 110px; }
+    }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+    <!-- СТАРТ -->
+    <div id="start-screen" class="screen active">
+        <div class="start-content">
+
+            <div class="hero-wrapper">
+                <img style="display: block;-webkit-user-select: none;margin: auto;cursor: zoom-in;background-color: hsl(0, 0%, 90%);transition: background-color 300ms;" src="https://psv4.vkuserphoto.ru/s/v1/d2/YqqAUwtCGSEEjRCwYxGJHUyhbcsndyVbotnV_2zTh-7m4moJ9--3cD-HRcpBO7gQdXPbBMZU2Pg5wzzQXsh1RZlMzCeU7Y4QFCX9hEn87miqkeYf-eg6YUNwZGg7Hf7XqSAM-mG0qdZg/image-sq-1024x1024-1789933836710-1.png" width="242" height="242" alt="Городской Патруль">
+            </div>
+
+            <div class="start-title">🚦 Городской Патруль</div>
+            <div class="start-tagline">30 ситуаций на дороге для всего класса</div>
+
+            <div class="start-rules">
+                <div class="rule-chip">👆 Голосуем пальцами: <b>1</b>, <b>2</b> или <b>3</b></div>
+                <div class="rule-chip">🗣️ Обсуждаем всей командой</div>
+                <div class="rule-chip">⭐ Собираем звёзды за верные ответы</div>
+            </div>
+
+            <button class="btn btn-start" onclick="startPatrol()">🚀 Начать патруль</button>
+        </div>
+    </div>
+
+    <!-- ИГРА -->
+    <div id="game-screen" class="screen">
+        <h1>🚦 Городской Патруль</h1>
+
+        <div class="topbar">
+            <div class="stat">⭐ <span class="value" id="stars-count">0</span></div>
+            <div class="progress-mini">
+                <div class="progress-mini-fill" id="progress-fill"></div>
+            </div>
+            <div class="stat">📋 <span id="question-counter">1 / 30</span></div>
+        </div>
+
+        <div class="question-card" id="question-card">
+            <!-- Иконка-картинка для КАЖДОГО вопроса -->
+            <img class="question-icon-img"
+                 src="https://psv4.vkuserphoto.ru/s/v1/d2/lBe8idSBV39bRO8K2-HOcTCjGhv31r7vW3VEXVViM_5rfRyYE0U_PAa9nNYKCex9Xm8QCyGr85cD2ue-Yxm-SE9TmD9XtDh9LX4FVQmsVybEwu_Hmz02T2iBx_QbzJGWME2EH3nD5uGr/image-sq-1024x1024-1789934889829-1.png"
+                 width="218" height="218"
+                 alt="Патруль">
+
+            <div class="question-body">
+                <div class="question-number" id="question-number">СИТУАЦИЯ 1</div>
+                <div class="question-text" id="question-text">Вопрос...</div>
+            </div>
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="explanation" id="explanation">
+            <div class="explanation-inner">
+                <div class="explanation-text" id="explanation-text"></div>
+                <!-- Картинка-ответ — показывается ТОЛЬКО для первого вопроса -->
+                <img id="answer-image"
+                     class="answer-image"
+                     style="display: none;"
+                     src="image-sq-1024x1024-1789935200974-1.png"
+                     width="218" height="218"
+                     alt="Ответ">
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Дальше →</button>
+        </div>
+    </div>
+
+    <!-- ФИНАЛ -->
+    <div id="final-screen" class="screen">
+        <div class="final-content">
+            <div class="final-icon" id="final-icon">🏆</div>
+            <div class="final-title" id="final-title">Патруль завершён!</div>
+            <div class="final-stats">
+                <div class="final-stat">
+                    <div class="num" id="final-stars">0</div>
+                    <div class="label">⭐ звёзд</div>
+                </div>
+                <div class="final-stat">
+                    <div class="num" id="final-total">30</div>
+                    <div class="label">📋 вопросов</div>
+                </div>
+            </div>
+            <div class="final-message" id="final-message"></div>
+            <button class="btn btn-start" onclick="location.reload()">🔄 Играть снова</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ==================================================
+//  30 ВОПРОСОВ ПО ПДД (в строгом порядке, без перемешивания)
+//  image: true — только у 1-го вопроса (картинка-ответ покажется после ответа)
+// ==================================================
+
+const QUESTIONS = [
+    { icon: "🚥", q: "На какой свет светофора можно переходить дорогу?", answers: ["На красный", "На жёлтый", "На зелёный"], correctIndex: 2, explain: "🚥 <b>Зелёный</b> — можно идти. Красный — стой. Жёлтый — приготовься, но не иди.", image: true },
+    { icon: "🚶", q: "Где пешеход должен переходить дорогу?", answers: ["Где удобно", "По пешеходному переходу (зебре)", "На перекрёстке в любом месте"], correctIndex: 1, explain: "🚶 Переходить дорогу можно только по <b>пешеходному переходу</b> — «зебре» или по подземному/надземному переходу." },
+    { icon: "👀", q: "Что нужно сделать перед тем, как перейти дорогу?", answers: ["Посмотреть налево, потом направо", "Закрыть глаза и идти", "Побежать быстрее"], correctIndex: 0, explain: "👀 Сначала смотрим <b>налево</b>, доходим до середины — смотрим <b>направо</b>. Только потом идём дальше." },
+    { icon: "🚌", q: "Как обходить автобус, который стоит на остановке?", answers: ["Спереди", "Сзади", "Никак — нужно дождаться, пока он уедет"], correctIndex: 2, explain: "🚌 Автобус нельзя обходить ни спереди, ни сзади — он закрывает обзор. Лучше <b>дождаться, пока он уедет</b>." },
+    { icon: "🚴", q: "Со скольки лет можно ездить на велосипеде по дороге?", answers: ["С 7 лет", "С 14 лет", "С 18 лет"], correctIndex: 1, explain: "🚴 По проезжей части на велосипеде можно ездить только <b>с 14 лет</b>. До этого — по тротуару и велодорожкам." },
+    { icon: "📱", q: "Можно ли переходить дорогу, разговаривая по телефону?", answers: ["Да, если быстро", "Нет, нельзя отвлекаться", "Можно, если наушники"], correctIndex: 1, explain: "📱 Переходя дорогу, нужно убрать телефон. Отвлечение на экран или разговор — частая причина ДТП." },
+    { icon: "🚸", q: "Что означает знак «Осторожно, дети!»?", answers: ["Здесь играют дети", "Рядом школа, детский сад — нужно быть внимательным", "Здесь нельзя ходить"], correctIndex: 1, explain: "🚸 Знак предупреждает водителей: рядом <b>школа или детский сад</b>, нужно сбросить скорость." },
+    { icon: "🌙", q: "Что нужно носить в тёмное время суток?", answers: ["Светоотражатели (фликеры)", "Тёмную одежду", "Наушники"], correctIndex: 0, explain: "🌙 <b>Фликеры</b> (светоотражающие элементы) делают пешехода заметным для водителя в темноте." },
+    { icon: "🛴", q: "Где можно кататься на самокате?", answers: ["По дороге", "По тротуару, не мешая пешеходам", "По проезжей части"], correctIndex: 1, explain: "🛴 На самокате катаются по <b>тротуару</b> или велодорожке. На дорогу выезжать нельзя." },
+    { icon: "🚑", q: "Что означает мигающий красный свет светофора?", answers: ["Можно идти", "Стой! Движение запрещено", "Приготовься"], correctIndex: 1, explain: "🚑 Мигающий красный (или просто красный) — <b>стой</b>. Никогда не переходи дорогу на красный." },
+    { icon: "🚸", q: "Как должна двигаться группа детей по тротуару?", answers: ["Вразброс, кто как хочет", "По двое в ряд, взрослый впереди", "По двое в ряд, взрослый сзади и впереди сопровождающий с флажками"], correctIndex: 2, explain: "🚸 Группа детей идёт <b>парами</b>. Взрослые — впереди и сзади с красными флажками." },
+    { icon: "🚧", q: "Что означает знак «Пешеходный переход» в красном треугольнике?", answers: ["Здесь можно переходить", "Предупреждение о переходе — водитель, будь внимателен!", "Переход запрещён"], correctIndex: 1, explain: "🚧 Треугольник с красной окантовкой — <b>предупреждающий</b> знак. Он для водителей: «Скоро переход, сбрось скорость»." },
+    { icon: "🚗", q: "Кто должен уступить дорогу на пешеходном переходе?", answers: ["Пешеход — машина главнее", "Водитель — пешеход главнее", "Кто первый подошёл"], correctIndex: 1, explain: "🚗 На пешеходном переходе <b>водитель обязан уступить</b> дорогу пешеходу. Но всё равно убедись, что машина останавливается." },
+    { icon: "🚲", q: "Можно ли велосипедисту переезжать дорогу по зебре?", answers: ["Да, если быстро", "Нет, нужно перейти пешком, ведя велосипед рядом", "Да, на велосипеде всегда можно"], correctIndex: 1, explain: "🚲 По пешеходному переходу нужно переходить <b>пешком</b>, ведя велосипед рядом." },
+    { icon: "🚦", q: "Что означает жёлтый мигающий сигнал светофора?", answers: ["Движение запрещено", "Перекрёсток нерегулируемый, будь внимателен", "Скоро красный"], correctIndex: 1, explain: "🚦 Жёлтый мигающий — <b>нерегулируемый перекрёсток</b>. Работают дорожные знаки." },
+    { icon: "🛣️", q: "Что такое «островок безопасности»?", answers: ["Место для игр", "Зона между полосами движения, где можно подождать", "Парковка"], correctIndex: 1, explain: "🛣️ Островок безопасности — место <b>между встречными потоками</b>." },
+    { icon: "🚧", q: "Как выглядит знак «Движение пешеходов запрещено»?", answers: ["Синий круг с человечком", "Белый круг с красной окантовкой и перечёркнутым человечком", "Красный треугольник"], correctIndex: 1, explain: "🚧 Запрещающие знаки — <b>белый круг с красной окантовкой</b>." },
+    { icon: "🚸", q: "Что делать, если мяч выкатился на дорогу?", answers: ["Быстро побежать за ним", "Остановиться и позвать взрослого", "Попросить друга принести"], correctIndex: 1, explain: "🚸 <b>Никогда не беги за мячом на дорогу!</b>" },
+    { icon: "🚉", q: "Как правильно переходить железнодорожные пути?", answers: ["Перебежать быстро", "Только по настилу, убедившись, что нет поезда", "Где угодно, если шлагбаум открыт"], correctIndex: 1, explain: "🚉 Переходить пути можно только <b>по специальному настилу</b>." },
+    { icon: "🚕", q: "Где нужно ждать такси или автобус?", answers: ["На проезжей части", "На тротуаре или специальной площадке", "На перекрёстке"], correctIndex: 1, explain: "🚕 Ждать транспорт нужно на <b>тротуаре или посадочной площадке</b>." },
+    { icon: "👮", q: "Регулировщик стоит к вам боком, руки опущены. Что это значит?", answers: ["Стой", "Можно идти — движение разрешено со стороны груди и спины", "Поверни назад"], correctIndex: 1, explain: "👮 Если регулировщик стоит <b>боком</b> — идти можно." },
+    { icon: "👮", q: "Регулировщик поднял правую руку вверх. Что это значит?", answers: ["Можно идти", "Внимание — всем стоять", "Поворот направо"], correctIndex: 1, explain: "👮 Поднятая вверх рука — сигнал <b>«Внимание!»</b>." },
+    { icon: "🚴", q: "Можно ли велосипедисту ехать по автомагистрали?", answers: ["Да, по обочине", "Нет, запрещено", "Можно, если есть шлем"], correctIndex: 1, explain: "🚴 На автомагистраль велосипедистам <b>въезд запрещён</b>." },
+    { icon: "🛴", q: "С какого возраста можно ездить на электросамокате по тротуару?", answers: ["С 7 лет", "С 14 лет", "С 18 лет"], correctIndex: 1, explain: "🛴 На СИМ по тротуару можно с <b>14 лет</b>." },
+    { icon: "🚧", q: "Что означает разметка «зебра» без светофора?", answers: ["Переходить нельзя", "Это нерегулируемый пешеходный переход — убедись в безопасности", "Здесь главная дорога"], correctIndex: 1, explain: "🚧 «Зебра» без светофора — <b>нерегулируемый переход</b>." },
+    { icon: "🚸", q: "Ты подходишь к дороге, а машина стоит. Можно ли идти?", answers: ["Да, машина стоит — безопасно", "Нет, нужно убедиться, что она не поедет", "Только если махнут рукой"], correctIndex: 1, explain: "🚸 Стоящая машина может <b>внезапно поехать</b>." },
+    { icon: "🚨", q: "Машина едет с включённой сиреной и мигалками. Что делать?", answers: ["Перейти быстрее", "Не выходить на дорогу — уступить дорогу спецтранспорту", "Стоять и смотреть"], correctIndex: 1, explain: "🚨 Спецтранспорту с сиреной <b>уступают дорогу все</b>." },
+    { icon: "🌧️", q: "Почему в дождь и туман переходить дорогу опаснее?", answers: ["Машины едут медленнее", "Видимость хуже, тормозной путь длиннее", "Ничего не меняется"], correctIndex: 1, explain: "🌧️ В дождь <b>видимость хуже</b>, а тормозной путь длиннее." },
+    { icon: "❄️", q: "Как вести себя зимой на дороге?", answers: ["Идти быстрее, чтобы не замёрзнуть", "Не торопиться, смотреть под ноги — можно поскользнуться", "Перебегать по льду"], correctIndex: 1, explain: "❄️ Зимой дорога скользкая. <b>Не торопись</b>." },
+    { icon: "🚗", q: "Если ты перешёл дорогу, а на середине загорелся красный — что делать?", answers: ["Бежать назад", "Стоять на островке безопасности, не делать резких движений", "Бежать вперёд"], correctIndex: 1, explain: "🚗 Если оказался на середине и загорелся красный — <b>остановись на островке безопасности</b>." }
+];
+
+// ==================================================
+//  ЛОГИКА ИГРЫ (без перемешивания)
+// ==================================================
+
+let state = {
+    current: 0,
+    stars: 0,
+    answered: false
+};
+
+function startPatrol() {
+    document.getElementById('start-screen').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+    state.current = 0;
+    state.stars = 0;
+    document.querySelectorAll('#final-total').forEach(el => el.textContent = QUESTIONS.length);
+    loadQuestion();
+}
+
+function loadQuestion() {
+    if (state.current >= QUESTIONS.length) {
+        showFinal();
+        return;
+    }
+
+    const q = QUESTIONS[state.current];
+    state.answered = false;
+
+    document.getElementById('question-number').textContent = `СИТУАЦИЯ ${state.current + 1}`;
+    document.getElementById('question-text').textContent = q.q;
+    document.getElementById('question-counter').textContent = `${state.current + 1} / ${QUESTIONS.length}`;
+
+    const percent = (state.current / QUESTIONS.length) * 100;
+    document.getElementById('progress-fill').style.width = percent + '%';
+
+    const answersContainer = document.getElementById('answers');
+    answersContainer.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.innerHTML = `<span class="answer-num">${i + 1}</span><span>${ans}</span>`;
+        btn.onclick = () => selectAnswer(i, btn);
+        answersContainer.appendChild(btn);
+    });
+
+    document.getElementById('explanation').classList.remove('show');
+    document.getElementById('next-btn').classList.remove('show');
+    document.getElementById('answer-image').style.display = 'none';
+}
+
+function selectAnswer(index, btn) {
+    if (state.answered) return;
+    state.answered = true;
+
+    const q = QUESTIONS[state.current];
+    const buttons = document.querySelectorAll('.answer-btn');
+    buttons[q.correctIndex].classList.add('correct');
+
+    if (index === q.correctIndex) {
+        state.stars++;
+        document.getElementById('stars-count').textContent = state.stars;
+        document.getElementById('question-card').classList.add('pulse-correct');
+        setTimeout(() => document.getElementById('question-card').classList.remove('pulse-correct'), 800);
+    } else {
+        buttons[index].classList.add('wrong');
+    }
+
+    buttons.forEach(b => b.disabled = true);
+
+    document.getElementById('explanation-text').innerHTML = q.explain;
+
+    const img = document.getElementById('answer-image');
+    if (q.image) {
+        img.style.display = 'block';
+    } else {
+        img.style.display = 'none';
+    }
+
+    document.getElementById('explanation').classList.add('show');
+    document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+    state.current++;
+    loadQuestion();
+}
+
+function showFinal() {
+    document.getElementById('game-screen').classList.remove('active');
+    document.getElementById('final-screen').classList.add('active');
+
+    const total = QUESTIONS.length;
+    const stars = state.stars;
+
+    document.getElementById('final-stars').textContent = stars;
+    document.getElementById('final-total').textContent = total;
+
+    const icon = document.getElementById('final-icon');
+    const title = document.getElementById('final-title');
+    const message = document.getElementById('final-message');
+    const percent = (stars / total) * 100;
+
+    if (percent >= 90) {
+        icon.textContent = '🏆';
+        title.textContent = 'ГЛАВНЫЙ ИНСПЕКТОР ПДД';
+        message.textContent = `Правильных ответов: ${stars} из ${total}. Превосходно! Ты знаешь правила дорожного движения на отлично.`;
+    } else if (percent >= 70) {
+        icon.textContent = '🥇';
+        title.textContent = 'ОПЫТНЫЙ ПЕШЕХОД';
+        message.textContent = `Правильных ответов: ${stars} из ${total}. Отличный результат! Осталось закрепить пару моментов.`;
+    } else if (percent >= 50) {
+        icon.textContent = '🚸';
+        title.textContent = 'ЮНЫЙ ПЕШЕХОД';
+        message.textContent = `Правильных ответов: ${stars} из ${total}. Хорошо! Но некоторые ситуации стоит разобрать ещё раз.`;
+    } else {
+        icon.textContent = '📚';
+        title.textContent = 'НОВИЧОК';
+        message.textContent = `Правильных ответов: ${stars} из ${total}. Не расстраивайся! Повторите правила вместе и попробуйте снова.`;
+    }
+}
+</script>
+</body>
+</html>

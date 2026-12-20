@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Три цвета России — Игра ко Дню России</title>
+    <style>
+        :root {
+            --blue: #0055ff;
+            --red: #ff1a1a;
+            --gold: #ffcc00;
+            --bg: #f0f4ff;
+            --card: #ffffff;
+            --text: #1a1a2e;
+            --shadow: 0 15px 50px rgba(0, 20, 100, 0.1);
+            --radius: 30px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(160deg, #e8f0ff 0%, #fff0f0 50%, #e8f0ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeSlide 0.5s ease;
+        }
+        .slide.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== ПРИВЕТСТВЕННЫЙ СЛАЙД ========== */
+        .welcome-slide {
+            text-align: center;
+            padding: 0;
+        }
+        .welcome-top {
+            padding: 35px 30px 20px;
+        }
+        .flag-strip {
+            display: flex;
+            height: 8px;
+            max-width: 220px;
+            margin: 0 auto 25px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .flag-strip span {
+            flex: 1;
+        }
+        .fs-w {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-right: none;
+        }
+        .fs-b {
+            background: var(--blue);
+        }
+        .fs-r {
+            background: var(--red);
+        }
+        .welcome-top h1 {
+            font-size: 3.5em;
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, var(--blue) 30%, var(--red) 70%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+        .welcome-top .subtitle {
+            font-size: 1.4em;
+            color: #666;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .welcome-image-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #eef1f8;
+            border-top: 5px solid transparent;
+            border-image: linear-gradient(90deg, #ffffff, var(--blue), var(--red), #ffffff) 1;
+            border-bottom: 5px solid transparent;
+            border-image: linear-gradient(90deg, #ffffff, var(--blue), var(--red), #ffffff) 1;
+            overflow: hidden;
+        }
+        .welcome-image-wrap img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+            max-height: 500px;
+        }
+
+        .welcome-bottom {
+            padding: 30px 30px 35px;
+            background: #fafbff;
+        }
+        .welcome-bottom .desc {
+            font-size: 1.3em;
+            color: #444;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .btn-start {
+            display: inline-block;
+            padding: 18px 60px;
+            font-size: 1.5em;
+            font-weight: 800;
+            color: #222;
+            background: linear-gradient(135deg, var(--gold), #fff5a0);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(255, 200, 0, 0.4);
+            text-transform: uppercase;
+        }
+        .btn-start:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 40px rgba(255, 200, 0, 0.6);
+        }
+
+        /* ========== ИГРОВОЙ СЛАЙД ========== */
+        .game-header {
+            text-align: center;
+            padding: 25px 20px 10px;
+            background: #fff;
+        }
+        .game-header h2 {
+            font-size: 2.4em;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--blue) 35%, var(--red) 65%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .mini-flag {
+            display: flex;
+            height: 6px;
+            max-width: 160px;
+            margin: 10px auto 0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            padding: 20px 25px;
+            background: #fafbff;
+        }
+        .team-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 20px 28px;
+            min-width: 190px;
+            text-align: center;
+            border: 3px solid #e8e8e8;
+            transition: 0.4s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+        }
+        .team-card.winner-glow {
+            border-color: var(--gold);
+            box-shadow: 0 0 40px rgba(255, 200, 0, 0.5);
+            animation: glowPulse 1s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 25px rgba(255, 200, 0, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 55px rgba(255, 200, 0, 0.8);
+            }
+        }
+        .team-emoji {
+            font-size: 2.5em;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .team-name {
+            font-weight: 800;
+            font-size: 1.3em;
+            color: #222;
+        }
+        .dots {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .dot {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 4px dashed #ccc;
+            opacity: 0.25;
+            transition: 0.5s;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+        .dot.got {
+            opacity: 1;
+            border-style: solid;
+            animation: pop 0.6s ease-out;
+        }
+        @keyframes pop {
+            0% {
+                transform: scale(0);
+            }
+            60% {
+                transform: scale(1.4);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .dot.dot-w {
+            background: #fff;
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+        .dot.dot-b {
+            background: var(--blue);
+            border-color: #002a7a;
+            color: #fff;
+        }
+        .dot.dot-r {
+            background: var(--red);
+            border-color: #a01515;
+            color: #fff;
+        }
+
+        .game-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            padding: 10px 25px 25px;
+            background: #fafbff;
+        }
+        .game-menu button {
+            padding: 16px 28px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+        }
+        .game-menu button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        .btn-m-white {
+            background: #fff;
+            color: #222;
+            border: 3px solid var(--blue);
+        }
+        .btn-m-blue {
+            background: var(--blue);
+            color: #fff;
+            border: 3px solid #0033aa;
+        }
+        .btn-m-red {
+            background: var(--red);
+            color: #fff;
+            border: 3px solid #cc0000;
+        }
+        .btn-m-song {
+            background: #ff6b6b;
+            color: #fff;
+            border: 3px solid #e05555;
+        }
+        .btn-m-final {
+            background: linear-gradient(135deg, var(--gold), #fff5a0);
+            color: #222;
+            border: 3px solid #cc9900;
+            animation: shimmer 2s infinite;
+            font-size: 1.2em;
+        }
+        @keyframes shimmer {
+            0%,
+            100% {
+                box-shadow: 0 0 15px rgba(255, 200, 0, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 200, 0, 0.9);
+            }
+        }
+        .btn-back-menu {
+            background: #e0e0e0;
+            color: #555;
+            border: none;
+            padding: 14px 26px;
+            border-radius: 35px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95em;
+            transition: 0.2s;
+        }
+        .btn-back-menu:hover {
+            background: #ccc;
+        }
+        .btn-finish {
+            background: var(--red);
+            color: #fff;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1em;
+            transition: 0.3s;
+            animation: pulseBtn 2s infinite;
+        }
+        .btn-finish:hover {
+            background: #cc0000;
+            transform: scale(1.05);
+        }
+        @keyframes pulseBtn {
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            }
+        }
+
+        .mini-game-area {
+            display: none;
+            padding: 5px 25px 30px;
+            text-align: center;
+            animation: fadeSlide 0.4s ease;
+            background: #ffffff;
+        }
+        .mini-game-area.active {
+            display: block;
+        }
+        .mini-game-area h3 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            color: #222;
+            font-weight: 900;
+        }
+        .mini-game-area .info {
+            color: #777;
+            margin-bottom: 18px;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .letters-scramble,
+        .answer-slots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin: 18px 0;
+        }
+        .letter-btn {
+            width: 65px;
+            height: 65px;
+            font-size: 2em;
+            font-weight: 900;
+            border-radius: 18px;
+            border: 3px solid var(--blue);
+            background: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--blue);
+            box-shadow: 0 4px 12px rgba(0, 50, 200, 0.1);
+        }
+        .letter-btn:hover {
+            background: #e8f0ff;
+            transform: scale(1.08);
+        }
+        .letter-btn.used {
+            opacity: 0.2;
+            pointer-events: none;
+            background: #ddd;
+            border-color: #bbb;
+        }
+        .slot {
+            width: 58px;
+            height: 58px;
+            border: 4px dashed var(--blue);
+            border-radius: 14px;
+            font-size: 1.8em;
+            font-weight: 900;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafbff;
+            cursor: default;
+            transition: 0.3s;
+        }
+        .slot.filled {
+            border-style: solid;
+            background: #e8f0ff;
+            cursor: pointer;
+        }
+        .msg {
+            font-weight: 700;
+            margin-top: 12px;
+            min-height: 26px;
+            font-size: 1.1em;
+        }
+
+        .fact-card,
+        .riddle-card {
+            background: #f5f8ff;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin: 15px auto;
+            max-width: 650px;
+            font-size: 1.4em;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        .fact-card {
+            border-left: 8px solid var(--blue);
+        }
+        .riddle-card {
+            border-left: 8px solid var(--red);
+            background: #fff8f8;
+        }
+        .song-card {
+            border-left: 8px solid #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .fact-btns {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .fact-btns button {
+            padding: 16px 40px;
+            font-weight: 700;
+            border-radius: 35px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: 0.2s;
+        }
+        .btn-true {
+            background: #4caf50;
+            color: #fff;
+        }
+        .btn-false {
+            background: #f44336;
+            color: #fff;
+        }
+        .btn-true:disabled,
+        .btn-false:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .fact-result {
+            font-weight: 700;
+            margin-top: 15px;
+            min-height: 28px;
+            font-size: 1.2em;
+        }
+        .riddle-input {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .riddle-input input {
+            padding: 16px 22px;
+            font-size: 1.2em;
+            border-radius: 35px;
+            border: 3px solid var(--red);
+            outline: none;
+            width: 240px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .riddle-input button,
+        .song-input button {
+            padding: 16px 30px;
+            font-weight: 700;
+            border-radius: 35px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: 0.2s;
+        }
+        .riddle-input button {
+            background: var(--red);
+            color: #fff;
+        }
+        .song-input button {
+            background: #ff6b6b;
+            color: #fff;
+        }
+        .song-input {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .song-input input {
+            padding: 16px 22px;
+            font-size: 1.2em;
+            border-radius: 35px;
+            border: 3px solid #ff6b6b;
+            outline: none;
+            width: 280px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .audio-player {
+            margin: 20px auto;
+            max-width: 500px;
+        }
+        .audio-player audio {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        .cipher-display {
+            font-size: 1.8em;
+            letter-spacing: 6px;
+            font-weight: 900;
+            color: var(--red);
+            margin: 15px 0;
+            background: #fff5f5;
+            padding: 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .cipher-input {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .cipher-input input {
+            padding: 16px 22px;
+            font-size: 1.2em;
+            border-radius: 35px;
+            border: 3px solid var(--gold);
+            outline: none;
+            width: 260px;
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .cipher-input button {
+            padding: 16px 30px;
+            font-weight: 700;
+            border-radius: 35px;
+            border: none;
+            cursor: pointer;
+            background: var(--gold);
+            color: #222;
+            font-size: 1.1em;
+        }
+
+        .award-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+        .award-row button {
+            padding: 16px 30px;
+            font-weight: 700;
+            border-radius: 35px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .award-row button:hover {
+            transform: scale(1.06);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        .aw-t1 {
+            background: #4caf50;
+            color: #fff;
+        }
+        .aw-t2 {
+            background: #2196f3;
+            color: #fff;
+        }
+        .aw-draw {
+            background: #9c27b0;
+            color: #fff;
+        }
+
+        .back-btn {
+            background: #e0e0e0;
+            color: #555;
+            border: none;
+            padding: 14px 26px;
+            border-radius: 35px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95em;
+            transition: 0.2s;
+            margin-top: 15px;
+        }
+        .back-btn:hover {
+            background: #ccc;
+        }
+
+        /* ========== ФИНАЛЬНЫЙ СЛАЙД ========== */
+        .final-slide {
+            text-align: center;
+            padding: 50px 30px;
+            background: linear-gradient(180deg, #ffffff 0%, #fff8f8 50%, #f0f4ff 100%);
+        }
+        .final-slide .big-flag {
+            display: flex;
+            height: 20px;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+        .final-slide .big-flag span {
+            flex: 1;
+        }
+        .final-slide h2 {
+            font-size: 3em;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--blue) 30%, var(--red) 70%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .final-slide .congrats-text {
+            font-size: 1.5em;
+            color: #444;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .final-slide .firework-emoji {
+            font-size: 4em;
+            animation: bounceEmoji 1s ease-in-out infinite;
+            display: block;
+            margin: 15px 0;
+        }
+        @keyframes bounceEmoji {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        .final-slide .final-message {
+            font-size: 1.2em;
+            color: #555;
+            margin: 20px 0 30px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .btn-restart {
+            display: inline-block;
+            padding: 16px 40px;
+            font-size: 1.2em;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue), #0077ff);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            box-shadow: 0 8px 25px rgba(0, 80, 255, 0.3);
+        }
+        .btn-restart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 80, 255, 0.5);
+        }
+
+        #fireworkCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .welcome-top h1 {
+                font-size: 2.2em;
+            }
+            .welcome-image-wrap img {
+                max-height: 300px;
+            }
+            .game-header h2 {
+                font-size: 1.8em;
+            }
+            .final-slide h2 {
+                font-size: 2em;
+            }
+            .team-card {
+                padding: 14px 16px;
+                min-width: 140px;
+            }
+            .dot {
+                width: 38px;
+                height: 38px;
+                font-size: 1.2em;
+            }
+            .game-menu button {
+                padding: 12px 18px;
+                font-size: 0.9em;
+            }
+            .letter-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.4em;
+            }
+            .slot {
+                width: 44px;
+                height: 44px;
+                font-size: 1.3em;
+            }
+            .fact-card,
+            .riddle-card {
+                font-size: 1.1em;
+                padding: 18px 20px;
+            }
+            .cipher-display {
+                font-size: 1.3em;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+        <!-- ========== СЛАЙД 1: ПРИВЕТСТВИЕ ========== -->
+        <div class="slide active" id="slideWelcome">
+            <div class="welcome-slide">
+                <div class="welcome-top">
+                    <div class="flag-strip">
+                        <span class="fs-w"></span><span class="fs-b"></span><span class="fs-r"></span>
+                    </div>
+                    <h1>ТРИ ЦВЕТА РОССИИ</h1>
+                    <p class="subtitle">Праздничная игра ко Дню России</p>
+                </div>
+                <div class="welcome-image-wrap">
+                    <img src="https://sun9-12.userapi.com/s/v1/ig2/i6irYiT4cq2RlyPOPGBYgZRw6YpecXd-Ty9K7hA58mXJaW6xDFsfM6VK4GE6yyd8SmG6tFiOJ4u5jUw7e_-5bNjf.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,1448x1086&from=bu&u=dNGwnEJmKkuR-hJftGyXZE5R9eRYulclhAIx9upQ9ew&cs=1448x0"
+                    alt="День России" style="width:100%; height:auto; display:block;">
+                </div>
+                <div class="welcome-bottom">
+                    <p class="desc">Соберите <b>три цвета</b> российского флага, побеждая в конкурсах!</p>
+                    <button class="btn-start" onclick="goToGame()">🎮 НАЧАТЬ ИГРУ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== СЛАЙД 2: ИГРА ========== -->
+        <div class="slide" id="slideGame">
+            <div class="game-header">
+                <h2>🇷🇺 ТРИ ЦВЕТА РОССИИ 🇷🇺</h2>
+                <div class="mini-flag">
+                    <span style="background:#fff;border:1px solid #ddd;border-right:none;flex:1;"></span>
+                    <span style="background:var(--blue);flex:1;"></span>
+                    <span style="background:var(--red);flex:1;"></span>
+                </div>
+            </div>
+            <div class="scoreboard">
+                <div class="team-card" id="team1card">
+                    <span class="team-emoji">🦅</span>
+                    <span class="team-name">Команда 1</span>
+                    <div class="dots">
+                        <div class="dot dot-w" id="t1w"></div>
+                        <div class="dot dot-b" id="t1b"></div>
+                        <div class="dot dot-r" id="t1r"></div>
+                    </div>
+                </div>
+                <div class="team-card" id="team2card">
+                    <span class="team-emoji">🐻</span>
+                    <span class="team-name">Команда 2</span>
+                    <div class="dots">
+                        <div class="dot dot-w" id="t2w"></div>
+                        <div class="dot dot-b" id="t2b"></div>
+                        <div class="dot dot-r" id="t2r"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="game-menu" id="gameMenu">
+                <button class="btn-m-white" onclick="startMiniGame('white')">⬜ Собери слово</button>
+                <button class="btn-m-blue" onclick="startMiniGame('blue')">🟦 Верю — не верю</button>
+                <button class="btn-m-red" onclick="startMiniGame('red')">🟥 Угадай-ка</button>
+                <button class="btn-m-song" onclick="startMiniGame('song')">🎵 Угадай песню</button>
+                <button class="btn-m-final" onclick="startMiniGame('final')">🏆 Супер-финал</button>
+                <button class="btn-finish" onclick="goToFinalSlide()">🎉 Завершить игру</button>
+                <button class="btn-back-menu" onclick="goToWelcome()">↩ На главную</button>
+            </div>
+            <div class="mini-game-area" id="miniWhite"></div>
+            <div class="mini-game-area" id="miniBlue"></div>
+            <div class="mini-game-area" id="miniRed"></div>
+            <div class="mini-game-area" id="miniSong"></div>
+            <div class="mini-game-area" id="miniFinal"></div>
+        </div>
+
+        <!-- ========== СЛАЙД 3: ПОЗДРАВЛЕНИЕ ========== -->
+        <div class="slide" id="slideFinal">
+            <div class="final-slide">
+                <div class="big-flag">
+                    <span style="background:#ffffff;border:1px solid #ddd;border-right:none;"></span>
+                    <span style="background:var(--blue);"></span>
+                    <span style="background:var(--red);"></span>
+                </div>
+                <span class="firework-emoji">🎆</span>
+                <h2>С ДНЁМ РОССИИ!</h2>
+                <p class="congrats-text">Поздравляем всех участников! 🎉</p>
+                <p class="final-message">
+                    Вы собрали все три цвета российского флага!<br>
+                    Пусть наша страна будет такой же яркой,<br>
+                    сильной и единой, как наш триколор!<br><br>
+                    <b>🇷🇺 С праздником! С Днём России! 🇷🇺</b>
+                </p>
+                <span class="firework-emoji" style="animation-delay: 0.5s;">🎇</span>
+                <br>
+                <button class="btn-restart" onclick="restartGame()">🔄 Начать заново</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="fireworkCanvas"></canvas>
+
+    <script>
+        function goToGame() {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slideGame').classList.add('active');
+            updateDots();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToWelcome() {
+            hideAllMiniGames();
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slideWelcome').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToFinalSlide() {
+            hideAllMiniGames();
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slideFinal').classList.add('active');
+            launchFireworks();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartGame() {
+            teams.team1 = { white: false, blue: false, red: false };
+            teams.team2 = { white: false, blue: false, red: false };
+            updateDots();
+            document.getElementById('team1card').classList.remove('winner-glow');
+            document.getElementById('team2card').classList.remove('winner-glow');
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slideWelcome').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const teams = {
+            team1: { white: false, blue: false, red: false },
+            team2: { white: false, blue: false, red: false }
+        };
+        const canvas = document.getElementById('fireworkCanvas');
+        const ctx = canvas.getContext('2d');
+        let fireworks = [];
+        let animId;
+
+        function updateDots() {
+            for (const t of ['team1', 'team2']) {
+                const pfx = t === 'team1' ? 't1' : 't2';
+                for (const c of ['w', 'b', 'r']) {
+                    const color = c === 'w' ? 'white' : c === 'b' ? 'blue' : 'red';
+                    const el = document.getElementById(pfx + c);
+                    if (teams[t][color]) el.classList.add('got');
+                    else el.classList.remove('got');
+                }
+            }
+        }
+
+        function checkWin() {
+            const t1ok = teams.team1.white && teams.team1.blue && teams.team1.red;
+            const t2ok = teams.team2.white && teams.team2.blue && teams.team2.red;
+            document.getElementById('team1card').classList.toggle('winner-glow', t1ok && !t2ok);
+            document.getElementById('team2card').classList.toggle('winner-glow', t2ok && !t1ok);
+            if (t1ok || t2ok) {
+                setTimeout(() => {
+                    if (confirm('Все цвета собраны! Перейти к поздравлению? 🎉')) {
+                        goToFinalSlide();
+                    }
+                }, 300);
+            }
+        }
+
+        function awardColor(team, color) {
+            if (team === 'draw') {
+                teams.team1[color] = true;
+                teams.team2[color] = true;
+            } else {
+                teams[team][color] = true;
+            }
+            updateDots();
+            hideAllMiniGames();
+            checkWin();
+        }
+
+        function hideAllMiniGames() {
+            document.querySelectorAll('.mini-game-area').forEach(a => a.classList.remove('active'));
+            document.getElementById('gameMenu').style.display = 'flex';
+        }
+
+        function startMiniGame(type) {
+            hideAllMiniGames();
+            document.getElementById('gameMenu').style.display = 'none';
+            const area = document.getElementById('mini' + type.charAt(0).toUpperCase() + type.slice(1));
+            if (type === 'white') buildGameWhite(area);
+            if (type === 'blue') buildGameBlue(area);
+            if (type === 'red') buildGameRed(area);
+            if (type === 'song') buildGameSong(area);
+            if (type === 'final') buildGameFinal(area);
+            area.classList.add('active');
+            area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function backToMenu() {
+            hideAllMiniGames();
+            document.getElementById('gameMenu').style.display = 'flex';
+        }
+
+        // ========== ИГРА 1: СОБЕРИ СЛОВО (без лишней надписи) ==========
+        function buildGameWhite(area) {
+            const word = 'РОССИЯ';
+            const meaning = 'Россия — наша родная страна, самая большая в мире! 🇷🇺';
+            let letters = word.split('').sort(() => Math.random() - 0.5);
+            while (letters.join('') === word) letters = word.split('').sort(() => Math.random() - 0.5);
+            let chosen = [];
+            let usedIndices = new Set();
+
+            function render() {
+                area.innerHTML = `
+                    <h3>⬜ Собери слово</h3>
+                    <div class="letters-scramble" id="lc"></div>
+                    <div class="answer-slots" id="sc"></div>
+                    <p class="msg" id="whiteMsg"></p>
+                    <p id="explanation" style="color:#0055ff;font-weight:700;font-size:1.2em;margin-top:10px;display:none;"></p>
+                    <div class="award-row">
+                        <button class="aw-t1" onclick="awardColor('team1','white')">🦅 Победила Команда 1</button>
+                        <button class="aw-t2" onclick="awardColor('team2','white')">🐻 Победила Команда 2</button>
+                        <button class="aw-draw" onclick="awardColor('draw','white')">🤝 Ничья</button>
+                    </div>
+                    <button class="back-btn" onclick="backToMenu()">🔙 К выбору игр</button>
+                `;
+                const lc = document.getElementById('lc');
+                const sc = document.getElementById('sc');
+                const msg = document.getElementById('whiteMsg');
+                const expl = document.getElementById('explanation');
+                letters.forEach((l, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'letter-btn' + (usedIndices.has(i) ? ' used' : '');
+                    btn.textContent = l;
+                    btn.onclick = () => {
+                        if (usedIndices.has(i) || chosen.length >= word.length) return;
+                        if (l === word[chosen.length]) {
+                            chosen.push(l);
+                            usedIndices.add(i);
+                            render();
+                            if (chosen.join('') === word) {
+                                msg.innerHTML = '🎉 Слово собрано!';
+                                expl.style.display = 'block';
+                                expl.innerHTML = '✅ Правильно: <b>РОССИЯ</b> — ' + meaning;
+                            }
+                        } else {
+                            msg.innerHTML = '❌ Не та буква!';
+                            setTimeout(() => { if (document.getElementById('whiteMsg')) document.getElementById(
+                                    'whiteMsg').innerHTML = ''; }, 1500);
+                        }
+                    };
+                    lc.appendChild(btn);
+                });
+                for (let i = 0; i < word.length; i++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'slot' + (i < chosen.length ? ' filled' : '');
+                    slot.textContent = i < chosen.length ? chosen[i] : '';
+                    if (i < chosen.length) {
+                        slot.onclick = () => {
+                            chosen.splice(i);
+                            usedIndices.clear();
+                            const nc = [...chosen];
+                            chosen = [];
+                            for (let ci = 0; ci < nc.length; ci++) {
+                                for (let li = 0; li < letters.length; li++) {
+                                    if (!usedIndices.has(li) && letters[li] === word[ci]) {
+                                        usedIndices.add(li);
+                                        chosen.push(word[ci]);
+                                        break;
+                                    }
+                                }
+                            }
+                            render();
+                        };
+                    }
+                    sc.appendChild(slot);
+                }
+                if (chosen.join('') === word) {
+                    msg.innerHTML = '🎉 Слово «РОССИЯ» собрано!';
+                    expl.style.display = 'block';
+                    expl.innerHTML = '✅ Правильно: <b>РОССИЯ</b> — ' + meaning;
+                }
+            }
+            render();
+        }
+
+        // ========== ИГРА 2: ВЕРЮ — НЕ ВЕРЮ (без автоподсчёта) ==========
+        const facts = [
+            { text: 'Россия граничит с 14 странами.', answer: true,
+                explanation: 'Россия имеет сухопутные границы с 14 государствами, а также морские границы с США и Японией.' },
+            { text: 'В России живёт около 100 миллионов человек.', answer: false,
+                explanation: 'На самом деле в России живёт более 146 миллионов человек (по данным на 2024 год).' },
+            { text: 'Озеро Байкал — глубочайшее озеро в мире.', answer: true,
+                explanation: 'Байкал — самое глубокое озеро на планете, его глубина достигает 1642 метра!' },
+            { text: 'Российский триколор ввёл Пётр I.', answer: true,
+                explanation: 'Да, бело-сине-красный флаг впервые был поднят при Петре I на корабле "Орёл" в 1668 году.' },
+            { text: 'Столица России — Санкт-Петербург.', answer: false,
+                explanation: 'Столица России — Москва. Санкт-Петербург был столицей с 1712 по 1918 год.' },
+            { text: 'На гербе России изображён медведь.', answer: false,
+                explanation: 'На гербе России — двуглавый орёл, символ единства Европы и Азии.' },
+            { text: 'В России 11 часовых поясов.', answer: true,
+                explanation: 'Россия охватывает 11 часовых поясов — от Калининграда до Камчатки!' },
+            { text: 'Россия — самая большая страна в мире по площади.', answer: true,
+                explanation: 'Площадь России — более 17 миллионов км², это почти вдвое больше Канады!' },
+        ];
+
+        function buildGameBlue(area) {
+            let idx = 0;
+
+            function rf() {
+                if (idx >= facts.length) {
+                    area.innerHTML = `
+                        <h3>🟦 Верю — не верю</h3>
+                        <p class="info" style="font-size:1.3em;">Все факты пройдены! 🎉</p>
+                        <p style="font-size:1.1em;color:#555;">Подсчитайте баллы команд и выберите победителя.</p>
+                        <div class="award-row">
+                            <button class="aw-t1" onclick="awardColor('team1','blue')">🦅 Победила Команда 1</button>
+                            <button class="aw-t2" onclick="awardColor('team2','blue')">🐻 Победила Команда 2</button>
+                            <button class="aw-draw" onclick="awardColor('draw','blue')">🤝 Ничья</button>
+                        </div>
+                        <button class="back-btn" onclick="backToMenu()">🔙 К выбору игр</button>
+                    `;
+                    return;
+                }
+                const f = facts[idx];
+                area.innerHTML = `
+                    <h3>🟦 Верю — не верю</h3>
+                    <p class="info">Факт ${idx+1} из ${facts.length}</p>
+                    <div class="fact-card">${f.text}</div>
+                    <p style="font-weight:700;margin-top:15px;font-size:1.2em;">Это правда или ложь?</p>
+                    <div class="fact-btns">
+                        <button class="btn-true" id="bt">✅ Правда</button>
+                        <button class="btn-false" id="bf">❌ Ложь</button>
+                    </div>
+                    <p class="fact-result" id="fr"></p>
+                    <p id="fexpl" style="color:#0055ff;font-weight:600;font-size:1.1em;margin-top:5px;display:none;"></p>
+                    <p style="margin-top:10px;color:#888;font-size:0.9em;">Отдайте балл команде, ответившей правильно</p>
+                    <div class="award-row" style="margin-top:8px;">
+                        <button class="aw-t1" id="give1">➕ Балл Команде 1</button>
+                        <button class="aw-t2" id="give2">➕ Балл Команде 2</button>
+                    </div>
+                    <button class="back-btn" onclick="backToMenu()" style="margin-top:10px;">🔙 К выбору игр</button>
+                `;
+                const bt = document.getElementById('bt');
+                const bf = document.getElementById('bf');
+                const fr = document.getElementById('fr');
+                const fexpl = document.getElementById('fexpl');
+                const g1 = document.getElementById('give1');
+                const g2 = document.getElementById('give2');
+                const handler = (guess) => {
+                    const correct = f.answer === guess;
+                    if (correct) {
+                        fr.innerHTML = '✅ Верно!';
+                        fr.style.color = '#4caf50';
+                    } else {
+                        fr.innerHTML = '❌ Неверно! Ответ: ' + (f.answer ? 'ПРАВДА' : 'ЛОЖЬ');
+                        fr.style.color = '#f44336';
+                    }
+                    fexpl.style.display = 'block';
+                    fexpl.innerHTML = '💡 ' + f.explanation;
+                    bt.disabled = true;
+                    bf.disabled = true;
+                };
+                bt.onclick = () => handler(true);
+                bf.onclick = () => handler(false);
+                const nextFact = () => { idx++;
+                    rf(); };
+                g1.onclick = () => { alert('Балл отдан Команде 1 🦅');
+                    nextFact(); };
+                g2.onclick = () => { alert('Балл отдан Команде 2 🐻');
+                    nextFact(); };
+            }
+            rf();
+        }
+
+        // ========== ИГРА 3: УГАДАЙ-КА (без автоподсчёта, вопрос про дерево исправлен) ==========
+        const riddles = [
+            { q: 'Самая известная русская игрушка, внутри которой много таких же?', a: 'матрёшка' },
+            { q: 'Русский сувенир, который обувают?', a: 'валенки' },
+            { q: 'Какое дерево является символом России?', a: 'берёза' },
+            { q: 'Любимое блюдо из свёклы?', a: 'борщ' },
+            { q: 'Где русский медведь спит всю зиму?', a: 'берлога' },
+            { q: 'Фамилия первого космонавта?', a: 'гагарин' },
+            { q: 'Русский чайный прибор с трубой?', a: 'самовар' },
+            { q: 'Как называется главная площадь Москвы?', a: 'красная площадь' },
+        ];
+
+        function buildGameRed(area) {
+            let ridx = 0;
+
+            function rr() {
+                if (ridx >= riddles.length) {
+                    area.innerHTML = `
+                        <h3>🟥 Угадай-ка</h3>
+                        <p class="info" style="font-size:1.3em;">Все загадки отгаданы! 🎉</p>
+                        <p style="font-size:1.1em;color:#555;">Подсчитайте баллы команд и выберите победителя.</p>
+                        <div class="award-row">
+                            <button class="aw-t1" onclick="awardColor('team1','red')">🦅 Победила Команда 1</button>
+                            <button class="aw-t2" onclick="awardColor('team2','red')">🐻 Победила Команда 2</button>
+                            <button class="aw-draw" onclick="awardColor('draw','red')">🤝 Ничья</button>
+                        </div>
+                        <button class="back-btn" onclick="backToMenu()">🔙 К выбору игр</button>
+                    `;
+                    return;
+                }
+                const r = riddles[ridx];
+                area.innerHTML = `
+                    <h3>🟥 Угадай-ка</h3>
+                    <p class="info">Загадка ${ridx+1} из ${riddles.length}</p>
+                    <div class="riddle-card">❓ ${r.q}</div>
+                    <div class="riddle-input">
+                        <input type="text" id="ri" placeholder="Ваш ответ..." autocomplete="off">
+                        <button id="rb">Ответить</button>
+                    </div>
+                    <p id="rr" style="font-weight:700;margin-top:12px;min-height:26px;font-size:1.2em;"></p>
+                    <p style="margin-top:10px;color:#888;font-size:0.9em;">Отдайте балл команде, ответившей правильно</p>
+                    <div class="award-row" style="margin-top:8px;">
+                        <button class="aw-t1" id="give1r">➕ Балл Команде 1</button>
+                        <button class="aw-t2" id="give2r">➕ Балл Команде 2</button>
+                    </div>
+                    <button class="back-btn" onclick="backToMenu()" style="margin-top:10px;">🔙 К выбору игр</button>
+                `;
+                const inp = document.getElementById('ri');
+                const btn = document.getElementById('rb');
+                const res = document.getElementById('rr');
+                const g1 = document.getElementById('give1r');
+                const g2 = document.getElementById('give2r');
+                const check = () => {
+                    const ans = inp.value.trim().toLowerCase();
+                    if (!ans) return;
+                    const correct = r.a.split(',').map(s => s.trim().toLowerCase());
+                    if (correct.some(c => ans.includes(c) || c.includes(ans))) {
+                        res.innerHTML = '✅ Правильно!';
+                        res.style.color = '#4caf50';
+                    } else {
+                        res.innerHTML = '❌ Ответ: <b>' + r.a + '</b>';
+                        res.style.color = '#f44336';
+                    }
+                    btn.disabled = true;
+                    inp.disabled = true;
+                };
+                btn.onclick = check;
+                inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+                const nextRiddle = () => { ridx++;
+                    rr(); };
+                g1.onclick = () => { alert('Балл отдан Команде 1 🦅');
+                    nextRiddle(); };
+                g2.onclick = () => { alert('Балл отдан Команде 2 🐻');
+                    nextRiddle(); };
+                setTimeout(() => inp.focus(), 100);
+            }
+            rr();
+        }
+
+        // ========== ИГРА 4: УГАДАЙ ПЕСНЮ (прямая ссылка) ==========
+        function buildGameSong(area) {
+            area.innerHTML = `
+                <h3>🎵 Угадай песню</h3>
+                <p class="info">Прослушайте фрагмент и угадайте название песни</p>
+                <div class="song-card">🎶 Что это за песня?</div>
+                <div class="audio-player">
+                    <audio controls style="width:100%; max-width:500px;">
+                        <source src="https://fine.sunproxy.net/file/bzNpV3MySWl2eFNVWWQyVlNFRUdUdDV1eDZjamJHd2R6TWUxbFlvTkRVaWZrdm9GUCtmOTcrbnVPODBBYmFweDlIdnpMR1p4aEQwUlpTc0VkMUZYSm1sWU93cm5xMjFBQWM5UVpPamZSVWs9/Tatyana_Kurtukova_-_Matushka_(SkySound.cc).mp3" type="audio/mpeg">
+                        Ваш браузер не поддерживает аудио.
+                    </audio>
+                </div>
+                <p style="font-size:0.95em;color:#888;">Подсказка: песня о родной земле, исполняет Татьяна Куртукова</p>
+                <div class="song-input">
+                    <input type="text" id="si" placeholder="Название песни..." autocomplete="off">
+                    <button id="sb">Ответить</button>
+                </div>
+                <p id="sr" style="font-weight:700;margin-top:12px;min-height:26px;font-size:1.2em;"></p>
+                <div class="award-row">
+                    <button class="aw-t1" onclick="awardColor('team1','white')">🦅 Победила Команда 1</button>
+                    <button class="aw-t2" onclick="awardColor('team2','white')">🐻 Победила Команда 2</button>
+                    <button class="aw-draw" onclick="awardColor('draw','white')">🤝 Ничья</button>
+                </div>
+                <button class="back-btn" onclick="backToMenu()">🔙 К выбору игр</button>
+            `;
+            const inp = document.getElementById('si');
+            const btn = document.getElementById('sb');
+            const res = document.getElementById('sr');
+            const check = () => {
+                const ans = inp.value.trim().toLowerCase();
+                if (!ans) return;
+                if (ans.includes('матушка') || (ans.includes('матушка') && ans.includes('земля')) || ans ===
+                    'матушка земля') {
+                    res.innerHTML = '✅ Верно! Это «Матушка» — Татьяна Куртукова 🎉';
+                    res.style.color = '#4caf50';
+                } else {
+                    res.innerHTML = '❌ Это «Матушка» (Татьяна Куртукова)';
+                    res.style.color = '#f44336';
+                }
+                btn.disabled = true;
+                inp.disabled = true;
+            };
+            btn.onclick = check;
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+            setTimeout(() => inp.focus(), 100);
+        }
+
+        // ========== СУПЕР-ФИНАЛ ==========
+        function buildGameFinal(area) {
+            const answer = 'РОССИЯ ВПЕРЁД';
+            area.innerHTML = `
+                <h3>🏆 Супер-финал «Шифровка»</h3>
+                <p class="info">Цифра = номер буквы в алфавите (А=1, Б=2...)</p>
+                <div class="cipher-display">18-16-19-19-10-33 — 3-17-6-18-7-5</div>
+                <div class="cipher-input">
+                    <input type="text" id="ci" placeholder="Введите фразу..." autocomplete="off">
+                    <button id="cb">Проверить</button>
+                </div>
+                <p id="cr" style="font-weight:700;margin-top:15px;min-height:26px;font-size:1.2em;"></p>
+                <div class="award-row">
+                    <button class="aw-t1" onclick="awardFinal('team1')">🦅 Победила Команда 1</button>
+                    <button class="aw-t2" onclick="awardFinal('team2')">🐻 Победила Команда 2</button>
+                </div>
+                <button class="back-btn" onclick="backToMenu()">🔙 К выбору игр</button>
+            `;
+            const inp = document.getElementById('ci');
+            const btn = document.getElementById('cb');
+            const res = document.getElementById('cr');
+            const check = () => {
+                const ans = inp.value.trim().toUpperCase();
+                if (!ans) return;
+                if (ans === answer) {
+                    res.innerHTML = '✅ Верно! «РОССИЯ — ВПЕРЁД» 🇷🇺';
+                    res.style.color = '#4caf50';
+                } else {
+                    res.innerHTML = '❌ Неверно. Подсказка: 18-я буква — Р';
+                    res.style.color = '#f44336';
+                }
+            };
+            btn.onclick = check;
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+        }
+
+        function awardFinal(team) {
+            const name = team === 'team1' ? 'Команда 1' : 'Команда 2';
+            hideAllMiniGames();
+            launchFireworks();
+            setTimeout(() => {
+                alert('🏆 ' + name + ' — АБСОЛЮТНЫЙ ПОБЕДИТЕЛЬ!');
+                goToFinalSlide();
+            }, 500);
+        }
+
+        // ========== ФЕЙЕРВЕРК ==========
+        function launchFireworks() {
+            canvas.style.display = 'block';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            fireworks = [];
+            const colors = ['#d52b1e', '#0055ff', '#ffffff', '#ffcc00', '#ff5722', '#00bcd4', '#4caf50'];
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    fireworks.push({
+                        x: Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+                        y: Math.random() * canvas.height * 0.4 + canvas.height * 0.1,
+                        particles: [],
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }, i * 300);
+            }
+            if (!animId) animateFireworks();
+            setTimeout(() => { canvas.style.display = 'none';
+                fireworks = []; }, 4000);
+        }
+
+        function animateFireworks() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const fw of fireworks) {
+                if (fw.particles.length < 60) {
+                    for (let i = 0; i < 3; i++) {
+                        const a = Math.random() * Math.PI * 2;
+                        const s = Math.random() * 6 + 2;
+                        fw.particles.push({ x: fw.x, y: fw.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1,
+                            decay: Math.random() * 0.02 + 0.015 });
+                    }
+                }
+                for (const p of fw.particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.05;
+                    p.life -= p.decay;
+                    if (p.life > 0) {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                        ctx.fillStyle = fw.color;
+                        ctx.globalAlpha = p.life;
+                        ctx.fill();
+                    }
+                }
+                fw.particles = fw.particles.filter(p => p.life > 0);
+            }
+            ctx.globalAlpha = 1;
+            if (fireworks.some(f => f.particles.length > 0) || fireworks.length === 0) {
+                animId = requestAnimationFrame(animateFireworks);
+            } else { animId = null; }
+        }
+
+        updateDots();
+        console.log('🇷🇺 Игра «Три цвета России» готова! С Днём России!');
+    </script>
+</body>
+</html>

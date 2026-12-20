@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кодекс соседа — Тайна Старого Фонаря</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(155deg, #f6ede2 0%, #efe1d1 52%, #e8d5c0 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+        }
+
+        /* Мягкие акварельные пятна на фоне */
+        .blob {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(80px);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.985); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .slide-anim {
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50%      { transform: translateY(-6px); }
+        }
+        .float-slow {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        .game-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        @keyframes bagBounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            35%      { transform: scale(1.1) rotate(-3deg); }
+            70%      { transform: scale(0.96) rotate(2deg); }
+        }
+        .bag-bounce {
+            animation: bagBounce 0.45s ease;
+        }
+
+        @keyframes bloomFlower {
+            0%   { transform: scale(0.88); }
+            60%  { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .bloom-anim {
+            animation: bloomFlower 0.35s ease;
+        }
+
+        @keyframes stampDrop {
+            0%   { opacity: 0; transform: scale(2.1) rotate(-18deg); }
+            70%  { opacity: 1; transform: scale(0.94) rotate(-8deg); }
+            100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+        }
+        .stamp-anim {
+            animation: stampDrop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes swayNote {
+            0%, 100% { transform: rotate(-5deg) translateY(0); }
+            50%      { transform: rotate(6deg) translateY(-7px); }
+        }
+        .sway-note {
+            animation: swayNote 2.4s ease-in-out infinite;
+        }
+
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .stagger-1 { animation: cardEnter 0.35s ease 0.05s both; }
+        .stagger-2 { animation: cardEnter 0.35s ease 0.12s both; }
+        .stagger-3 { animation: cardEnter 0.35s ease 0.19s both; }
+        .stagger-4 { animation: cardEnter 0.35s ease 0.26s both; }
+
+        .photo-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 100%);
+            overflow: hidden;
+        }
+
+        @media print {
+            body { background: #fff !important; }
+            .no-print, .blob { display: none !important; }
+            .print-card {
+                box-shadow: none !important;
+                border: 3px solid #f59e0b !important;
+                padding: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200">
+
+    <!-- Нежные фоновые акценты в тёплых светло-коричневых и песочных тонах -->
+    <div class="blob w-96 h-96 bg-amber-300/60 -top-24 -left-24"></div>
+    <div class="blob w-96 h-96 bg-orange-200/70 top-1/2 -right-24"></div>
+    <div class="blob w-80 h-80 bg-stone-300/60 -bottom-24 left-1/4"></div>
+
+    <div class="relative z-10 w-full max-w-[1680px] mx-auto px-2 sm:px-4 py-2 sm:py-3 min-h-screen flex flex-col justify-between">
+
+        <!-- МИНИМАЛИСТИЧНАЯ ВЕРХНЯЯ ПАНЕЛЬ -->
+        <header class="no-print flex items-center justify-between gap-4 mb-2">
+            <button onclick="toggleMenu()" class="game-btn px-4 py-2 rounded-full bg-white shadow-sm border border-slate-200 text-slate-700 font-extrabold text-sm flex items-center gap-2 hover:border-amber-400">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span id="hud-counter">1 / 14</span>
+            </button>
+
+            <!-- Прогресс прохождения 5 испытаний -->
+            <!-- Звук, полный экран и сброс -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleFullscreen()" id="btn-fullscreen" class="game-btn px-3.5 py-2 rounded-full bg-white shadow-sm border border-slate-200 text-xs font-extrabold text-slate-700 hover:border-amber-400 hover:text-amber-700 flex items-center gap-1.5" title="Во весь экран">
+                    <svg id="ico-fs-enter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+                    <svg id="ico-fs-exit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 4v4H4M16 4v4h4M8 20v-4H4M16 20v-4h4"/></svg>
+                    <span id="fs-label" class="hidden sm:inline">Во весь экран</span>
+                </button>
+                <button onclick="toggleSound()" id="btn-sound" class="game-btn w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-600 hover:text-amber-600" title="Звук">
+                    <svg id="ico-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+                    <svg id="ico-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"/></svg>
+                </button>
+                <button onclick="openReset()" class="game-btn px-3.5 py-2 rounded-full bg-white shadow-sm border border-slate-200 text-xs font-extrabold text-slate-500 hover:text-rose-600">
+                    Заново
+                </button>
+            </div>
+        </header>
+
+        <!-- ГЛАВНЫЙ ЭКРАН СЛАЙДА -->
+        <main id="stage" class="flex-1 flex items-stretch justify-center my-1 w-full"></main>
+
+        <!-- ПРОСТЫЕ КРУПНЫЕ КНОПКИ ВНИЗУ -->
+        <footer class="no-print flex items-center justify-between gap-4 mt-2">
+            <button id="btn-prev" onclick="prevSlide()" class="game-btn px-6 py-3.5 rounded-full bg-white shadow-sm border-2 border-slate-200 text-slate-700 font-extrabold text-base flex items-center gap-2 disabled:opacity-30 disabled:pointer-events-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <span>Назад</span>
+            </button>
+
+            <button id="btn-next" onclick="nextSlide()" class="game-btn px-8 py-3.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-base sm:text-lg shadow-lg shadow-amber-200 flex items-center gap-2">
+                <span id="btn-next-label">Дальше</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </footer>
+    </div>
+
+    <!-- МЕНЮ СЛАЙДОВ (ДЛЯ УЧИТЕЛЯ) -->
+    <div id="menu-backdrop" class="hidden fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-xs" onclick="toggleMenu()"></div>
+    <aside id="menu-drawer" class="fixed top-0 left-0 z-50 h-full w-72 bg-white shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col p-4">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <span class="font-display font-bold text-lg text-slate-800">Все страницы</span>
+            <button onclick="toggleMenu()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div id="menu-list" class="flex-1 overflow-y-auto space-y-1.5"></div>
+    </aside>
+
+    <!-- МОДАЛКА СБРОСА -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-xl text-center">
+            <h3 class="font-display text-xl font-bold text-slate-900 mb-2">Начать сначала?</h3>
+            <p class="text-sm font-semibold text-slate-500 mb-5">Все ответы и отметки очистятся.</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeReset()" class="flex-1 py-2.5 rounded-full bg-slate-100 font-extrabold text-slate-700 text-sm">Отмена</button>
+                <button onclick="doReset()" class="flex-1 py-2.5 rounded-full bg-rose-500 font-extrabold text-white text-sm">Да, сначала</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. ЗВУКОВЫЕ ЭФФЕКТЫ (ЗВУК ПОБЕДЫ И ВЫИГРЫША + КОНФЕТТИ)
+         * ============================================================================
+         */
+        let soundOn = true;
+        let ctx = null;
+        const victoryTrack = new Audio('https://zvukogram.com/mp3/77/the-sound-of-victory-winning.mp3');
+        victoryTrack.preload = 'auto';
+
+        function playNote(freq, dur, delay = 0, type = 'sine', vol = 0.07) {
+            if (!soundOn) return;
+            try {
+                if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (ctx.state === 'suspended') ctx.resume();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + dur);
+            } catch (e) {}
+        }
+
+        function playVictorySound() {
+            if (!soundOn) return;
+            try {
+                victoryTrack.currentTime = 0;
+                const p = victoryTrack.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {
+                        playNote(587, 0.12, 0);
+                        playNote(784, 0.14, 0.09);
+                        playNote(1046, 0.28, 0.18);
+                    });
+                }
+            } catch (e) {
+                playNote(587, 0.12, 0);
+                playNote(784, 0.14, 0.09);
+                playNote(1046, 0.28, 0.18);
+            }
+        }
+
+        function launchConfetti() {
+            const colors = ['#fb7185', '#fbbf24', '#38bdf8', '#34d399', '#a78bfa', '#f97316'];
+            for (let i = 0; i < 65; i++) {
+                const el = document.createElement('div');
+                const w = 7 + Math.round(Math.random() * 7);
+                const h = Math.round(w * 0.65);
+                el.style.position = 'fixed';
+                el.style.top = '-16px';
+                el.style.left = (Math.random() * 100) + 'vw';
+                el.style.width = w + 'px';
+                el.style.height = h + 'px';
+                el.style.backgroundColor = colors[i % colors.length];
+                el.style.borderRadius = '2px';
+                el.style.pointerEvents = 'none';
+                el.style.zIndex = '90';
+                document.body.appendChild(el);
+
+                const drift = (Math.random() - 0.5) * 260;
+                const duration = 1400 + Math.random() * 1000;
+                const rot = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 360);
+
+                const anim = el.animate([
+                    { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate3d(${drift}px, ${window.innerHeight + 40}px, 0) rotate(${rot}deg)`, opacity: 0.9 }
+                ], {
+                    duration,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'forwards'
+                });
+                anim.onfinish = () => el.remove();
+            }
+        }
+
+        function sound(kind) {
+            if (kind === 'tap')  playNote(500, 0.06, 0, 'triangle', 0.05);
+            if (kind === 'good') {
+                playNote(587, 0.11, 0);
+                playNote(784, 0.14, 0.08);
+            }
+            if (kind === 'win') {
+                playVictorySound();
+            }
+            if (kind === 'oops') {
+                playNote(310, 0.14, 0, 'triangle', 0.06);
+                playNote(250, 0.18, 0.11, 'triangle', 0.06);
+            }
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('ico-on').classList.toggle('hidden', !soundOn);
+            document.getElementById('ico-off').classList.toggle('hidden', soundOn);
+            if (soundOn) sound('tap');
+        }
+
+        function updateFullscreenBtn() {
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            const enterIco = document.getElementById('ico-fs-enter');
+            const exitIco = document.getElementById('ico-fs-exit');
+            const label = document.getElementById('fs-label');
+            if (enterIco) enterIco.classList.toggle('hidden', isFs);
+            if (exitIco) exitIco.classList.toggle('hidden', !isFs);
+            if (label) label.textContent = isFs ? 'Обычный экран' : 'Во весь экран';
+        }
+
+        function toggleFullscreen() {
+            sound('tap');
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {});
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenBtn);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+
+        /**
+         * ============================================================================
+         * 2. СЛОТ ДЛЯ ФОТОГРАФИЙ
+         * ============================================================================
+         */
+        function photoSlot(src, hint, heightClass = 'h-64 sm:h-80') {
+            return `
+                <div class="photo-box w-full ${heightClass} rounded-3xl shadow-md relative flex items-center justify-center">
+                    <img src="${src}" alt="${esc(hint)}" class="w-full h-full object-cover"
+                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-sm font-extrabold text-slate-700 mb-1">${esc(hint)}</div>
+                        <span class="text-xs font-mono font-bold text-slate-500 bg-white/80 px-2.5 py-0.5 rounded-full">${src}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 3. ВСЕ СЛАЙДЫ ИГРЫ (С ВАШИМИ КАРТИНКАМИ, БЕЗ ЭКРАНОВ ЗАЖЖЕНИЯ ОГОНЬКОВ)
+         * ============================================================================
+         */
+        const slides = [
+            // 1. ОБЛОЖКА (1-я ваша картинка)
+            {
+                id: 's1',
+                type: 'cover',
+                title: 'Кодекс соседа',
+                subtitle: 'Интерактивная история про Старый Фонарь, наш двор и настоящую дружбу',
+                photo: 'https://sun9-54.vkuserphoto.ru/s/v1/ig2/-bYZmWTpl1LcR9GOx1u7VAazDwpoRDhIi4jzOQWk6WGPl06VoTuoLAZbAqXDpD2Y5h7ctJ2p8jjENw9J8sYBul-vXN81bA.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Общее фото класса или двора'
+            },
+
+            // 2. ЗАВЯЗКА СЮЖЕТА (2-я ваша картинка)
+            {
+                id: 's2',
+                type: 'story',
+                tag: 'Начало сказки',
+                color: 'amber',
+                title: 'Фонарь, который погас',
+                photo: 'https://sun9-40.vkuserphoto.ru/s/v1/ig2/T4WT05UNREriGwWylMfmKg9v8HLhupcHabs-bgQgPiKH8tLhJWJzXcWn4IIO2QXEC_nY4lux1V7TpT6YuyMGYvsw.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Фото двора или уличного фонаря',
+                text: [
+                    'В нашем дворе стоит Старый Фонарь. Раньше он зажигался сам собой золотым светом — стоило соседям улыбнуться друг другу и сделать что-то доброе.',
+                    'Но в последнее время во двор забрался хмурый Серый Туман. Соседи перестали здороваться, площадка опустела, и Фонарь погас.',
+                    'Чтобы вернуть тепло и спасти площадку, нашему классу нужно пройти 5 добрых испытаний!'
+                ],
+                goal: 'Отправляемся к первому испытанию!'
+            },
+
+            // 3. ГЛАВА 1 — НОВЕНЬКИЙ В ШКОЛЕ (3-я ваша картинка)
+            {
+                id: 's3',
+                type: 'story',
+                tag: 'Испытание 1 • Школа',
+                color: 'sky',
+                title: 'Тайна оранжевого рюкзака',
+                photo: 'https://sun9-51.vkuserphoto.ru/s/v1/ig2/sUE0nSWnYcJnw4pcULADwwtEU8AgGY1KXka6rniolWSAM6R8M32HH_AzmEzOXpfXEf9kZW-X0YK2hrCL30r1BFOr.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Фото ребят в школе на перемене',
+                text: [
+                    'В понедельник в класс пришёл новенький Артём с ярким оранжевым рюкзаком. Внутри него лежал толстый альбом с удивительными рисунками и даже набросок того самого Старого Фонаря!',
+                    'Но на перемене несколько ребят стали шептаться и дразнить его за необычный рюкзак. Артём захлопнул альбом и отошёл к окну.'
+                ],
+                goal: 'Раскройте 4 детали на картинке класса и выберите верный поступок!'
+            },
+
+            // 4. ИГРА 1: ВОЛШЕБНАЯ ЛУПА ДРУЖБЫ НА ВАШЕЙ КАРТИНКЕ КЛАССА
+            {
+                id: 's4',
+                type: 'game_lens',
+                tag: 'Игра 1',
+                title: 'Волшебная лупа дружбы',
+                photo: 'https://sun9-40.vkuserphoto.ru/s/v1/ig2/LU5eE4g8QHohc9D0BkJefSVH31kgitNNqAbUduqcgvnDA10EDNM-4e9lsf5L-wplPi6qdlymHTVkzhLeNHTx2DQU.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                instruction: 'Нажимайте на полупрозрачные отметки прямо на картинке класса: альбом на парте, пустой стул рядом, оранжевый рюкзак и записку у доски:',
+                rule: 'Мы не судим по внешности, поддерживаем новичков и помогаем им раскрыться.',
+                spots: [
+                    {
+                        id: 'sp1',
+                        x: 34, y: 55,
+                        badge: 'Альбом на парте',
+                        clue: 'В альбоме Артёма — готовый план украшения нашего двора и Старого Фонаря!',
+                        action: 'Попросить Артёма стать главным художником нашего двора',
+                        doneText: 'Артём засиял от гордости и сразу достал цветные маркеры!'
+                    },
+                    {
+                        id: 'sp2',
+                        x: 68, y: 76,
+                        badge: 'Оранжевый рюкзак',
+                        clue: 'Этот рюкзак подарил дедушка-путешественник, чтобы Артём не боялся новой школы.',
+                        action: 'Сказать вслух: «Классный рюкзак! А где ты уже побывал?»',
+                        doneText: 'Насмешки сразу стихли — всем стало интересно послушать истории!'
+                    },
+                    {
+                        id: 'sp3',
+                        x: 35, y: 84,
+                        badge: 'Пустой стул рядом',
+                        clue: 'На перемене Артём стоит один и не знает, как влиться в общую игру.',
+                        action: 'Позвать его в нашу команду и познакомить с ребятами',
+                        doneText: 'Теперь у Артёма появились первые друзья в классе!'
+                    },
+                    {
+                        id: 'sp4',
+                        x: 69, y: 34,
+                        badge: 'Записка у доски',
+                        clue: 'Кто-то оставил обидный рисунок. Артём хочет убрать альбом в портфель.',
+                        action: 'Спокойно убрать записку и поддержать Артёма всем классом',
+                        doneText: 'Артём понял: в этом классе своих в беде не бросают!'
+                    }
+                ]
+            },
+
+            // НОВЫЙ СЛАЙД ПОСЛЕ ПЕРВОЙ ИГРЫ: АРТЁМ РАДУЕТСЯ ВМЕСТЕ С ДРУЗЬЯМИ + ФОТО ЕГО РИСУНКА
+            {
+                id: 's4_joy',
+                type: 'story',
+                tag: 'Дружба в классе',
+                color: 'sky',
+                title: 'Артём больше не один!',
+                photo: 'https://sun9-38.vkuserphoto.ru/s/v1/ig2/8rbyGgWuhwz3UWOh6BlyVxx2ehEnewuMo_Ya3rWIuuKlRFRdi_aJTddlJ0pB5929mS4CnfYSthhkk0CAq1EtsO1F_cFe8A.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,540x295,640x349,720x393,1080x589,1280x698,1408x768&from=bu&u=Od7q03Em6JAqOkWjCMRElC_Q-SnrS7L9mLfKALFLqTI&cs=1280x0',
+                hint: 'Артём и ребята с рисунком',
+                text: [
+                    'Ребята окружили парту Артёма с улыбками и восхищением! Вместе они разглядывали его яркий рисунок Старого Фонаря и придумывали, как украсить родной двор.',
+                    'Артём счастливо смеялся рядом с новыми друзьями — теперь в классе у него настоящая команда!'
+                ],
+                goal: 'Вместе с новыми друзьями смотрим, как ожил Старый Фонарь!'
+            },
+
+            // 5. КАРТИНКА ФОНАРЯ ПОСЛЕ 1-Й ИГРЫ (5-я ваша картинка)
+            {
+                id: 's5_lantern',
+                type: 'story',
+                tag: 'Свет в классе',
+                color: 'amber',
+                title: 'Первый луч света в Фонаре',
+                photo: 'https://sun9-84.vkuserphoto.ru/s/v1/ig2/mHam2GTZJyNEDDpY97wwgIvXE7-s2uHpKufI1UnLJ5xEN5Wp6pvPSnJdhg-7i3dzkXNun0UOZ4AAfI1z9HA2pmQu.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Фото фонаря',
+                text: [
+                    'Дружба с Артёмом отогрела школьный класс, и Старый Фонарь начал оживать!'
+                ],
+                goal: 'Идём дальше к разговору у подъезда!'
+            },
+
+            // 6. ГЛАВА 2 — РАЗГОВОР С СОСЕДКОЙ (6-я ваша картинка)
+            {
+                id: 's6',
+                type: 'story',
+                tag: 'Испытание 2 • Подъезд',
+                color: 'violet',
+                title: 'Заколдованный замок у подъезда',
+                photo: 'https://sun9-15.vkuserphoto.ru/s/v1/ig2/JX98GAfpXdgDqBbAaiyBYSD1X_Roc5zet6Cc_XzPR7FE93y9Mwi5oTwN37ALFKIAUw0JLviabAgbhX6fIBxWstG6gYfjLQ.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Фото подъезда или разговора с бабушкой',
+                text: [
+                    'Выйдя из школы, вы подошли к подъезду. Нина Петровна с первого этажа повесила на дверь объявление: «Игры во дворе запрещены! Вчера мяч дважды ударил в моё окно!»',
+                    'Просто так она не уступит — нужно подобрать 4 добрых слова, чтобы открыть её сердце.'
+                ],
+                goal: 'Соберите букет добрых слов для примирения с соседкой!'
+            },
+
+            // 7. ИГРА 2: БУКЕТ ДОБРЫХ СЛОВ (СМЕНА ВАШИХ КАРТИНОК НА ШАГАХ 1-4 + КОНФЕТТИ И ЗВУК ПОБЕДЫ ПОСЛЕ ШАГА 4)
+            {
+                id: 's7',
+                type: 'game_keys',
+                tag: 'Игра 2',
+                title: 'Букет добрых слов для соседки',
+                introPhoto: 'https://sun9-67.vkuserphoto.ru/s/v1/ig2/3pX2C2_vWANyZV0ktF1y8r6IszpTCbViAYb7zCyxboaJGZwc9sf-2QIInjrtCFQ1OqPY80wIYvVxjfyqx2fesERG.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                instruction: 'Нажимайте по очереди на шаги — картинка будет меняться, а в букете соберутся добрые слова для Нины Петровны:',
+                rule: 'Мы умеем вежливо разговаривать, вовремя извиняться и мирно договариваться.',
+                words: [
+                    {
+                        id: 'w1',
+                        hint: 'Шаг 1 • Извиниться',
+                        good: '«Простите нас, пожалуйста!»',
+                        petal: '#fb7185',
+                        photo: 'https://sun9-56.vkuserphoto.ru/s/v1/ig2/s94xfmz7fJkUOKO9vF3oS1P2WmK3yjD8HUtJBoJ9V6jM1LL3iQSJfhANU7J9P8t-xae-vZ3_ik84oXIRUgNm3Ih_Zsr-3g.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0'
+                    },
+                    {
+                        id: 'w2',
+                        hint: 'Шаг 2 • Беречь окна',
+                        good: '«Мы перенесём ворота подальше!»',
+                        petal: '#fbbf24',
+                        photo: 'https://sun9-45.vkuserphoto.ru/s/v1/ig2/hiRblKZKX8cC0e-YFCN9yAv4YMgpUWg2igVjHLy0vibKms5zuDPVauiHMvZGlzea94mgcLtI3qa8HjzTLcB-q21p.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0'
+                    },
+                    {
+                        id: 'w3',
+                        hint: 'Шаг 3 • Договориться',
+                        good: '«Давайте жить дружно!»',
+                        petal: '#38bdf8',
+                        photo: 'https://sun9-8.vkuserphoto.ru/s/v1/ig2/zylunjpfh2JstikyLgJw3jWmMHuFPci09OCrXh-kArXFjpCwsIkGBTcXYxrL2kV4UsAxEihumoBISrDjFhaKmJ9_.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0'
+                    },
+                    {
+                        id: 'w4',
+                        hint: 'Шаг 4 • Помочь рядом',
+                        good: '«Мы поможем полить ваши цветы у подъезда!»',
+                        petal: '#a78bfa',
+                        photo: 'https://sun9-64.vkuserphoto.ru/s/v1/ig2/7q1qEaIAC1WBBA8rH0o7IT0mJwCIexJeKdy1H1tyg_fzq5MApBhZHhZtMkDlhMlQhBBDcE54v2VmNw6vmmi9QBuT.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0'
+                    }
+                ]
+            },
+
+            // 8. КАРТИНКА ФОНАРЯ ПОСЛЕ 2-Й ИГРЫ (8-я ваша картинка)
+            {
+                id: 's8_lantern',
+                type: 'story',
+                tag: 'Свет во дворе',
+                color: 'amber',
+                title: 'Фонарь светит всё ярче!',
+                photo: 'https://sun9-6.vkuserphoto.ru/s/v1/ig2/xd1iF1NQ7PKSJVfhRbsasLoxZIh7VJESXTf4WhcxkAApaJVTDGwsTFt56uJmKRmKkbRDpJmI5rV_TdwWlWGFnaIG.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Фото фонаря',
+                text: [
+                    'Нина Петровна улыбнулась и сняла строгое объявление с подъезда, а Фонарь засиял теплее!'
+                ],
+                goal: 'Переходим к плану нашего двора!'
+            },
+
+            // 9. ГЛАВА 3 — КАРТА ДВОРА (9-я ваша картинка)
+            {
+                id: 's9',
+                type: 'story',
+                tag: 'Испытание 3 • Наш двор',
+                color: 'emerald',
+                title: 'Двор для каждого жителя',
+                photo: 'https://sun9-45.vkuserphoto.ru/s/v1/ig2/lPFCtUogEZLjK5kqZyCsC6nB7iBc5IY935j1zSKVaqUKoRR8ohUgOLtbl7TLGlv0_AoMgBsN8Zc8FVhOkUnBmpCj.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Фото двора с лавочками, деревьями и площадкой',
+                text: [
+                    'Соседи решили обновить двор: бабушкам нужна тень, а мамам с колясками — удобный въезд к подъезду.',
+                    'Добавим нужные объекты прямо на наш план двора!'
+                ],
+                goal: 'Откройте план двора и обновите его!'
+            },
+
+            // 10. ИГРА 3: ПЛАН ДВОРА С ВАШИМИ КАРТИНКАМИ И ОБНОВЛЕНИЯМИ
+            {
+                id: 's10',
+                type: 'game_yard',
+                tag: 'Игра 3 • План двора',
+                title: 'План нашего двора',
+                basePlanPhoto: 'https://sun9-64.vkuserphoto.ru/s/v1/ig2/z2rTjvP1iPBmdJRI0Am1JFeckbeGFJjHgxVMovGMbA7WZVRAmP3Z_cSAdHLoGWKr--PP9j-7GlO5wD39IrbyPoIh.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                rampPlanPhoto: 'https://sun9-6.vkuserphoto.ru/s/v1/ig2/IBaZPJntFutrpGycmNIyqiY_ZHdduV2YfNXJyppcl_GtrDbAGZC2LwQIqWx4Bpkf8S0CceOe-_GnM5yRF2REJvSl38e-Bw.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                benchPlanPhoto: 'https://sun9-48.vkuserphoto.ru/s/v1/ig2/XZTE3eomzPF9ua7yJChwL0j6LZjDP8hZVoFR4tXyZVFPg0x2YF1axCcMu0M7PLWLk_UUab9v1nGVZoha0QIzDo7wkIkQnA.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                fieldPlanPhoto: 'https://sun9-37.vkuserphoto.ru/s/v1/ig2/yFcseJKZCssTazE_jFI71vqtYTIWvN91GnFBRW7X-zY0IXJjOhGSswfZ1JoOegyr-sielUv2oy4s5WOTQm5MrHGB.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                dogsPlanPhoto: 'https://sun9-62.vkuserphoto.ru/s/v1/ig2/lYbKy25__TpOurXfx5WLtYsTaeGOal834AxySZGmMAwzCnKhqHTFLYTGGIhKhhYV53bl_PvIzeWm_jxZuADGeNv7N4Yazg.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                instruction: 'Нажимайте на карточки внизу, чтобы добавить удобный пандус, лавочки в тени, детскую площадку и уголок для собак на план двора:',
+                rule: 'Хороший двор удобен всем: старшим, малышам, школьникам и питомцам.',
+                items: [
+                    {
+                        id: 'ramp',
+                        label: 'Удобный пандус',
+                        smallCaption: 'удобный пандус',
+                        img: 'https://sun9-9.vkuserphoto.ru/s/v1/ig2/MZeu1keeUno-XVAyXXXLiLlGl-KdsbdC0NQh7IEy9FgUX78hTApTsynqSepz5GwZl4tcUC2uACGTIMqepL1845m7.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                        planPhoto: 'https://sun9-6.vkuserphoto.ru/s/v1/ig2/IBaZPJntFutrpGycmNIyqiY_ZHdduV2YfNXJyppcl_GtrDbAGZC2LwQIqWx4Bpkf8S0CceOe-_GnM5yRF2REJvSl38e-Bw.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                        okMsg: 'Отлично! Теперь у подъезда легко проехать с коляской — план двора обновлён!'
+                    },
+                    {
+                        id: 'bench',
+                        label: 'Лавочки в тени',
+                        smallCaption: 'лавочки в тени',
+                        img: 'https://sun9-67.vkuserphoto.ru/s/v1/ig2/0ZDux2mW2vxpkC5PyfhOrxwG_RY2f-k9QjPHNEMfuyB7KT_2HnwgewLCYpbx3Ou9slqw4kbANtHiw2JtGSeBBNCB.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                        planPhoto: 'https://sun9-48.vkuserphoto.ru/s/v1/ig2/XZTE3eomzPF9ua7yJChwL0j6LZjDP8hZVoFR4tXyZVFPg0x2YF1axCcMu0M7PLWLk_UUab9v1nGVZoha0QIzDo7wkIkQnA.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                        okMsg: 'Супер! В тени деревьев бабушкам будет тихо и уютно — план двора обновлён!'
+                    },
+                    {
+                        id: 'field',
+                        label: 'Детская площадка и мяч',
+                        smallCaption: 'детская площадка и мяч',
+                        img: 'https://sun9-62.vkuserphoto.ru/s/v1/ig2/on2nk6hJjQhvRzS5VxzmSNcMAF_nfLET9yzGJLJOXtWsZw7MuAOVSeN3CZG5LLPVTpXD1u6vi0tH22r5STRQKZ6u.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        planPhoto: 'https://sun9-37.vkuserphoto.ru/s/v1/ig2/yFcseJKZCssTazE_jFI71vqtYTIWvN91GnFBRW7X-zY0IXJjOhGSswfZ1JoOegyr-sielUv2oy4s5WOTQm5MrHGB.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                        okMsg: 'Здорово! Детская площадка и поле для мяча добавлены на план!'
+                    },
+                    {
+                        id: 'dogs',
+                        label: 'Уголок для собак',
+                        smallCaption: 'уголок для собак',
+                        img: 'https://sun9-64.vkuserphoto.ru/s/v1/ig2/QdkR3DC-X_6CkB6r9bfdhqPDmzSPwKae-6aTeN7yxt0XFQPk3oWMkhE-jK3kJi3ModIkNKBG_VHiR4kn3OsBq4XU.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        planPhoto: 'https://sun9-62.vkuserphoto.ru/s/v1/ig2/lYbKy25__TpOurXfx5WLtYsTaeGOal834AxySZGmMAwzCnKhqHTFLYTGGIhKhhYV53bl_PvIzeWm_jxZuADGeNv7N4Yazg.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                        okMsg: 'Отлично! Уголок для прогулок с собаками появился на плане двора!'
+                    }
+                ]
+            },
+
+            // 11. ФОНАРЬ ПОСЛЕ 3-Й ИГРЫ
+            {
+                id: 's11_lantern',
+                type: 'story',
+                tag: 'Свет общего двора',
+                color: 'amber',
+                title: 'Фонарь сияет всё ярче!',
+                photo: 'https://sun9-52.vkuserphoto.ru/s/v1/ig2/JEMy1w9Ej5cArqhlE95CvOoilLHeT96aNmC-0spzH-_PlcUr5xZTqubBwQ-Anl9NJm5m7RDLJ8huOiMVUK2cSXqd.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1200x896&from=bu&cs=1200x0',
+                hint: 'Фото фонаря',
+                text: [
+                    'Когда на плане двора нашлось место для каждого жителя, Старый Фонарь разгорелся ещё теплее!'
+                ],
+                goal: 'Время немного размяться под весёлую песенку!'
+            },
+
+            // 12. ФИЗМИНУТКА: ВЕСЁЛАЯ ПЕСЕНКА-ТАНЕЦ
+            {
+                id: 's_break',
+                type: 'warmup',
+                tag: 'Музыкальная пауза',
+                title: 'Физминутка!',
+                subtitle: 'Встаём из-за парт, включаем видео и дружно повторяем движения всем классом!'
+            },
+
+            // 13. ИГРА 4: СУНДУК НА 100 МОНЕТ
+            {
+                id: 's12_budget',
+                type: 'game_budget',
+                tag: 'Игра 4 • Общий бюджет',
+                title: 'Сундук на 100 монет',
+                instruction: 'Совет дома доверил классу 100 золотых монет на обновление двора. Выберите 3 полезных дела так, чтобы уложиться в 100 монет и порадовать всех жителей:',
+                budget: 100,
+                rule: 'Принимая общее решение, мы ищем пользу для всех, а не только для себя.',
+                goods: [
+                    {
+                        id: 'g1',
+                        name: 'Клумбы и кормушки для птиц',
+                        cost: 25,
+                        good: true,
+                        tag: 'Уют и природа',
+                        photo: 'https://sun9-2.vkuserphoto.ru/s/v1/ig2/tBd1m-_E36yvG8X4hcDgHfdN0XPwDQnyp2cq_jDLWadxQz4D7Xu1EvMPS6QHdZgTQyNkAJsK49kS3IJXwswTgC0FzGLVDg.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    },
+                    {
+                        id: 'g2',
+                        name: 'Огромный батут на 1 день',
+                        cost: 80,
+                        good: false,
+                        tag: 'Слишком дорого',
+                        photo: 'https://sun9-7.vkuserphoto.ru/s/v1/ig2/ZcVSmkcQc9vePX_ngEuAb15iQMG1E92-28Uoxc4QVXI3CKVl4--wMznoLs4Nxy82vFEH9f_n3a5kAJFLvGR6djEI.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    },
+                    {
+                        id: 'g3',
+                        name: 'Яркие урны и лопатки для уборки',
+                        cost: 30,
+                        good: true,
+                        tag: 'Чистый двор',
+                        photo: 'https://sun9-37.vkuserphoto.ru/s/v1/ig2/YXK3-PH9X4CWjwT3BPc8TQkoDzCp7u8jkgiDEvlP71JN7sEjmfrRRIAtotyzX_dbsvl4-6I8mHfA0hiidfq-R0NT.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    },
+                    {
+                        id: 'g4',
+                        name: 'Огромные громкие колонки',
+                        cost: 50,
+                        good: false,
+                        tag: 'Помешают соседям',
+                        photo: 'https://sun9-53.vkuserphoto.ru/s/v1/ig2/grHEHglgVPOKIpO9E6L7z4CbGVgiuxMr2Y6uxe0JOxnJWHnR2GlSZqNj79JoXhNALRykGzE-qmZsF-r7r2y8F4sc.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    },
+                    {
+                        id: 'g5',
+                        name: 'Скамейка и столик для соседей',
+                        cost: 40,
+                        good: true,
+                        tag: 'Для отдыха всех',
+                        photo: 'https://sun9-38.vkuserphoto.ru/s/v1/ig2/LMU31zCo1xAouDFha2u3NTfqwixvg6L7LiB9Xg8m4LJQkGP9lkmnMFZ0qiJ6ntPpryzMMe9oRYj_HnyMFg8tgN4AYZqwpg.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    },
+                    {
+                        id: 'g6',
+                        name: 'Ящик мороженого только для себя',
+                        cost: 45,
+                        good: false,
+                        tag: 'Не для всего двора',
+                        photo: 'https://sun9-2.vkuserphoto.ru/s/v1/ig2/hUr3ylJWP3mnKg-NNvWP98aPXaFPzno5MxUizeT_YW024kf9mPcCxgSS0Nn-tfgwQZUtwAcmGllDJyRghZEuiAzekJqwIA.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    },
+                    {
+                        id: 'g7',
+                        name: 'Саженцы сирени и лейка',
+                        cost: 30,
+                        good: true,
+                        tag: 'Зелёный сквер',
+                        photo: 'https://sun9-53.vkuserphoto.ru/s/v1/ig2/wmM5Ocmo1CmFiHUc-4ktNu8qvnFFHlQuSOCyeJ8Oz2M29XdrsDAMcTDm1sF7ue1zfhml27x-Q3n9IHPHUZLYyDJB.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    },
+                    {
+                        id: 'g8',
+                        name: 'Блестящий фонтан-гигант',
+                        cost: 90,
+                        good: false,
+                        tag: 'Съест весь бюджет',
+                        photo: 'https://sun9-61.vkuserphoto.ru/s/v1/ig2/SpvQFt3ZW9_4JKtjwWGiWVhR5yiu33tYJsXZ4vKKbahPRvoXj1U6nHeYBupW5UgAjMZvSckgTIS9xueW3PVwWceI.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0'
+                    }
+                ]
+            },
+
+            // 14. ИГРА 5: ПОСЛЕДНЕЕ ЗАДАНИЕ — МАРШРУТ ДОБРОГО СПАСЕНИЯ (КАРТА СКВЕРА)
+            {
+                id: 's13_bag',
+                type: 'game_bag',
+                tag: 'Игра 5 • Карта добрых дел',
+                title: 'Маршрут доброго спасения',
+                instruction: 'На прогулке в сквере ребята заметили испуганного щенка с жетоном, а рядом — осколки и старую батарейку. Пройдите 4 точки маршрута, выбирая безопасное действие на каждом шаге:',
+                rule: 'Мы заботимся о животных и природе и помогаем безопасно, обращаясь за помощью к взрослым.',
+                steps: [
+                    {
+                        id: 'st1',
+                        title: 'Точка 1 • Кусты сирени',
+                        scene: 'Маленький щенок дрожит под кустом и боится громких криков.',
+                        photoBefore: 'https://sun9-45.vkuserphoto.ru/s/v1/ig2/Sh44vBSJSTbnVPuxfeD-wSmmZcPFOYUfojsOPZY6IG63EzqUFJuZrBKn0X_xGI6j5Cn_ZZGgcpcYEdHeFDgJuYA63nsHwg.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        photoAfter: 'https://sun9-50.vkuserphoto.ru/s/v1/ig2/1atweRKKcM7QlSFcnnPE98yI6tbY83dukj5w0sa0vpUSQmtRuqv_AJPoJ2FZLwNj84wuR1eVUkpdk-8SLx1GF7oe.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        options: [
+                            { text: 'Присесть на корточки, говорить тихо и предложить чистую воду', ok: true, reply: 'Верно! Спокойный голос и вода помогли щенку перестать бояться.' },
+                            { text: 'Подбежать толпой, обнять и угостить шоколадной конфетой', ok: false, reply: 'Шум напугает щенка, а шоколад для собак опасен! Попробуем иначе.' }
+                        ]
+                    },
+                    {
+                        id: 'st2',
+                        title: 'Точка 2 • Жетон на ошейнике',
+                        scene: 'Щенок успокоился, и на его ошейнике стал виден жетон с номером телефона.',
+                        photoBefore: 'https://sun9-67.vkuserphoto.ru/s/v1/ig2/5buDrLRyhK7wbTs5timHuRUdPTm9K_8GpnyIa2nsM5aaga_MDxu24vFZuvqMOsLwwtstqkV8S04gptJe8xn2BOuR.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        photoAfter: 'https://sun9-63.vkuserphoto.ru/s/v1/ig2/OJvS8lDTUK6lTQsML9xeE9XBgFYklLuV1J3BgSZoA_8eQRsipbSns6U9h-hJyYBcUxd2uMVYZxkWvVglyK4BoI7C.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        options: [
+                            { text: 'Позвать взрослых, чтобы они позвонили по номеру с жетона', ok: true, reply: 'Отлично! Взрослые сразу связались с хозяйкой щенка — она уже бежит в сквер!' },
+                            { text: 'Отстегнуть ошейник и повести щенка через большую дорогу', ok: false, reply: 'Опасно! Без ошейника и у дороги щенок может вырваться и убежать.' }
+                        ]
+                    },
+                    {
+                        id: 'st3',
+                        title: 'Точка 3 • Тропинка у скамейки',
+                        scene: 'Рядом с тропинкой в траве лежат острые осколки стекла.',
+                        photoBefore: 'https://sun9-77.vkuserphoto.ru/s/v1/ig2/MbPU105EmI1HUMx0KQThUZS5Uwnp0-k2oUBL2gfz_T9C25-f3hWWW-lBDZiy43ZO3XdsEpHXIf4A85axGj97-SDm.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        photoAfter: 'https://sun9-56.vkuserphoto.ru/s/v1/ig2/zNsCFZfdZTcwW0gZLST1-elOjKV3L98tIN17qc2MFlRDteYqhzJqaJrd8rKa-6THHo2RRW0IGfe2fTLupilMgLrzyBLMaQ.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        options: [
+                            { text: 'Огородить место и попросить дворника или родителей убрать осколки в перчатках', ok: true, reply: 'Правильно! Острые осколки убраны безопасно — теперь лапы и руки в сохранности.' },
+                            { text: 'Собрать осколки голыми руками в тонкий карманный пакетик', ok: false, reply: 'Так можно сильно порезаться! Стекло убирают только взрослые в плотных перчатках.' }
+                        ]
+                    },
+                    {
+                        id: 'st4',
+                        title: 'Точка 4 • Уголок эко-заботы',
+                        scene: 'Возле скамейки кто-то обронил старую пальчиковую батарейку.',
+                        photoBefore: 'https://sun9-8.vkuserphoto.ru/s/v1/ig2/aEWHh9cS2iAWryXMPLzez0UJ4UxiFp5jUlD4G8WSh8w7pqcQDKkD-XR5Y-yfkseFv-I2X16QeATEFZGGht6ri51fnS9xnQ.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        photoAfter: 'https://sun9-64.vkuserphoto.ru/s/v1/ig2/zycEkrRs4F9Boll0ed0-mngk8jDmI6xctut3s6pzW6k_XLtFCjhXn05dZwLUb4WDwqd9tNokmQQfS1nxJssWFnSu.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&cs=1280x0',
+                        options: [
+                            { text: 'Убрать батарейку в плотную коробочку и отнести в спецконтейнер', ok: true, reply: 'Супер! Одна батарейка не загрязнит землю и воду в нашем дворе!' },
+                            { text: 'Бросить батарейку в обычную урну или в кусты', ok: false, reply: 'В обычной урне батарейка попадёт на свалку и навредит природе.' }
+                        ]
+                    }
+                ]
+            },
+
+            // 15. ИТОГОВЫЙ КОДЕКС КЛАССА (СВОЁ ПРАВИЛО + ПЕЧАТЬ КЛАССА)
+            {
+                id: 's14_codex',
+                type: 'codex',
+                title: 'Кодекс доброго соседа'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 4. СОСТОЯНИЕ ИГРЫ
+         * ============================================================================
+         */
+        let state = {
+            idx: 0,
+            className: '4 «А» класс',
+            sparks: {},
+            rules: [],
+            customRules: [],
+
+            // Игра 1
+            g1ActiveSpot: null,
+            g1Solved: [],
+
+            // Игра 2
+            g2Warm: [],
+            g2CurrentStep: null,
+
+            // Игра 3
+            g3Placed: {},
+            g3LastPlanPhoto: null,
+            g3Msg: null,
+
+            // Игра 4
+            g4Picked: [],
+            g4Msg: null,
+
+            // Игра 5 (Маршрут доброго спасения)
+            g5Step: 0,
+            g5SelectedIdx: 0,
+            g5Solved: [],
+            g5Msg: null,
+
+            // Печать класса
+            stamped: false
+        };
+
+        function unlockSpark(gameId, rule) {
+            const wasUnlocked = !!state.sparks[gameId];
+            state.sparks[gameId] = true;
+            if (rule && !state.rules.includes(rule)) {
+                state.rules.push(rule);
+            }
+            if (!wasUnlocked) {
+                sound('win');
+            }
+            updateHeader();
+        }
+
+        /**
+         * ============================================================================
+         * 5. НАВИГАЦИЯ И ВЕРХНЯЯ ПАНЕЛЬ
+         * ============================================================================
+         */
+        function updateHeader() {
+            const total = slides.length;
+            const cur = state.idx + 1;
+            document.getElementById('hud-counter').textContent = `${cur} / ${total}`;
+
+            const count = Object.keys(state.sparks).length;
+            let sparksHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                const lit = i <= count;
+                sparksHtml += `
+                    <span class="w-4 h-4 rounded-full transition-all duration-300 ${lit ? 'bg-amber-400 shadow-sm shadow-amber-400 scale-110' : 'bg-slate-200'}"></span>
+                `;
+            }
+            const sparksEl = document.getElementById('hud-sparks');
+            if (sparksEl) {
+                sparksEl.innerHTML = sparksHtml;
+            }
+
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnLabel = document.getElementById('btn-next-label');
+
+            btnPrev.disabled = state.idx === 0;
+            if (state.idx === total - 1) {
+                btnNext.classList.add('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnLabel.textContent = state.idx === 0 ? 'Начать сказку' : (state.idx === total - 2 ? 'Открыть Кодекс' : 'Дальше');
+            }
+        }
+
+        function go(i) {
+            if (i < 0 || i >= slides.length) return;
+            sound('tap');
+            state.idx = i;
+            renderSlide();
+            updateHeader();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function nextSlide() { go(state.idx + 1); }
+        function prevSlide() { go(state.idx - 1); }
+
+        function toggleMenu() {
+            const d = document.getElementById('menu-drawer');
+            const b = document.getElementById('menu-backdrop');
+            const open = !d.classList.contains('-translate-x-full');
+            if (open) {
+                d.classList.add('-translate-x-full');
+                b.classList.add('hidden');
+            } else {
+                document.getElementById('menu-list').innerHTML = slides.map((s, i) => `
+                    <button onclick="go(${i}); toggleMenu();" class="w-full text-left px-3.5 py-2.5 rounded-2xl text-sm font-bold flex items-center justify-between ${i === state.idx ? 'bg-amber-400 text-slate-900' : 'hover:bg-slate-100 text-slate-700'}">
+                        <span class="truncate">${i + 1}. ${esc(s.title)}</span>
+                        ${s.type.startsWith('game_') ? `<span class="w-2.5 h-2.5 rounded-full ${state.sparks[s.id] ? 'bg-emerald-500' : 'bg-amber-400'}"></span>` : ''}
+                    </button>
+                `).join('');
+                d.classList.remove('-translate-x-full');
+                b.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. РЕНДЕРЕРЫ СЛАЙДОВ
+         * ============================================================================
+         */
+        function renderSlide() {
+            const s = slides[state.idx];
+            const stage = document.getElementById('stage');
+            let html = '';
+
+            if (s.type === 'cover')       html = viewCover(s);
+            if (s.type === 'story')       html = viewStory(s);
+            if (s.type === 'game_lens')   html = viewGameLens(s);
+            if (s.type === 'game_keys')   html = viewGameKeys(s);
+            if (s.type === 'game_yard')   html = viewGameYard(s);
+            if (s.type === 'warmup')      html = viewWarmup(s);
+            if (s.type === 'game_budget') html = viewGameBudget(s);
+            if (s.type === 'game_bag')    html = viewGameBag(s);
+            if (s.type === 'codex')       html = viewCodex(s);
+
+            stage.innerHTML = `<div class="slide-anim w-full flex-1 flex flex-col">${html}</div>`;
+        }
+
+        // --- ОБЛОЖКА ---
+        function viewCover(s) {
+            return `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/70 p-6 sm:p-10 w-full flex-1 flex flex-col items-center justify-center text-center">
+                    <div class="max-w-2xl w-full mx-auto mb-6 stagger-1">
+                        ${photoSlot(s.photo, s.hint, 'h-64 sm:h-80 lg:h-96')}
+                    </div>
+                    <h1 class="font-display text-4xl sm:text-5xl font-bold text-slate-900 mb-3 stagger-2">${esc(s.title)}</h1>
+                    <p class="text-lg sm:text-xl font-bold text-slate-500 max-w-xl mx-auto mb-6 stagger-3">${esc(s.subtitle)}</p>
+
+                    <div class="inline-flex items-center gap-2.5 bg-amber-50 border-2 border-amber-200 rounded-full px-5 py-2.5 stagger-4">
+                        <span class="text-xs font-black uppercase tracking-wider text-amber-800">Наш класс:</span>
+                        <input type="text" value="${esc(state.className)}"
+                            onchange="state.className = this.value.trim() || '4 класс'"
+                            class="bg-transparent font-extrabold text-slate-900 text-base w-36 text-center focus:outline-none border-b-2 border-amber-400">
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- СЮЖЕТНЫЙ СЛАЙД ---
+        function viewStory(s) {
+            const palette = {
+                amber:   'bg-amber-100 text-amber-800',
+                sky:     'bg-sky-100 text-sky-800',
+                violet:  'bg-violet-100 text-violet-800',
+                emerald: 'bg-emerald-100 text-emerald-800',
+                rose:    'bg-rose-100 text-rose-800'
+            };
+            const tagClass = palette[s.color] || palette.amber;
+
+            return `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/70 p-6 sm:p-10 w-full flex-1 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    <div class="md:col-span-5 stagger-1">
+                        ${photoSlot(s.photo, s.hint, 'h-72 sm:h-96')}
+                    </div>
+                    <div class="md:col-span-7 space-y-4">
+                        <span class="inline-block px-4 py-1.5 rounded-full ${tagClass} text-xs font-black uppercase stagger-1">${esc(s.tag)}</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 stagger-2">${esc(s.title)}</h2>
+                        <div class="space-y-3 text-slate-700 text-lg font-semibold leading-relaxed stagger-3">
+                            ${s.text.map(p => `<p>${esc(p)}</p>`).join('')}
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 font-extrabold text-amber-950 text-base stagger-4">
+                            ${esc(s.goal)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- ИГРА 1: ВОЛШЕБНАЯ ЛУПА ДРУЖБЫ НА ВАШЕЙ КАРТИНКЕ КЛАССА ---
+        function openLensSpot(id) {
+            sound('tap');
+            state.g1ActiveSpot = id;
+            renderSlide();
+        }
+
+        function solveLensSpot(id) {
+            const s = slides[state.idx];
+            if (!state.g1Solved.includes(id)) {
+                state.g1Solved.push(id);
+                if (state.g1Solved.length === s.spots.length) {
+                    unlockSpark(s.id, s.rule);
+                } else {
+                    sound('good');
+                }
+            }
+            renderSlide();
+        }
+
+        function viewGameLens(s) {
+            const solvedCount = state.g1Solved.length;
+            const done = solvedCount === s.spots.length;
+            const activeSpot = s.spots.find(sp => sp.id === state.g1ActiveSpot) || null;
+            const activeSolved = activeSpot && state.g1Solved.includes(activeSpot.id);
+
+            return `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/70 p-6 sm:p-9 w-full flex-1 flex flex-col justify-center">
+                    <span class="inline-block w-fit px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black uppercase mb-2">${esc(s.tag)} • Открыто ${solvedCount} из 4</span>
+                    <h2 class="font-display text-3xl font-bold text-slate-900 mb-1">${esc(s.title)}</h2>
+                    <p class="text-base font-bold text-slate-500 mb-6">${esc(s.instruction)}</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+                        <!-- Ваша картинка класса с полупрозрачными интерактивными отметками -->
+                        <div class="md:col-span-7 relative rounded-3xl overflow-hidden border-2 border-sky-200 bg-sky-50 shadow-inner flex items-center justify-center">
+                            <img src="${s.photo}" alt="Классная комната" class="w-full h-auto block object-contain">
+
+                            ${s.spots.map((sp, i) => {
+                                const isSolved = state.g1Solved.includes(sp.id);
+                                const isCur = state.g1ActiveSpot === sp.id;
+                                return `
+                                    <button onclick="openLensSpot('${sp.id}')"
+                                        style="left: ${sp.x}%; top: ${sp.y}%; transform: translate(-50%, -50%);"
+                                        class="game-btn absolute px-2.5 py-1 rounded-full font-black text-[11px] sm:text-xs shadow-md border-2 backdrop-blur-xs flex items-center gap-1 whitespace-nowrap ${
+                                            isSolved
+                                                ? 'bg-emerald-500/75 border-white/80 text-white'
+                                                : (isCur
+                                                    ? 'bg-amber-400/80 border-slate-900/70 text-slate-900 scale-105'
+                                                    : 'bg-white/65 border-sky-400/80 text-sky-950 hover:bg-amber-100/85')
+                                        }">
+                                        <span>${isSolved ? '✓' : (i + 1)}</span>
+                                        <span>${esc(sp.badge)}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Карточка находки и доброго решения -->
+                        <div class="md:col-span-5 p-6 rounded-3xl bg-sky-50/70 border-2 border-sky-100 flex flex-col justify-center">
+                            ${activeSpot ? `
+                                <span class="text-xs font-black uppercase tracking-wider text-sky-700 mb-1">${esc(activeSpot.badge)}</span>
+                                <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-3">${esc(activeSpot.clue)}</h3>
+                                ${activeSolved ? `
+                                    <div class="p-4 rounded-2xl bg-emerald-100 text-emerald-950 font-extrabold text-sm sm:text-base">
+                                        ${esc(activeSpot.doneText)}
+                                    </div>
+                                ` : `
+                                    <button onclick="solveLensSpot('${activeSpot.id}')"
+                                        class="game-btn w-full p-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm sm:text-base shadow-md text-left">
+                                        ${esc(activeSpot.action)}
+                                    </button>
+                                `}
+                            ` : `
+                                <div class="text-center py-6 space-y-2">
+                                    <div class="font-display text-xl font-bold text-slate-800">Нажмите на любую метку на рисунке</div>
+                                    <p class="text-sm font-bold text-slate-500">Узнайте историю Артёма и выберите добрый поступок класса.</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+
+                    ${done ? `
+                        <div class="mt-6 p-5 rounded-3xl bg-amber-100 text-amber-950 font-extrabold text-base">
+                            Победа! Правило: «${esc(s.rule)}»
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // --- ИГРА 2: БУКЕТ ДОБРЫХ СЛОВ (СМЕНА КАРТИНОК НА ШАГАХ 1-4 + КОНФЕТТИ И ЗВУК ПОБЕДЫ ПОСЛЕ ШАГА 4) ---
+        function warmWord(id) {
+            const s = slides[state.idx];
+            state.g2CurrentStep = id;
+            const isFourth = id === 'w4';
+
+            if (!state.g2Warm.includes(id)) {
+                state.g2Warm.push(id);
+                if (state.g2Warm.length === s.words.length) {
+                    unlockSpark(s.id, s.rule);
+                } else if (isFourth) {
+                    sound('win');
+                } else {
+                    sound('good');
+                }
+            } else {
+                if (isFourth) {
+                    sound('win');
+                } else {
+                    sound('tap');
+                }
+            }
+
+            if (isFourth) {
+                launchConfetti();
+            }
+            renderSlide();
+        }
+
+        function viewGameKeys(s) {
+            const warmCount = state.g2Warm.length;
+            const done = warmCount === s.words.length;
+            const activeStep = s.words.find(w => w.id === state.g2CurrentStep) || null;
+            const activePhoto = activeStep ? activeStep.photo : s.introPhoto;
+
+            return `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/70 p-6 sm:p-9 w-full flex-1 flex flex-col justify-center">
+                    <span class="inline-block w-fit px-3.5 py-1 rounded-full bg-violet-100 text-violet-800 text-xs font-black uppercase mb-2">${esc(s.tag)} • Цветов в букете: ${warmCount} из 4</span>
+                    <h2 class="font-display text-3xl font-bold text-slate-900 mb-1">${esc(s.title)}</h2>
+                    <p class="text-base font-bold text-slate-500 mb-6">${esc(s.instruction)}</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <!-- Картинка сцены, обновляющаяся на каждом шаге -->
+                        <div class="md:col-span-5">
+                            <div class="w-full rounded-3xl overflow-hidden border-2 border-violet-200 bg-amber-50 shadow-md">
+                                <img src="${activePhoto}" alt="${esc(activeStep ? activeStep.hint : s.title)}" class="w-full h-auto block object-contain">
+                            </div>
+                        </div>
+
+                        <!-- 4 бутона / цветка с вежливыми фразами -->
+                        <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            ${s.words.map(w => {
+                                const isWarm = state.g2Warm.includes(w.id);
+                                const isCurrent = state.g2CurrentStep === w.id;
+                                return `
+                                    <button onclick="warmWord('${w.id}')"
+                                        class="game-btn p-5 rounded-3xl border-2 text-left transition-all flex items-center gap-4 min-h-[112px] ${
+                                            isCurrent
+                                                ? 'bloom-anim bg-amber-100 border-amber-500 text-slate-900 shadow-md'
+                                                : (isWarm
+                                                    ? 'bg-amber-50 border-amber-400 text-slate-900'
+                                                    : 'bg-emerald-50/60 hover:bg-violet-50 border-emerald-200 hover:border-violet-400 text-slate-800')
+                                        }">
+                                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${isWarm ? 'bg-white shadow-xs' : 'bg-emerald-100'}">
+                                            ${isWarm ? `
+                                                <svg viewBox="0 0 40 40" class="w-9 h-9">
+                                                    <circle cx="20" cy="11" r="6" fill="${w.petal}"/>
+                                                    <circle cx="29" cy="20" r="6" fill="${w.petal}"/>
+                                                    <circle cx="20" cy="29" r="6" fill="${w.petal}"/>
+                                                    <circle cx="11" cy="20" r="6" fill="${w.petal}"/>
+                                                    <circle cx="20" cy="20" r="5" fill="#facc15"/>
+                                                </svg>
+                                            ` : `
+                                                <svg viewBox="0 0 40 40" class="w-8 h-8">
+                                                    <path d="M20 32 L20 18" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+                                                    <path d="M20 26 Q12 22 14 16 Q20 18 20 26" fill="#22c55e"/>
+                                                    <path d="M20 26 Q28 22 26 16 Q20 18 20 26" fill="#22c55e"/>
+                                                    <ellipse cx="20" cy="14" rx="5" ry="7" fill="#f472b6"/>
+                                                </svg>
+                                            `}
+                                        </div>
+
+                                        <div>
+                                            <span class="block text-[11px] font-black uppercase tracking-wider ${isWarm ? 'text-amber-700' : 'text-emerald-700'}">
+                                                ${esc(w.hint)}
+                                            </span>
+                                            <span class="block font-display font-bold text-base sm:text-lg leading-snug mt-0.5">
+                                                ${isWarm ? esc(w.good) : 'Нажмите, чтобы раскрыть'}
+                                            </span>
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    ${done ? `
+                        <div class="mt-6 p-5 rounded-3xl bg-amber-100 text-amber-950 font-extrabold text-base">
+                            Победа! Букет добрых слов собран. Правило: «${esc(s.rule)}»
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // --- ИГРА 3: ПЛАН НАШЕГО ДВОРА (ОБНОВЛЕНИЕ ПЛАНА ПРИ ДОБАВЛЕНИИ ОБЪЕКТОВ) ---
+        function addYardPlanItem(id) {
+            const s = slides[state.idx];
+            const it = s.items.find(x => x.id === id);
+            if (!it) return;
+            state.g3Placed[id] = true;
+            state.g3LastPlanPhoto = it.planPhoto;
+            state.g3Msg = { ok: true, text: it.okMsg };
+            if (Object.keys(state.g3Placed).length === s.items.length) {
+                unlockSpark(s.id, s.rule);
+            } else {
+                sound('good');
+            }
+            renderSlide();
+        }
+
+        function viewGameYard(s) {
+            const placedCount = Object.keys(state.g3Placed).length;
+            const totalItems = s.items.length;
+            const done = placedCount === totalItems;
+            const currentPlanPhoto = state.g3LastPlanPhoto || s.basePlanPhoto;
+
+            return `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/70 p-4 sm:p-6 w-full flex-1 flex flex-col justify-center">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <span class="inline-block w-fit px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black uppercase">${esc(s.tag)} • Добавлено ${placedCount} из ${totalItems}</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">${esc(s.title)}</h2>
+                    </div>
+                    <p class="text-sm sm:text-base font-bold text-slate-500 mb-3">${esc(s.instruction)}</p>
+
+                    <!-- План двора (компактнее по высоте, чтобы весь слайд помещался на экране) -->
+                    <div class="w-full max-w-4xl mx-auto rounded-3xl overflow-hidden border-2 border-emerald-200 bg-emerald-50 mb-3 shadow-md flex items-center justify-center">
+                        <img src="${currentPlanPhoto}" alt="План двора" class="w-full max-h-[42vh] object-contain block">
+                    </div>
+
+                    <!-- Карточки объектов внизу: картинка во всю карточку + подпись мелким шрифтом -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-5xl mx-auto w-full mb-2">
+                        ${s.items.map(it => {
+                            const placed = !!state.g3Placed[it.id];
+                            return `
+                                <button onclick="addYardPlanItem('${it.id}')"
+                                    class="game-btn rounded-2xl overflow-hidden border-2 transition-all flex flex-col text-center ${
+                                        placed
+                                            ? 'bg-emerald-50 border-emerald-400 ring-4 ring-emerald-200/60'
+                                            : 'bg-white hover:bg-amber-50 border-slate-200 hover:border-amber-400 shadow-sm'
+                                    }">
+                                    <div class="w-full h-24 sm:h-28 bg-white overflow-hidden">
+                                        <img src="${it.img}" alt="${esc(it.label)}" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="py-1 px-2 text-[11px] font-bold text-slate-500">
+                                        ${esc(it.smallCaption)}
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${state.g3Msg ? `
+                        <div class="p-3 rounded-2xl font-bold text-xs sm:text-sm max-w-5xl mx-auto w-full mb-2 bg-emerald-50 text-emerald-900">
+                            ${esc(state.g3Msg.text)}
+                        </div>
+                    ` : ''}
+
+                    ${done ? `
+                        <div class="p-3.5 rounded-2xl bg-amber-100 text-amber-950 font-extrabold text-sm sm:text-base max-w-5xl mx-auto w-full">
+                            Победа! План двора готов. Правило: «${esc(s.rule)}»
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // --- ФИЗМИНУТКА: ВЕСЁЛАЯ ПЕСЕНКА-ТАНЕЦ ---
+        function viewWarmup(s) {
+            return `
+                <div class="bg-gradient-to-br from-amber-50 via-white to-orange-50/70 rounded-[2.5rem] shadow-xl shadow-stone-300/60 p-6 sm:p-8 w-full flex-1 flex flex-col justify-center text-center">
+                    <span class="inline-block mx-auto px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase mb-2">
+                        ${esc(s.tag)}
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-1">${esc(s.title)}</h2>
+                    <p class="text-base sm:text-lg font-bold text-slate-500 max-w-2xl mx-auto mb-5">${esc(s.subtitle)}</p>
+
+                    <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center p-3 sm:p-5 rounded-3xl bg-white border-2 border-amber-200 shadow-md">
+                        <div class="w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-inner">
+                            <iframe
+                                src="https://vk.ru/video_ext.php?oid=-172167332&id=456239379&hash=24c07a148cecdaeb"
+                                class="w-full h-full border-0"
+                                frameborder="0"
+                                allowfullscreen="1"
+                                style="background-color: #000"
+                                allow="autoplay; encrypted-media; fullscreen; picture-in-picture">
+                            </iframe>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm sm:text-base font-extrabold text-amber-900">
+                            <span class="px-4 py-1.5 rounded-full bg-amber-100">Смотрим на экран</span>
+                            <span class="px-4 py-1.5 rounded-full bg-orange-100">Повторяем движения</span>
+                            <span class="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-900">Заряжаемся хорошим настроением!</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- ИГРА 4: СУНДУК НА 100 МОНЕТ ---
+        function viewGameBudget(s) {
+            const chosen = state.g4Picked.map(id => s.goods.find(g => g.id === id));
+            const spent = chosen.reduce((sum, g) => sum + g.cost, 0);
+            const left = s.budget - spent;
+            const goodCount = chosen.filter(g => g.good).length;
+            const done = goodCount === 3 && spent <= s.budget;
+
+            return `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/70 p-5 sm:p-8 w-full flex-1 flex flex-col justify-center">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                        <span class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase">${esc(s.tag)} • Выбрано ${chosen.length} из 3</span>
+                        <div class="px-4 py-1.5 rounded-full font-black text-sm ${left >= 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                            Осталось монет: ${left} из ${s.budget}
+                        </div>
+                    </div>
+                    <h2 class="font-display text-3xl font-bold text-slate-900 mb-1">${esc(s.title)}</h2>
+                    <p class="text-base font-bold text-slate-500 mb-5">${esc(s.instruction)}</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
+                        ${s.goods.map(g => {
+                            const picked = state.g4Picked.includes(g.id);
+                            return `
+                                <button onclick="toggleGood('${g.id}')"
+                                    class="game-btn rounded-3xl overflow-hidden border-3 text-left transition-all flex flex-col justify-between shadow-md ${
+                                        picked
+                                            ? (g.good
+                                                ? 'bg-amber-400 border-amber-500 text-slate-900 shadow-lg scale-[1.02]'
+                                                : 'bg-rose-100 border-rose-400 text-rose-950')
+                                            : 'bg-slate-50 hover:bg-amber-50 border-slate-200 hover:border-amber-300 text-slate-800'
+                                    }">
+                                    <div class="w-full">
+                                        ${g.photo ? `
+                                            <div class="w-full h-52 sm:h-60 bg-white overflow-hidden relative">
+                                                <img src="${g.photo}" alt="${esc(g.name)}" class="w-full h-full object-cover">
+                                                <span class="absolute top-3 right-3 px-3.5 py-1.5 rounded-full font-black text-sm shadow-md ${picked ? 'bg-slate-900 text-amber-300' : 'bg-white/95 text-amber-900'}">
+                                                    ${g.cost} мон.
+                                                </span>
+                                            </div>
+                                        ` : ''}
+                                        <div class="p-4 sm:p-5">
+                                            <div class="text-xs font-black uppercase tracking-wider opacity-75">${esc(g.tag)}</div>
+                                            <div class="font-extrabold text-base sm:text-lg mt-1 leading-snug">${esc(g.name)}</div>
+                                        </div>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${state.g4Msg ? `
+                        <div class="p-4 rounded-2xl font-bold text-sm sm:text-base mb-3 ${state.g4Msg.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}">
+                            ${esc(state.g4Msg.text)}
+                        </div>
+                    ` : ''}
+
+                    ${done ? `
+                        <div class="p-5 rounded-3xl bg-amber-100 text-amber-950 font-extrabold text-base">
+                            Победа! На ${spent} монет вы порадовали весь двор. Правило: «${esc(s.rule)}»
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function toggleGood(id) {
+            const s = slides[state.idx];
+            const idx = state.g4Picked.indexOf(id);
+            if (idx >= 0) {
+                state.g4Picked.splice(idx, 1);
+                sound('tap');
+            } else {
+                state.g4Picked.push(id);
+                const g = s.goods.find(x => x.id === id);
+                if (g && g.good) sound('good');
+                else sound('oops');
+            }
+
+            const chosen = state.g4Picked.map(x => s.goods.find(g => g.id === x));
+            const spent = chosen.reduce((sum, g) => sum + g.cost, 0);
+            const hasBad = chosen.some(g => !g.good);
+            const goodCount = chosen.filter(g => g.good).length;
+
+            if (spent > s.budget) {
+                state.g4Msg = { ok: false, text: `Не хватает монет! Вы потратили ${spent} из ${s.budget}. Уберите что-нибудь дорогое.` };
+            } else if (hasBad) {
+                state.g4Msg = { ok: false, text: 'Эта покупка не подходит для всего двора — выберите только полезные для всех дела!' };
+            } else if (goodCount === 3) {
+                state.g4Msg = { ok: true, text: 'Идеальный баланс! Хватило и на уют, и на чистоту, и на общие встречи.' };
+                unlockSpark(s.id, s.rule);
+                launchConfetti();
+            } else {
+                state.g4Msg = null;
+            }
+            renderSlide();
+        }
+
+        // --- ИГРА 5: ПОСЛЕДНЕЕ ЗАДАНИЕ — МАРШРУТ ДОБРОГО СПАСЕНИЯ ---
+        function selectRescuePoint(idx) {
+            sound('tap');
+            state.g5SelectedIdx = idx;
+            state.g5Msg = null;
+            renderSlide();
+        }
+
+        function viewGameBag(s) {
+            const total = s.steps.length;
+            const solvedCount = state.g5Solved.length;
+            const done = solvedCount >= total;
+            const selIdx = state.g5SelectedIdx;
+            const activeStep = s.steps[selIdx] || s.steps[0];
+            const isStepSolved = state.g5Solved.includes(selIdx);
+
+            // Координаты 4 точек на карте сквера
+            const coords = [
+                { x: 110, y: 185 },
+                { x: 255, y: 95 },
+                { x: 425, y: 175 },
+                { x: 585, y: 95 }
+            ];
+            const heroPos = coords[selIdx] || coords[0];
+            const currentPhoto = isStepSolved ? activeStep.photoAfter : activeStep.photoBefore;
+            const currentHint = isStepSolved
+                ? `После исправления (шаг ${selIdx + 1})`
+                : `Ситуация на шаге ${selIdx + 1}`;
+
+            return `
+                <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/70 p-6 sm:p-9 w-full flex-1 flex flex-col justify-center">
+                    <span class="inline-block w-fit px-3.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-black uppercase mb-2">${esc(s.tag)} • Исправлено ${solvedCount} из ${total}</span>
+                    <h2 class="font-display text-3xl font-bold text-slate-900 mb-1">${esc(s.title)}</h2>
+                    <p class="text-base font-bold text-slate-500 mb-5">${esc(s.instruction)}</p>
+
+                    <!-- Интерактивная карта маршрута в сквере (нажимайте на цифры 1, 2, 3, 4) -->
+                    <div class="w-full rounded-3xl overflow-hidden border-2 border-emerald-200 bg-emerald-50 mb-5 shadow-inner">
+                        <svg viewBox="0 0 700 250" class="w-full h-auto block">
+                            <!-- Лужайка и деревья -->
+                            <rect x="0" y="0" width="700" height="250" fill="#dcfce7"/>
+                            <circle cx="70" cy="52" r="26" fill="#86efac"/>
+                            <circle cx="345" cy="44" r="24" fill="#4ade80" opacity="0.7"/>
+                            <circle cx="645" cy="195" r="28" fill="#86efac"/>
+
+                            <!-- Извилистая тропинка -->
+                            <path d="M 40 205 Q 110 185 180 140 T 255 95 T 425 175 T 585 95 L 665 80"
+                                  fill="none" stroke="#fef3c7" stroke-width="34" stroke-linecap="round"/>
+                            <path d="M 40 205 Q 110 185 180 140 T 255 95 T 425 175 T 585 95 L 665 80"
+                                  fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round"/>
+
+                            <!-- 4 кликабельные контрольные точки -->
+                            ${coords.map((pt, i) => {
+                                const passed = state.g5Solved.includes(i);
+                                const active = i === selIdx;
+                                return `
+                                    <g onclick="selectRescuePoint(${i})" style="cursor: pointer;">
+                                        <circle cx="${pt.x}" cy="${pt.y}" r="${active ? 26 : 21}"
+                                                fill="${passed ? '#10b981' : (active ? '#fbbf24' : '#ffffff')}"
+                                                stroke="${active ? '#0f172a' : (passed ? '#ffffff' : '#94a3b8')}"
+                                                stroke-width="${active ? 4.5 : 3.5}"/>
+                                        <text x="${pt.x}" y="${pt.y + 6}" text-anchor="middle"
+                                              font-family="Fredoka, sans-serif" font-weight="700" font-size="17"
+                                              fill="${passed ? '#ffffff' : '#0f172a'}">
+                                            ${i + 1}
+                                        </text>
+                                    </g>
+                                `;
+                            }).join('')}
+
+                            <!-- Фишка команды над выбранной точкой -->
+                            <g transform="translate(${heroPos.x}, ${heroPos.y - 38})">
+                                <rect x="-36" y="-14" width="72" height="24" rx="12" fill="#0f172a"/>
+                                <text x="0" y="2" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="11" fill="#fde047">
+                                    ТОЧКА ${selIdx + 1}
+                                </text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Карточка выбранной точки: слева картинка (до / после исправления), справа выбор ответа -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center p-5 sm:p-6 rounded-3xl bg-amber-50/80 border-2 border-amber-200 mb-4">
+                        <div class="md:col-span-5">
+                            ${photoSlot(currentPhoto, currentHint, 'h-56 sm:h-64')}
+                        </div>
+
+                        <div class="md:col-span-7">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-black uppercase tracking-wider text-amber-800">${esc(activeStep.title)}</span>
+                                ${isStepSolved ? '<span class="px-3 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-black">✓ Исправлено</span>' : ''}
+                            </div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-4">${esc(activeStep.scene)}</h3>
+
+                            <div class="grid grid-cols-1 gap-3">
+                                ${activeStep.options.map((opt, idx) => `
+                                    <button onclick="chooseRescueStep(${idx})"
+                                        class="game-btn p-4 rounded-2xl border-2 text-left font-extrabold text-sm sm:text-base shadow-xs transition-all ${
+                                            isStepSolved && opt.ok
+                                                ? 'bg-emerald-500 border-emerald-600 text-white'
+                                                : 'bg-white hover:bg-amber-100 border-slate-200 hover:border-amber-400 text-slate-800'
+                                        }">
+                                        ${esc(opt.text)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    ${state.g5Msg ? `
+                        <div class="p-4 rounded-2xl font-bold text-sm sm:text-base mb-3 ${state.g5Msg.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}">
+                            ${esc(state.g5Msg.text)}
+                        </div>
+                    ` : ''}
+
+                    ${done ? `
+                        <div class="p-5 rounded-3xl bg-amber-100 text-amber-950 font-extrabold text-base">
+                            Победа! Все 4 ситуации исправлены, щенок вернулся к хозяйке, а тропинка стала безопасной. Правило: «${esc(s.rule)}»
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function chooseRescueStep(optIdx) {
+            const s = slides[state.idx];
+            const selIdx = state.g5SelectedIdx;
+            const step = s.steps[selIdx];
+            if (!step) return;
+            const opt = step.options[optIdx];
+            if (!opt) return;
+
+            if (opt.ok) {
+                if (!state.g5Solved.includes(selIdx)) {
+                    state.g5Solved.push(selIdx);
+                }
+                state.g5Msg = { ok: true, text: opt.reply };
+                if (state.g5Solved.length >= s.steps.length) {
+                    unlockSpark(s.id, s.rule);
+                    launchConfetti();
+                } else {
+                    sound('good');
+                }
+            } else {
+                sound('oops');
+                state.g5Msg = { ok: false, text: opt.reply };
+            }
+            renderSlide();
+        }
+
+        function addMyRule() {
+            const inp = document.getElementById('inp-rule');
+            const v = inp.value.trim();
+            if (!v) return;
+            sound('good');
+            state.customRules.push(v);
+            renderSlide();
+        }
+
+        function delMyRule(i) {
+            sound('tap');
+            state.customRules.splice(i, 1);
+            renderSlide();
+        }
+
+        function putClassStamp() {
+            sound('win');
+            state.stamped = true;
+            renderSlide();
+        }
+
+        // --- ИТОГОВЫЙ КОДЕКС (ВСЕ ПРАВИЛА ПО ВСЕМ 5 ЗАДАНИЯМ + СВОЁ ПРАВИЛО + ПЕЧАТЬ КЛАССА) ---
+        function viewCodex(s) {
+            const allFiveRules = slides
+                .filter(sl => sl.type && sl.type.startsWith('game_') && sl.rule)
+                .map(sl => sl.rule);
+
+            const all = [...allFiveRules, ...state.customRules];
+            const sparksCount = Object.keys(state.sparks).length;
+
+            return `
+                <div class="print-card bg-gradient-to-b from-amber-50 via-white to-emerald-50/60 border-4 border-amber-300 rounded-[2.5rem] shadow-xl shadow-amber-200/50 p-6 sm:p-10 w-full flex-1 flex flex-col justify-center text-center relative overflow-hidden">
+                    <div class="inline-flex mx-auto items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-slate-900 text-xs font-black uppercase mb-2 shadow-xs">
+                        <span>Пройдено испытаний: ${sparksCount} из 5</span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-1">${esc(s.title)}</h2>
+                    <p class="text-sm sm:text-base font-bold text-slate-500 mb-3">
+                        Добрые правила дружбы и взаимопомощи, которые открыли ученики
+                    </p>
+                    <div class="inline-block px-6 py-1.5 rounded-full bg-emerald-600 text-white font-extrabold text-base mb-6 shadow-xs">
+                        ${esc(state.className)}
+                    </div>
+
+                    <ol class="text-left space-y-2.5 mb-6">
+                        ${all.map((r, i) => `
+                            <li class="p-3.5 sm:p-4 rounded-2xl bg-white border-2 border-amber-200/80 shadow-xs flex items-center justify-between gap-3.5">
+                                <div class="flex items-center gap-3.5">
+                                    <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-400 text-slate-900 font-display font-bold text-base sm:text-lg flex items-center justify-center shrink-0">
+                                        ${i + 1}
+                                    </span>
+                                    <span class="text-sm sm:text-base font-extrabold text-slate-800">${esc(r)}</span>
+                                </div>
+                                ${i >= allFiveRules.length ? `<button onclick="delMyRule(${i - allFiveRules.length})" class="no-print text-rose-500 font-black text-lg px-2">×</button>` : ''}
+                            </li>
+                        `).join('')}
+                    </ol>
+
+                    <!-- Добавить своё правило от класса -->
+                    <div class="no-print flex gap-2 mb-6">
+                        <input type="text" id="inp-rule" maxlength="110"
+                            onkeydown="if(event.key==='Enter') addMyRule()"
+                            placeholder="Дописать своё правило от нашего класса..."
+                            class="flex-1 px-4 py-3 rounded-2xl bg-white border-2 border-amber-200 focus:border-amber-400 focus:outline-none font-bold text-slate-800">
+                        <button onclick="addMyRule()" class="game-btn px-5 py-3 rounded-2xl bg-violet-600 text-white font-extrabold text-sm">
+                            Добавить
+                        </button>
+                    </div>
+
+                    <!-- Блок обещания и печати класса -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-5 rounded-3xl bg-amber-100/70 border-2 border-amber-300 mb-6">
+                        <div class="text-left">
+                            <div class="text-xs font-black uppercase tracking-wider text-amber-800">Наше общее обещание</div>
+                            <div class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">
+                                Мы, ученики <span class="text-emerald-800 font-black">${esc(state.className)}</span>, будем беречь наш двор, уважать соседей и помогать друг другу!
+                            </div>
+                        </div>
+
+                        <div class="shrink-0">
+                            ${state.stamped ? `
+                                <div class="stamp-anim w-28 h-28 rounded-full border-4 border-rose-600 flex flex-col items-center justify-center p-2 text-rose-600 bg-white/90 select-none shadow-md">
+                                    <div class="w-full h-full rounded-full border-2 border-dashed border-rose-500 flex flex-col items-center justify-center px-1">
+                                        <span class="text-[9px] font-black uppercase tracking-widest">ДРУЖНЫЙ</span>
+                                        <span class="font-display font-bold text-xs leading-tight text-center my-0.5">${esc(state.className)}</span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider">ДОБРЫЙ СОСЕД</span>
+                                    </div>
+                                </div>
+                            ` : `
+                                <button onclick="putClassStamp()"
+                                    class="no-print game-btn px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-sm shadow-md shadow-rose-200">
+                                    Поставить печать класса
+                                </button>
+                            `}
+                        </div>
+                    </div>
+
+                    <div class="no-print flex flex-wrap justify-center gap-3">
+                        <button onclick="window.print()" class="game-btn px-7 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base shadow-md">
+                            Распечатать памятку
+                        </button>
+                        <button onclick="openReset()" class="game-btn px-6 py-3.5 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-extrabold text-base">
+                            Пройти заново
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 7. СЛУЖЕБНЫЕ ФУНКЦИИ
+         * ============================================================================
+         */
+        function esc(str) {
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function openReset() { sound('tap'); document.getElementById('reset-modal').classList.remove('hidden'); }
+        function closeReset() { sound('tap'); document.getElementById('reset-modal').classList.add('hidden'); }
+        function doReset() {
+            closeReset();
+            state = {
+                idx: 0, className: state.className, sparks: {}, rules: [], customRules: [],
+                g1ActiveSpot: null, g1Solved: [],
+                g2Warm: [], g2CurrentStep: null,
+                g3Placed: {}, g3LastPlanPhoto: null, g3Msg: null,
+                g4Picked: [], g4Msg: null,
+                g5Step: 0, g5SelectedIdx: 0, g5Solved: [], g5Msg: null,
+                stamped: false
+            };
+            renderSlide();
+            updateHeader();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.onload = () => {
+            renderSlide();
+            updateHeader();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Город Чистоты — игра про экологию</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            background: linear-gradient(145deg, #b3e5fc 0%, #81d4fa 100%);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; min-height: 100vh; padding: 20px;
+        }
+        .game-container {
+            max-width: 1100px; width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 25px 40px rgba(0, 20, 30, 0.3);
+            padding: 25px 30px 30px; border: 5px solid white;
+        }
+        .card {
+            background: white; border-radius: 60px; padding: 25px 30px;
+            box-shadow: inset 0 0 0 3px #e1f5fe, 0 15px 25px rgba(0,0,0,0.2);
+            border: 3px solid #81d4fa; min-height: 520px;
+            display: flex; flex-direction: column; transition: all 0.3s;
+        }
+        .slide-content { flex: 1; display: flex; flex-direction: column; }
+        h2 {
+            font-size: 2rem; color: #0277bd;
+            margin-bottom: 10px; text-align: center;
+        }
+        h3 { font-size: 1.6rem; color: #0288d1; margin: 10px 0; }
+        .story-text {
+            font-size: 1.3rem; line-height: 1.5; color: #1a237e;
+            background: #e8f5e9; padding: 18px 22px;
+            border-radius: 40px; border-left: 15px solid #66bb6a;
+            margin: 15px 0;
+        }
+        .dirty-talk {
+            background: #eceff1; border-left: 15px solid #9e9e9e;
+            font-style: italic; color: #3e2723;
+        }
+        .myidodyr {
+            background: #fff8e1;
+            border-left: 15px solid #ffb300;
+            font-weight: bold;
+            color: #e65100;
+            padding: 15px 20px;
+            border-radius: 30px;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .myidodyr-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 4px solid #ffb300;
+            background: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .myidodyr-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .myidodyr .myidodyr-text {
+            flex: 1;
+            min-width: 200px;
+        }
+        .task-box {
+            background: #e3f2fd; border-radius: 50px;
+            padding: 20px 25px; margin: 15px 0;
+            border: 4px dashed #1e88e5;
+        }
+        .task-box h3 {
+            display: flex; align-items: center;
+            gap: 15px; margin-top: 0;
+        }
+        .task-list { list-style: none; padding-left: 5px; }
+        .task-list li {
+            font-size: 1.2rem; margin: 12px 0;
+            padding-left: 35px; position: relative; color: #0d47a1;
+        }
+        .task-list li::before {
+            content: "🧼"; position: absolute;
+            left: 0; font-size: 1.5rem;
+        }
+        .rules-list { list-style: none; padding-left: 5px; }
+        .rules-list li {
+            font-size: 1.2rem; margin: 14px 0;
+            padding-left: 45px; position: relative; color: #0d47a1;
+        }
+        .rules-list li::before {
+            content: "👥"; position: absolute;
+            left: 0; font-size: 1.6rem;
+        }
+        .card-grid {
+            display: flex; flex-wrap: wrap; gap: 15px;
+            justify-content: center; margin-top: 15px;
+        }
+        .img-frame {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            background: #ffffff;
+            border: 4px solid #81d4fa;
+            border-radius: 40px;
+            box-shadow: 0 10px 25px rgba(0, 20, 30, 0.15);
+            margin: 15px auto;
+            max-width: 100%;
+        }
+        .img-frame img {
+            display: block;
+            max-width: 100%;
+            max-height: 420px;
+            width: auto;
+            height: auto;
+            border-radius: 28px;
+            object-fit: contain;
+        }
+        .img-frame-center {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+        .video-frame {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin: 15px 0;
+        }
+        .video-frame iframe {
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 16 / 9;
+            height: auto;
+            border-radius: 30px;
+            display: block;
+            border: 4px solid #81d4fa;
+            box-shadow: 0 10px 25px rgba(0, 20, 30, 0.15);
+        }
+        .final-thanks {
+            background: #fff9c4; border-radius: 50px;
+            padding: 25px; border: 5px solid #fbc02d;
+        }
+        .next-btn-wrapper {
+            display: flex; justify-content: center; margin-top: 20px;
+        }
+        .next-btn {
+            background: #4caf50; border: none; border-radius: 60px;
+            padding: 15px 50px; font-size: 1.5rem; font-weight: bold;
+            color: white; box-shadow: 0 8px 0 #2e7d32;
+            cursor: pointer; font-family: inherit;
+            transition: all 0.1s; border: 2px solid #a5d6a7;
+        }
+        .next-btn:hover {
+            background: #66bb6a; transform: translateY(-2px);
+            box-shadow: 0 10px 0 #2e7d32;
+        }
+        .next-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #2e7d32;
+        }
+        .clickable-item {
+            background: #f5f5f5; border-radius: 30px;
+            padding: 12px 18px; border: 3px solid #ffb74d;
+            font-weight: bold; color: #4e342e; text-align: center;
+            min-width: 120px; box-shadow: 0 6px 0 #bcaaa4;
+            cursor: pointer; transition: all 0.2s; user-select: none;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 6px;
+        }
+        .clickable-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #bcaaa4;
+        }
+        .clickable-item.selected {
+            background: #90caf9; border-color: #1565c0;
+            box-shadow: 0 6px 0 #0d47a1;
+        }
+        .clickable-item.correct {
+            background: #a5d6a7; border-color: #2e7d32;
+            box-shadow: 0 6px 0 #1b5e20;
+        }
+        .clickable-item.wrong {
+            background: #ef9a9a; border-color: #c62828;
+            box-shadow: 0 6px 0 #b71c1c;
+        }
+        .feedback {
+            font-size: 1.3rem; font-weight: bold;
+            text-align: center; margin-top: 12px;
+            min-height: 2rem; color: #2e7d32;
+        }
+        .feedback.error { color: #c62828; }
+        .sort-zone {
+            display: flex; gap: 20px; flex-wrap: wrap;
+            justify-content: center; margin: 15px 0;
+        }
+        .sort-bin {
+            background: #fff3e0; border: 4px dashed #ff9800;
+            border-radius: 30px; padding: 15px; min-width: 150px;
+            text-align: center; font-weight: bold; color: #e65100;
+            font-size: 1.1rem; min-height: 120px;
+            display: flex; flex-direction: column;
+            align-items: center; gap: 8px; cursor: pointer;
+        }
+        .sort-bin .items {
+            display: flex; flex-wrap: wrap;
+            gap: 6px; justify-content: center;
+        }
+        .sort-bin .item-tag {
+            background: #ffe082; border-radius: 20px;
+            padding: 4px 12px; font-size: 0.9rem;
+            color: #4e342e; border: 2px solid #ffb300;
+        }
+        .pool {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            justify-content: center; margin: 15px 0;
+            padding: 15px; background: #e3f2fd;
+            border-radius: 40px; border: 3px solid #90caf9;
+            min-height: 70px;
+        }
+        .quiz-option {
+            background: #f5f5f5; border-radius: 30px;
+            padding: 14px 22px; border: 3px solid #ffb74d;
+            font-weight: bold; color: #4e342e;
+            text-align: center; width: 100%;
+            box-shadow: 0 6px 0 #bcaaa4; cursor: pointer;
+            transition: all 0.2s; user-select: none; font-size: 1.1rem;
+        }
+        .quiz-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #bcaaa4; background: #fff8e1;
+        }
+        .quiz-option.correct {
+            background: #a5d6a7; border-color: #2e7d32;
+            box-shadow: 0 6px 0 #1b5e20;
+        }
+        .quiz-option.wrong {
+            background: #ef9a9a; border-color: #c62828;
+            box-shadow: 0 6px 0 #b71c1c;
+        }
+        .match-pair {
+            display: flex; gap: 10px; align-items: center;
+            justify-content: center; margin: 8px 0; flex-wrap: wrap;
+        }
+        .match-item {
+            background: #e3f2fd; border-radius: 25px;
+            padding: 10px 20px; border: 3px solid #64b5f6;
+            font-weight: bold; color: #0d47a1;
+            cursor: pointer; transition: all 0.2s;
+            user-select: none; min-width: 160px; text-align: center;
+        }
+        .match-item:hover {
+            background: #bbdefb; transform: scale(1.03);
+        }
+        .match-item.selected {
+            background: #ffcc80; border-color: #ef6c00;
+            box-shadow: 0 4px 0 #e65100;
+        }
+        .match-item.matched {
+            background: #a5d6a7; border-color: #2e7d32;
+            opacity: 0.7; pointer-events: none;
+        }
+        .match-item.wrong {
+            background: #ef9a9a; border-color: #c62828;
+        }
+        .diploma {
+            background: linear-gradient(135deg, #fff9c4 0%, #ffe082 50%, #ffd54f 100%);
+            border: 8px solid #f9a825; border-radius: 40px;
+            padding: 30px 40px; text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            position: relative; overflow: hidden;
+        }
+        .diploma h2 {
+            font-size: 2.2rem; color: #e65100;
+            margin-bottom: 10px; text-shadow: 2px 2px 0 #fff;
+        }
+        .diploma .diploma-text {
+            font-size: 1.4rem; color: #4e342e;
+            line-height: 1.6; margin: 15px 0;
+        }
+        .diploma .diploma-name-input {
+            font-size: 2rem; font-weight: bold; color: #bf360c;
+            border: none; border-bottom: 4px dashed #bf360c;
+            background: transparent; text-align: center;
+            width: 80%; padding: 5px 10px; margin: 15px auto;
+            display: block; font-family: inherit; outline: none;
+        }
+        .diploma .diploma-name-input::placeholder {
+            color: #bcaaa4; font-style: italic;
+        }
+        .diploma .diploma-seal { font-size: 4rem; margin-top: 15px; }
+        .diploma .diploma-sign {
+            font-size: 1.1rem; color: #5d4037;
+            font-style: italic; margin-top: 10px;
+        }
+        .print-btn {
+            background: #2196f3; border: none; border-radius: 40px;
+            padding: 14px 40px; font-size: 1.3rem; font-weight: bold;
+            color: white; box-shadow: 0 6px 0 #0d47a1;
+            cursor: pointer; font-family: inherit;
+            margin-top: 20px; transition: all 0.1s;
+            display: block; margin-left: auto; margin-right: auto;
+        }
+        .print-btn:hover {
+            background: #42a5f5; transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0d47a1;
+        }
+        .print-btn:active {
+            transform: translateY(4px); box-shadow: 0 2px 0 #0d47a1;
+        }
+        .big-question {
+            font-size: 1.6rem; font-weight: bold;
+            color: #01579b; text-align: center;
+            margin: 20px 0 25px; line-height: 1.4;
+        }
+        .envelope-container {
+            display: flex; flex-direction: column;
+            gap: 15px; margin-top: 20px; align-items: center;
+        }
+        .envelope {
+            background: #fff3e0; border: 4px solid #ff9800;
+            border-radius: 20px; padding: 18px 25px;
+            width: 80%; max-width: 500px; cursor: pointer;
+            transition: all 0.3s; box-shadow: 0 6px 0 #e65100;
+            user-select: none; position: relative; overflow: hidden;
+        }
+        .envelope:hover {
+            transform: translateY(-3px); box-shadow: 0 9px 0 #e65100;
+        }
+        .envelope.opened {
+            background: #c8e6c9; border-color: #4caf50;
+            box-shadow: 0 6px 0 #2e7d32; cursor: default;
+        }
+        .envelope .envelope-closed {
+            font-size: 1.3rem; font-weight: bold;
+            color: #e65100; display: flex;
+            align-items: center; gap: 12px;
+        }
+        .envelope .envelope-open-text {
+            font-size: 1.3rem; font-weight: bold;
+            color: #2e7d32; display: none;
+        }
+        .envelope.opened .envelope-closed { display: none; }
+        .envelope.opened .envelope-open-text { display: block; }
+        .music-block {
+            background: #f3e5f5; border-radius: 50px;
+            padding: 20px 25px; margin: 15px 0;
+            border: 4px solid #ab47bc;
+        }
+        .music-block .track-title {
+            font-size: 1.4rem; font-weight: bold;
+            color: #6a1b9a; text-align: center;
+            margin-bottom: 10px;
+        }
+        .music-block .artist {
+            font-size: 1.1rem; color: #8e24aa;
+            text-align: center; margin-bottom: 15px;
+        }
+        .music-block audio {
+            width: 100%; margin-top: 10px;
+        }
+        .exercise-list {
+            list-style: none; padding: 0;
+            margin: 15px 0;
+        }
+        .exercise-list li {
+            font-size: 1.3rem; padding: 12px 20px;
+            margin: 8px 0; background: #e1f5fe;
+            border-radius: 30px; border-left: 8px solid #29b6f6;
+            color: #01579b; font-weight: bold;
+        }
+        .exercise-list li::before {
+            content: "🤸 "; font-size: 1.5rem;
+        }
+        .img-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 6px;
+            border: 3px solid #90a4ae;
+            box-shadow: 0 5px 0 #607d8b;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .img-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #607d8b;
+        }
+        .img-card.selected {
+            border-color: #1565c0;
+            box-shadow: 0 5px 0 #0d47a1;
+            background: #e3f2fd;
+        }
+        .img-card.correct {
+            border-color: #2e7d32;
+            box-shadow: 0 5px 0 #1b5e20;
+            background: #e8f5e9;
+        }
+        .img-card.wrong {
+            border-color: #c62828;
+            box-shadow: 0 5px 0 #b71c1c;
+            background: #ffebee;
+        }
+        .img-card img {
+            display: block;
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .diploma, .diploma * { visibility: visible; }
+            .diploma {
+                position: absolute; left: 0; top: 0;
+                width: 100%; border: 8px solid #f9a825;
+                box-shadow: none;
+            }
+            .print-btn, .next-btn { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="card" id="slideContainer"></div>
+    <div class="next-btn-wrapper">
+        <button class="next-btn" id="nextBtn">Дальше →</button>
+    </div>
+</div>
+
+<script>
+    const MYIDODYR_AVATAR = `<div class="myidodyr-avatar"><img src="https://sun9-37.vkuserphoto.ru/s/v1/ig2/E8EWLuNMzdmJAgvIwDnKIpv2FfKsJr8hV9MAetKahnuwFn1nqQTGCVnISMHdUA5KLbgz5Pep2yeeOfYnyxJumzzu.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1440x804,2560x1429&from=bu&cs=1280x0" alt="Мойдодыр"></div>`;
+
+    const slides = [
+        // 1
+        {
+            id: 1,
+            title: "",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://media.istockphoto.com/id/2151656410/ru/%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F/%D0%B8%D0%BA%D0%BE%D0%BD%D0%BA%D0%B0-%D1%83%D0%B2%D0%B5%D0%B4%D0%BE%D0%BC%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9-%D1%82%D0%B5%D0%BB%D0%B5%D1%84%D0%BE%D0%BD%D0%B0-%D0%B2-%D0%BF%D0%BB%D0%BE%D1%81%D0%BA%D0%BE%D0%BC-%D1%81%D1%82%D0%B8%D0%BB%D0%B5-%D1%81%D0%BC%D0%B0%D1%80%D1%82%D1%84%D0%BE%D0%BD-%D1%81-%D0%BD%D0%BE%D0%B2%D0%BE%D0%B9-%D0%B2%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D0%BE%D0%B9-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D0%B5%D0%B9.jpg?s=612x612&w=0&k=20&c=-xywxRaummbam4mXBOfoVBsyKbGheJpvcSBAgc8sov8=" alt="Телефон с уведомлением">
+                    </div>
+                </div>
+            `
+        },
+        // 2
+        {
+            id: 2,
+            title: "",
+            content: `
+                <div class="video-frame">
+                    <iframe src="https://vk.ru/video_ext.php?oid=1102027881&id=456239021&hash=7d36cbe0ffff9bee" frameborder="0" allowfullscreen="1" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                </div>
+            `
+        },
+        // 3
+        {
+            id: 3,
+            title: "",
+            content: `
+                <div class="story-text">
+                    <p>🌆 В прекрасном <strong>Городе Чистоты</strong> всё было идеально: реки блестели, улицы сияли, а жители-предметы всегда были опрятны.</p>
+                    <p>Но однажды случилась беда — <strong>Мусорная Катастрофа!</strong> Горы грязной посуды, одежды и пыли заполнили город. Пылинки захватили районы и насмехаются над чистотой.</p>
+                    <p>Мойдодыр — великий умывальник, начальник мочалок и командир щёток — просит вас о помощи! Только вы сможете вернуть городу чистоту и порядок.</p>
+                </div>
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-37.vkuserphoto.ru/s/v1/ig2/xNS8ICJ-4_aONUor0f7QiytVPCMYg_PGv-QE_z76gyGGSHtTpi1HZGCGAd2bhj4fcqG3OCg2u2U1J6txxY6O296w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1280x956,1440x1075,2400x1792&from=bu&cs=1280x0" alt="Катастрофа">
+                    </div>
+                </div>
+            `
+        },
+        // 4
+        {
+            id: 4,
+            title: "",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-50.vkuserphoto.ru/s/v1/ig2/hCRob85t7kZ2kJ7iKPdkaFEKb7zYC7puYpalfAxcHfi4fozjb6p_GhTJn6dAvZzBaBwtLl7ZgeJQyyXU9wS_wGAz.jpg?quality=95&as=32x25,48x38,72x57,108x86,160x127,240x190,360x286,480x381,540x428,640x508,720x571,1080x857,1215x964&from=bu&cs=1215x0" alt="Пылинки">
+                    </div>
+                </div>
+                <div class="dirty-talk story-text">
+                    <p>«Ха-ха-ха! Мы захватили ваш город! Теперь всё будет грязным, липким и серым!»</p>
+                    <p>«Никто не сможет нас победить! Даже ваш хвалёный Мойдодыр!»</p>
+                    <p>«Попробуйте пройти испытания, если осмелитесь!»</p>
+                </div>
+            `
+        },
+        // 5
+        {
+            id: 5,
+            title: "📜 Правила игры",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-46.vkuserphoto.ru/s/v1/ig2/B7Hj9Ww1imhzqkAKA4bYT1Jf51mLKtHzTDj6COYrP99qi3nwCjWqKkvw6UwJE479cs5-MeXo8HLZNvyKc-aBF1wLSXWyRw.jpg?quality=95&as=32x18,48x27,72x40,108x60,160x89,240x134,360x201,480x268,540x301,640x357,720x402,1080x603,1280x714,1376x768&from=bu&u=HIS99A41QLVaa-7mc8gipN6lgc48hoiRsAySLLS3qAE&cs=1280x0" alt="Мойдодыр">
+                    </div>
+                </div>
+                <div class="myidodyr">
+                    <div class="myidodyr-text">Мойдодыр: «Слушайте правила, юные герои! Мы работаем в командах!»</div>
+                </div>
+                <div class="task-box">
+                    <h3>📋 Правила игры:</h3>
+                    <ul class="rules-list">
+                        <li><strong>Работаем в команде</strong> — помогаем друг другу, не выкрикиваем.</li>
+                        <li><strong>Отвечаем по руке</strong> — поднял руку, получил слово, отвечай.</li>
+                        <li><strong>Слушаем задание до конца</strong> — не перебиваем ведущего.</li>
+                        <li><strong>Уважаем мнение других</strong> — даже если не согласен, выслушай.</li>
+                        <li><strong>Один за всех и все за одного</strong> — победа команды важнее личных амбиций.</li>
+                        <li><strong>Соблюдаем тишину</strong> — когда говорит другой, слушаем молча.</li>
+                    </ul>
+                </div>
+            `
+        },
+        // 6
+        {
+            id: 6,
+            title: "🏞️ Район Мойки",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-56.vkuserphoto.ru/s/v1/ig2/0OpTU8dxdMKF87cJeg9CSg5YeoNoDsMb8yXNkurrfn662A8eAC-hRVZBmhdXPNd7iSIJb9AyJkyl4zdBeNd2x8E_.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1280x956,1440x1075,2400x1792&from=bu&cs=1280x0" alt="Район Мойки">
+                    </div>
+                </div>
+                <div class="story-text">
+                    <p>Вы прибыли в первый район — <strong>Район Мойки</strong>. Река Мойка когда-то была чистой, но теперь в ней плавает грязная посуда. Жители-тарелки, чашки и ложки покрыты жиром и остатками еды. Они просят о помощи!</p>
+                </div>
+                <div class="myidodyr">
+                    ${MYIDODYR_AVATAR}
+                    <div class="myidodyr-text">Мойдодыр: «Посуда ждёт вашей помощи! Покажите, что вы знаете о чистоте и воде!»</div>
+                </div>
+            `
+        },
+        // 7
+        {
+            id: 7,
+            title: "💧 Задание 1: Вопрос о воде",
+            content: `
+                <div class="big-question">Где на Земле больше всего пресной воды?</div>
+                <div id="waterQuiz" style="display:flex; flex-direction:column; gap:12px; margin-top:10px;">
+                    <div class="quiz-option" onclick="answerWaterQuiz(this, false)">💧 В реках</div>
+                    <div class="quiz-option" onclick="answerWaterQuiz(this, true)">💧 В ледниках</div>
+                    <div class="quiz-option" onclick="answerWaterQuiz(this, false)">💧 В озёрах</div>
+                </div>
+                <div class="feedback" id="waterQuizFeedback" style="margin-top:15px;"></div>
+                <div id="waterFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Большая часть пресной воды на Земле заморожена в ледниках. Берегите воду!»</div></div>
+                </div>
+            `
+        },
+        // 8
+        {
+            id: 8,
+            title: "🧴 Задание 2: Природные средства",
+            content: `
+                <div class="big-question">Выберите только природные средства для мытья посуды</div>
+                <div class="card-grid" id="ecoWashGrid">
+                    <div class="clickable-item" onclick="toggleEcoWash(this, false)">🧴 Средство с фосфатами</div>
+                    <div class="clickable-item" onclick="toggleEcoWash(this, true)">🌿 Горчичный порошок</div>
+                    <div class="clickable-item" onclick="toggleEcoWash(this, false)">🧪 Хлорный отбеливатель</div>
+                    <div class="clickable-item" onclick="toggleEcoWash(this, true)">🍋 Лимонная кислота</div>
+                    <div class="clickable-item" onclick="toggleEcoWash(this, true)">🧼 Хозяйственное мыло</div>
+                    <div class="clickable-item" onclick="toggleEcoWash(this, true)">🍶 Сода пищевая</div>
+                </div>
+                <div class="feedback" id="ecoWashFeedback"></div>
+                <div id="ecoWashFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Фосфаты вызывают цветение воды и гибель рыбы. Природные средства безопаснее!»</div></div>
+                </div>
+            `
+        },
+        // 9
+        {
+            id: 9,
+            title: "🍽️ Задание 3: Рассортируй посуду",
+            content: `
+                <div class="big-question">Распределите посуду по материалам</div>
+                <div class="pool" id="dishMatPool">
+                    <div class="img-card dish-mat-source" data-type="glass" onclick="selectDishMat(this, 'glass')">
+                        <img src="https://thumbs.dreamstime.com/b/%D0%B1%D0%BE%D0%BA%D0%B0-%D1%88%D0%B0%D1%80%D0%B6%D0%B0-31972917.jpg" alt="Стеклянный бокал">
+                    </div>
+                    <div class="img-card dish-mat-source" data-type="ceramic" onclick="selectDishMat(this, 'ceramic')">
+                        <img src="https://thumbs.dreamstime.com/b/none-353479038.jpg" alt="Керамическая тарелка">
+                    </div>
+                    <div class="img-card dish-mat-source" data-type="metal" onclick="selectDishMat(this, 'metal')">
+                        <img src="https://img.magnific.com/premium-vector/cartoon-tablespoon-metal-silver-tea-spoon-stainless-teaspoon-vector-illustration-isolated-white-background_81894-5270.jpg" alt="Металлическая ложка">
+                    </div>
+                    <div class="img-card dish-mat-source" data-type="plastic" onclick="selectDishMat(this, 'plastic')">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxvqUR75bm1prY9vlVGl4Yb7c81nJlfyvlLVohBr5qlg&s=10" alt="Пластиковый стакан">
+                    </div>
+                    <div class="img-card dish-mat-source" data-type="glass" onclick="selectDishMat(this, 'glass')">
+                        <img src="https://thumbs.dreamstime.com/b/caricature-concept-design-mug-beer-surprised-gesture-vector-illustration-184294738.jpg" alt="Стеклянная рюмка">
+                    </div>
+                    <div class="img-card dish-mat-source" data-type="ceramic" onclick="selectDishMat(this, 'ceramic')">
+                        <img src="https://img.magnific.com/free-vector/cute-hot-coffee-cup-cartoon-vector-icon-illustration-drink-food-icon-isolated-flat-vector_138676-14729.jpg?semt=ais_hybrid&w=740&q=80" alt="Керамическая чашка">
+                    </div>
+                    <div class="img-card dish-mat-source" data-type="metal" onclick="selectDishMat(this, 'metal')">
+                        <img src="https://img.magnific.com/premium-vector/silver-fork-utensil_1271422-19179.jpg?semt=ais_hybrid&w=740&q=80" alt="Металлическая вилка">
+                    </div>
+                    <div class="img-card dish-mat-source" data-type="plastic" onclick="selectDishMat(this, 'plastic')">
+                        <img src="https://ndplay.ru/_ipx/fit_inside/https://ndplay.ru/uploads/images/products/280149/0_280149_01.jpg" alt="Пластиковая тарелка">
+                    </div>
+                </div>
+                <div class="sort-zone">
+                    <div class="sort-bin" data-bin="glass" onclick="dropDishMat(this, 'glass')">🪟 СТЕКЛО<div class="items"></div></div>
+                    <div class="sort-bin" data-bin="ceramic" onclick="dropDishMat(this, 'ceramic')">🏺 КЕРАМИКА<div class="items"></div></div>
+                    <div class="sort-bin" data-bin="metal" onclick="dropDishMat(this, 'metal')">🔩 МЕТАЛЛ<div class="items"></div></div>
+                    <div class="sort-bin" data-bin="plastic" onclick="dropDishMat(this, 'plastic')">♻️ ПЛАСТИК<div class="items"></div></div>
+                </div>
+                <div class="feedback" id="dishMatFeedback"></div>
+                <div id="dishMatFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Стекло и металл можно перерабатывать бесконечно, а пластик — только несколько раз!»</div></div>
+                </div>
+            `
+        },
+        // 10
+        {
+            id: 10,
+            title: "🌊 Задание 4: Подумайте!",
+            content: `
+                <div class="big-question">Как вы думаете, почему важно экономить воду?</div>
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-39.vkuserphoto.ru/s/v1/ig2/tRhYvfxkBoHYfjCx3sJuj2j1OBvIsVvVFmtAR9MHiBMl8AaLsXbNt2VGNKK4I19F_RILxFhYYY2oZHZEBwv0NtpnQO934A.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,540x294,640x349,720x393,1080x589,1280x698,1440x785,2560x1396&from=bu&cs=1280x0" alt="Вода">
+                    </div>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Обсудите это с классом! Вода — источник жизни, и её нужно беречь для будущих поколений!»</div></div>
+            `
+        },
+        // 11
+        {
+            id: 11,
+            title: "✨ Район Мойки спасён!",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-77.vkuserphoto.ru/s/v1/ig2/L1pc2itD7QJtV-SvSCt0kODe_NScfAMTOb9uU6oBvlXXZdIIBj30qhqu38GqlsHKm1OIpo5NlDoIEqMnm28qcY_z.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x179,360x269,480x359,540x404,640x478,720x538,1080x807,1280x957,1440x1076,2398x1792&from=bu&u=aCyH_GZOmT-OpaO9ATFlAH7dYZzn1im_eXSaM-Rf6Dw&cs=1280x0" alt="Чистая посуда">
+                    </div>
+                </div>
+                <div class="story-text" style="background:#c8e6c9; border-left-color:#4caf50;">
+                    <h2>🎉 Посуда сияет чистотой!</h2>
+                    <p>Жители-тарелки, чашки и ложки стали чистыми и счастливыми! Они говорят вам спасибо и обещают больше не пачкаться.</p>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Первый район спасён! Вперёд, в Район Стирки!»</div></div>
+            `
+        },
+        // 12
+        {
+            id: 12,
+            title: "🎵 Физминутка",
+            content: `
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «А теперь — физминутка! Давайте немного разомнёмся и споём песенку о чистоте!»</div></div>
+                <div class="music-block">
+                    <div class="track-title">🎵 Песня о чистоте</div>
+                    <div class="artist">Маша и Медведь</div>
+                    <audio controls>
+                        <source src="https://dl3s4.muzofond.fm/aHR0cDovL2YubXAzcG9pc2submV0L21wMy8wMDUvMTcxLzA0Ny81MTcxMDQ3Lm1wMw==" type="audio/mpeg">
+                        Ваш браузер не поддерживает аудио.
+                    </audio>
+                </div>
+                <div class="exercise-list">
+                    <li>Потрите ладошки, как будто моете руки!</li>
+                    <li>Покажите, как вы чистите зубы — влево-вправо!</li>
+                    <li>Поднимите руки вверх, потянитесь — как струйка душа!</li>
+                    <li>Улыбнитесь соседу — чистота делает нас счастливыми!</li>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Отлично размялись! Продолжаем спасать город!»</div></div>
+            `
+        },
+        // 13
+        {
+            id: 13,
+            title: "🧺 Район Стирки",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-2.vkuserphoto.ru/s/v1/ig2/4mRDYEpmJtBRVnYZ4LBNgaeXIMrwnSelOAcJI2LtVM769Tm92y9nIE5B_YpGeWgqUy6HJ4ol__ZVta5dVMCGo4cLWyhiBw.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,540x294,640x349,720x393,1080x589,1280x698,1440x785,2560x1396&from=bu&cs=1280x0" alt="Район Стирки">
+                    </div>
+                </div>
+                <div class="story-text">
+                    <p>Второй район — <strong>Район Стирки</strong>. Здесь жители — грязная одежда: рубашки, носки, платья — все в пятнах и пыли. Они умоляют их постирать!</p>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Здесь вам предстоит испытание, связанное с мытьём одежды!»</div></div>
+            `
+        },
+        // 14
+        {
+            id: 14,
+            title: "🧵 Задание 1: Вопрос о тканях",
+            content: `
+                <div class="big-question">Какая ткань разлагается в природе быстрее?</div>
+                <div id="fabricQuiz" style="display:flex; flex-direction:column; gap:12px; margin-top:10px;">
+                    <div class="quiz-option" onclick="answerFabricQuiz(this, false)">🧵 Синтетика (полиэстер)</div>
+                    <div class="quiz-option" onclick="answerFabricQuiz(this, true)">🌿 Хлопок и лён</div>
+                    <div class="quiz-option" onclick="answerFabricQuiz(this, false)">🧪 Нейлон</div>
+                </div>
+                <div class="feedback" id="fabricQuizFeedback" style="margin-top:15px;"></div>
+                <div id="fabricFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Синтетическая футболка разлагается очень долго, а хлопковая — быстро! Выбирайте натуральные ткани!»</div></div>
+                </div>
+            `
+        },
+        // 15
+        {
+            id: 15,
+            title: "🤔 Задание 2: Верю — не верю",
+            content: `
+                <div class="big-question">Правда ли, что...</div>
+                <div style="display:flex; flex-direction:column; gap:14px; margin-top:15px;">
+                    <div style="background:#f5f5f5; border-radius:30px; padding:15px 20px; border:3px solid #ffb74d;">
+                        <div style="font-size:1.1rem; font-weight:bold; margin-bottom:10px;">1. Шерстяной свитер можно переработать в новые вещи?</div>
+                        <div style="display:flex; gap:10px; justify-content:center;">
+                            <div class="clickable-item" onclick="veruAnswer(this, true, 1)">✅ Верю</div>
+                            <div class="clickable-item" onclick="veruAnswer(this, false, 1)">❌ Не верю</div>
+                        </div>
+                    </div>
+                    <div style="background:#f5f5f5; border-radius:30px; padding:15px 20px; border:3px solid #ffb74d;">
+                        <div style="font-size:1.1rem; font-weight:bold; margin-bottom:10px;">2. Синтетическую одежду можно выбрасывать в компост?</div>
+                        <div style="display:flex; gap:10px; justify-content:center;">
+                            <div class="clickable-item" onclick="veruAnswer(this, false, 2)">✅ Верю</div>
+                            <div class="clickable-item" onclick="veruAnswer(this, true, 2)">❌ Не верю</div>
+                        </div>
+                    </div>
+                    <div style="background:#f5f5f5; border-radius:30px; padding:15px 20px; border:3px solid #ffb74d;">
+                        <div style="font-size:1.1rem; font-weight:bold; margin-bottom:10px;">3. Старую одежду можно сдать в переработку?</div>
+                        <div style="display:flex; gap:10px; justify-content:center;">
+                            <div class="clickable-item" onclick="veruAnswer(this, true, 3)">✅ Верю</div>
+                            <div class="clickable-item" onclick="veruAnswer(this, false, 3)">❌ Не верю</div>
+                        </div>
+                    </div>
+                    <div style="background:#f5f5f5; border-radius:30px; padding:15px 20px; border:3px solid #ffb74d;">
+                        <div style="font-size:1.1rem; font-weight:bold; margin-bottom:10px;">4. Стирать нужно при самой высокой температуре?</div>
+                        <div style="display:flex; gap:10px; justify-content:center;">
+                            <div class="clickable-item" onclick="veruAnswer(this, false, 4)">✅ Верю</div>
+                            <div class="clickable-item" onclick="veruAnswer(this, true, 4)">❌ Не верю</div>
+                        </div>
+                    </div>
+                    <div style="background:#f5f5f5; border-radius:30px; padding:15px 20px; border:3px solid #ffb74d;">
+                        <div style="font-size:1.1rem; font-weight:bold; margin-bottom:10px;">5. Натуральные ткани не вредят природе?</div>
+                        <div style="display:flex; gap:10px; justify-content:center;">
+                            <div class="clickable-item" onclick="veruAnswer(this, true, 5)">✅ Верю</div>
+                            <div class="clickable-item" onclick="veruAnswer(this, false, 5)">❌ Не верю</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="feedback" id="veruFeedback"></div>
+                <div id="veruFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Шерсть и хлопок можно переработать, а синтетику — нет! Сортируйте одежду правильно!»</div></div>
+                </div>
+            `
+        },
+        // 16
+        {
+            id: 16,
+            title: "🔍 Задание 3: Найди лишнее",
+            content: `
+                <div class="big-question">Что здесь лишнее и почему?</div>
+                <div class="card-grid">
+                    <div class="clickable-item" onclick="extraCloth(this, false)">👕 Хлопковая футболка</div>
+                    <div class="clickable-item" onclick="extraCloth(this, false)">🧦 Шерстяные носки</div>
+                    <div class="clickable-item" onclick="extraCloth(this, true)">🥤 Пластиковый стакан</div>
+                    <div class="clickable-item" onclick="extraCloth(this, false)">👖 Льняные брюки</div>
+                    <div class="clickable-item" onclick="extraCloth(this, false)">🧣 Шерстяной шарф</div>
+                    <div class="clickable-item" onclick="extraCloth(this, false)">👗 Хлопковое платье</div>
+                    <div class="clickable-item" onclick="extraCloth(this, false)">🧤 Льняные рукавицы</div>
+                    <div class="clickable-item" onclick="extraCloth(this, true)">🔋 Батарейка</div>
+                </div>
+                <div class="feedback" id="extraClothFeedback"></div>
+                <div id="extraClothFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Пластиковый стакан и батарейка — не одежда! Но их тоже нужно правильно утилизировать!»</div></div>
+                </div>
+            `
+        },
+        // 17
+        {
+            id: 17,
+            title: "🧽 Задание 4: Правдивые лайфхаки",
+            content: `
+                <div class="big-question">Соотнесите пятно и настоящий лайфхак для его удаления</div>
+                <div id="stainMatch" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+                    <div class="match-pair">
+                        <div class="match-item" data-pair="fat" onclick="selectStain(this, 'fat')">🍔 Жирное пятно</div>
+                        <div class="match-item" data-pair="fat" onclick="selectStainTarget(this, 'fat')">🧂 Насыпать соль, затем смыть</div>
+                    </div>
+                    <div class="match-pair">
+                        <div class="match-item" data-pair="blood" onclick="selectStain(this, 'blood')">🩸 Пятно от крови</div>
+                        <div class="match-item" data-pair="grass" onclick="selectStainTarget(this, 'grass')">🍋 Протереть лимонным соком</div>
+                    </div>
+                    <div class="match-pair">
+                        <div class="match-item" data-pair="tea" onclick="selectStain(this, 'tea')">🍵 Пятно от чая</div>
+                        <div class="match-item" data-pair="ink" onclick="selectStainTarget(this, 'ink')">🥛 Смочить молоком</div>
+                    </div>
+                    <div class="match-pair">
+                        <div class="match-item" data-pair="grass" onclick="selectStain(this, 'grass')">🌿 Пятно от травы</div>
+                        <div class="match-item" data-pair="blood" onclick="selectStainTarget(this, 'blood')">💧 Замочить в холодной воде</div>
+                    </div>
+                    <div class="match-pair">
+                        <div class="match-item" data-pair="ink" onclick="selectStain(this, 'ink')">🖊️ Пятно от ручки</div>
+                        <div class="match-item" data-pair="tea" onclick="selectStainTarget(this, 'tea')">🧴 Намылить хозяйственным мылом</div>
+                    </div>
+                </div>
+                <div class="feedback" id="stainMatchFeedback"></div>
+                <div id="stainMatchFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Свежие пятна вывести легче, чем застарелые. Не откладывайте стирку!»</div></div>
+                </div>
+            `
+        },
+        // 18
+        {
+            id: 18,
+            title: "✨ Район Стирки спасён!",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-67.vkuserphoto.ru/s/v1/ig2/gE3yslJYXMKN2y9XkyWl1Un96WvyeRQoKNfjkfJ9Y6ixoFnOwL99VQ6StzNzmxzcLWaoxNx_QY6yYsIo_px8VrkKUwYYKQ.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,540x294,640x349,720x393,1080x589,1280x698,1440x785,2560x1396&from=bu&cs=1280x0" alt="Чистая одежда">
+                    </div>
+                </div>
+                <div class="story-text" style="background:#c8e6c9; border-left-color:#4caf50;">
+                    <h2>🎉 Одежда стала чистой!</h2>
+                    <p>Рубашки, носки и платья теперь сияют чистотой! Они танцуют и благодарят вас.</p>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Второй район спасён! Но впереди Район Душа!»</div></div>
+            `
+        },
+        // 19
+        {
+            id: 19,
+            title: "🚿 Район Душа",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-52.vkuserphoto.ru/s/v1/ig2/7QfKyZiqGlrTEbENJGBRoEIdw_t2ZSI0k65RoUQooSt-YtaAfytiDGO_Fu7-FeEsO2TNxVprtq-L48rFuVQPdgD5sWqwjQ.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x179,360x269,480x359,540x404,640x478,720x538,1080x807,1280x957,1440x1076,2398x1792&from=bu&u=5-4A3XDRMfTRaU7btHXCyKs5WcEXXYDidZovXvrCycI&cs=1280x0" alt="Район Душа">
+                    </div>
+                </div>
+                <div class="story-text">
+                    <p>Третий район — <strong>Район Душа</strong>. Здесь живут маленькие детки, которые покрыты грязью. Всё заросло мылом и грязью. Детки просят их помыть!</p>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Это испытание связано с душем и гигиеной!»</div></div>
+            `
+        },
+        // 20
+        {
+            id: 20,
+            title: "💧 Задание 1: Вопрос о гигиене",
+            content: `
+                <div class="big-question">Сколько раз в день нужно чистить зубы?</div>
+                <div id="hygieneQuiz" style="display:flex; flex-direction:column; gap:12px; margin-top:10px;">
+                    <div class="quiz-option" onclick="answerHygieneQuiz(this, false)">🦷 1 раз</div>
+                    <div class="quiz-option" onclick="answerHygieneQuiz(this, true)">🦷 2 раза</div>
+                    <div class="quiz-option" onclick="answerHygieneQuiz(this, false)">🦷 3 раза</div>
+                </div>
+                <div class="feedback" id="hygieneQuizFeedback" style="margin-top:15px;"></div>
+                <div id="hygieneFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Зубы нужно чистить утром и вечером, а после еды — полоскать рот!»</div></div>
+                </div>
+            `
+        },
+        // 21
+        {
+            id: 21,
+            title: "🧴 Задание 2: Что для гигиены?",
+            content: `
+                <div class="big-question">Распределите предметы: для гигиены или нет. Будьте внимательны!</div>
+                <div class="pool" id="hygPool">
+                    <div class="img-card hyg-source" data-type="yes" onclick="selectHyg(this, 'yes')">
+                        <img src="https://img.magnific.com/premium-vector/baby-shampoo-with-washcloth-yellow-color-white-background-baby-hygiene-concept_777453-2784.jpg?semt=ais_hybrid&w=740&q=80" alt="Шампунь">
+                    </div>
+                    <div class="img-card hyg-source" data-type="no" onclick="selectHyg(this, 'no')">
+                        <img src="https://thumbs.dreamstime.com/b/none-48227025.jpg" alt="Телефон">
+                    </div>
+                    <div class="img-card hyg-source" data-type="yes" onclick="selectHyg(this, 'yes')">
+                        <img src="https://thumbs.dreamstime.com/b/%D1%81%D1%8B%D1%89%D0%B8%D1%86%D0%BA%D0%B8%D0%B9-%D1%88%D0%B0%D1%80%D0%B6-%D1%85%D0%B0%D1%80%D0%B0%D0%BA%D1%82%D0%B5%D1%80%D0%B0-%D0%B6%D0%B8%D0%B4%D0%BA%D0%BE%D1%81%D1%82%D0%BD%D0%BE%D0%B3%D0%BE-%D0%BC%D1%8B%D0%BB%D0%B0-104964691.jpg" alt="Мыло">
+                    </div>
+                    <div class="img-card hyg-source" data-type="no" onclick="selectHyg(this, 'no')">
+                        <img src="https://img.magnific.com/premium-vector/cute-chocolate-with-love-cartoon-vector-icon-illustration_295036-2070.jpg" alt="Шоколадка">
+                    </div>
+                    <div class="img-card hyg-source" data-type="yes" onclick="selectHyg(this, 'yes')">
+                        <img src="https://thumbs.dreamstime.com/b/none-75780686.jpg" alt="Зубная щётка">
+                    </div>
+                    <div class="img-card hyg-source" data-type="no" onclick="selectHyg(this, 'no')">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuMQVkQ5KcE-moI2MBUe4jzHlEfDfbCqUI4YTUj2epaw&s=10" alt="Игрушка">
+                    </div>
+                    <div class="img-card hyg-source" data-type="yes" onclick="selectHyg(this, 'yes')">
+                        <img src="https://thumbs.dreamstime.com/b/%D1%84%D0%B8%D0%BE%D0%BB%D0%B5%D1%82%D0%BE%D0%B2%D1%8B%D0%B9-%D0%B4%D1%83%D1%88-%D0%BC%D1%83%D1%81%D0%BE%D1%80%D0%BD%D0%B0%D1%8F-%D0%B3%D1%83%D0%B1%D0%BA%D0%B0-%D0%B4%D0%BB%D1%8F-%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B-%D0%B8%D0%B7-%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D0%BD%D0%B0-%D0%B8%D0%B7%D0%BE%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BD%D0%B0-241648345.jpg" alt="Мочалка">
+                    </div>
+                    <div class="img-card hyg-source" data-type="no" onclick="selectHyg(this, 'no')">
+                        <img src="https://thumbs.dreamstime.com/b/%D0%BA%D1%83%D1%81%D0%BE%D0%BA-%D1%80%D0%B0%D1%81%D0%BF%D0%BB%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9-%D0%BF%D0%B8%D1%86%D1%86%D1%8B-pepperoni-%D1%81%D1%8B%D1%80%D0%B0-107058162.jpg" alt="Пицца">
+                    </div>
+                </div>
+                <div class="sort-zone">
+                    <div class="sort-bin" data-bin="yes" onclick="dropHyg(this, 'yes')">✅ ДЛЯ ГИГИЕНЫ<div class="items"></div></div>
+                    <div class="sort-bin" data-bin="no" onclick="dropHyg(this, 'no')">❌ НЕ ДЛЯ ГИГИЕНЫ<div class="items"></div></div>
+                </div>
+                <div class="feedback" id="hygFeedback"></div>
+                <div id="hygFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Предметы гигиены помогают нам быть чистыми и здоровыми!»</div></div>
+                </div>
+            `
+        },
+        // 22
+        {
+            id: 22,
+            title: "📖 Задание 3: Собери пословицу",
+            content: `
+                <div class="big-question">Соберите пословицу о чистоте</div>
+                <div class="card-grid" style="flex-direction:column; gap:10px;">
+                    <div style="font-size:1.3rem; text-align:center; color:#01579b; margin:10px 0;">«Чистота — ...»</div>
+                    <div class="clickable-item" onclick="poslAnswer(this, false)">🌟 ...враг болезней</div>
+                    <div class="clickable-item" onclick="poslAnswer(this, true)">🌟 ...залог здоровья</div>
+                    <div class="clickable-item" onclick="poslAnswer(this, false)">🌟 ...лучшая красота</div>
+                </div>
+                <div class="feedback" id="poslFeedback"></div>
+                <div id="poslFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Чистота — залог здоровья! Это знают все!»</div></div>
+                </div>
+            `
+        },
+        // 23
+        {
+            id: 23,
+            title: "🎭 Задание 4: Открой конверты!",
+            content: `
+                <div class="big-question">Нажимайте на конверты и показывайте пантомиму!</div>
+                <div class="envelope-container">
+                    <div class="envelope" onclick="openEnvelope(this)">
+                        <div class="envelope-closed">✉️ Конверт 1. Нажми, чтобы открыть!</div>
+                        <div class="envelope-open-text">🚿 Моете руки</div>
+                    </div>
+                    <div class="envelope" onclick="openEnvelope(this)">
+                        <div class="envelope-closed">✉️ Конверт 2. Нажми, чтобы открыть!</div>
+                        <div class="envelope-open-text">🦷 Чистите зубы</div>
+                    </div>
+                    <div class="envelope" onclick="openEnvelope(this)">
+                        <div class="envelope-closed">✉️ Конверт 3. Нажми, чтобы открыть!</div>
+                        <div class="envelope-open-text">🚿 Принимаете душ</div>
+                    </div>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Отличная пантомима! Гигиена — это весело!»</div></div>
+            `
+        },
+        // 24
+        {
+            id: 24,
+            title: "✨ Район Душа спасён!",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-2.vkuserphoto.ru/s/v1/ig2/WBUFMW2sM24o0p5EXZZ747cWXvXaq3CF3AZ902dwONpkJjmj74at0TQw-Dfir4nKVevetV6eiPISg5teCRafVjWcxrb5RQ.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1280x956,1440x1075,2400x1792&from=bu&cs=1280x0" alt="Чистые детки">
+                    </div>
+                </div>
+                <div class="story-text" style="background:#c8e6c9; border-left-color:#4caf50;">
+                    <h2>🎉 Все детки чистые!</h2>
+                    <p>Маленькие жители вымылись, стали румяными и весёлыми. Они говорят вам спасибо!</p>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Третий район спасён! Остался Район Переработки!»</div></div>
+            `
+        },
+        // 25
+        {
+            id: 25,
+            title: "♻️ Район Переработки",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-68.vkuserphoto.ru/s/v1/ig2/Op8cd9YNRQ80wToxxFLdlDXWpWn-Iyw3B0nz2FZ6vDxVvesjXBDzRm-1MqZTd8FXo8fUqn59hP5AuIHGk9bfmV9y.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1280x956,1440x1075,2400x1792&from=bu&cs=1280x0" alt="Район Переработки">
+                    </div>
+                </div>
+                <div class="story-text">
+                    <p>Четвёртый район — <strong>Район Переработки Мусора</strong>. Здесь всё засорено! Жители — мусорные пакеты и бумажные обёртки — грустят. Им нужна ваша помощь!</p>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Помогите жителям рассортировать мусор!»</div></div>
+            `
+        },
+        // 26
+        {
+            id: 26,
+            title: "♻️ Задание 1: Вопрос о переработке",
+            content: `
+                <div class="big-question">Что делают из переработанного пластика?</div>
+                <div id="recycleQuiz" style="display:flex; flex-direction:column; gap:12px; margin-top:10px;">
+                    <div class="quiz-option" onclick="answerRecycleQuiz(this, false)">♻️ Только посуду</div>
+                    <div class="quiz-option" onclick="answerRecycleQuiz(this, true)">♻️ Новые бутылки и одежду</div>
+                    <div class="quiz-option" onclick="answerRecycleQuiz(this, false)">♻️ Ничего, его выбрасывают</div>
+                </div>
+                <div class="feedback" id="recycleQuizFeedback" style="margin-top:15px;"></div>
+                <div id="recycleFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Из 25 пластиковых бутылок можно сделать одну флисовую куртку!»</div></div>
+                </div>
+            `
+        },
+        // 27
+        {
+            id: 27,
+            title: "🗑️ Задание 2: Рассортируй мусор",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-38.vkuserphoto.ru/s/v1/ig2/zmQHB5LH1T20SWGtWugC4Zulllp8FkzGiDwdMLVmZpg3_4xMN5yFyN1ORDWsfGZ5XQBEUfRXXGUh_lAgLg3gcg2u.jpg?quality=95&as=32x17,48x26,72x39,108x59,160x87,240x131,360x196,480x262,540x294,640x349,720x393,1080x589,1280x698,1440x785,2560x1396&from=bu&u=GG9veh6kwnnyvSSfuSg-KZnBdiUCIdUiH6_AlSrBWbU&cs=1280x0" alt="Сортировка мусора">
+                    </div>
+                </div>
+            `
+        },
+        // 28
+        {
+            id: 28,
+            title: "⚠️ Задание 3: Экологический светофор",
+            content: `
+                <div class="big-question">Выберите предметы, которые НЕЛЬЗЯ выбрасывать в обычный мусор</div>
+                <div class="card-grid" id="dangerGrid">
+                    <div class="clickable-item" onclick="toggleDanger(this, false)">📄 Бумага</div>
+                    <div class="clickable-item" onclick="toggleDanger(this, true)">🔋 Батарейка</div>
+                    <div class="clickable-item" onclick="toggleDanger(this, false)">🥫 Жестяная банка</div>
+                    <div class="clickable-item" onclick="toggleDanger(this, true)">💊 Просроченные лекарства</div>
+                    <div class="clickable-item" onclick="toggleDanger(this, false)">🍾 Стеклянная бутылка</div>
+                    <div class="clickable-item" onclick="toggleDanger(this, true)">💡 Энергосберегающая лампа</div>
+                    <div class="clickable-item" onclick="toggleDanger(this, false)">🧦 Старые носки</div>
+                    <div class="clickable-item" onclick="toggleDanger(this, true)">🎨 Краска для волос</div>
+                </div>
+                <div class="feedback" id="dangerFeedback"></div>
+                <div id="dangerFact" style="display:none;">
+                    <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Одна батарейка отравляет 20 квадратных метров земли!»</div></div>
+                </div>
+            `
+        },
+        // 29
+        {
+            id: 29,
+            title: "✨ Район Переработки спасён!",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-56.vkuserphoto.ru/s/v1/ig2/o2jdUSkEvRU9RGIZ4RHDiq5vnwmV5Rbr4O-MA4EA4_ngSZ8l1BsxFc88RjpZQW-0XeWxdoOzcOPidnfWohn0bPm0.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x119,240x179,360x269,480x358,540x403,640x478,720x538,1080x806,1280x956,1440x1075,2400x1792&from=bu&cs=1280x0" alt="Чистота">
+                    </div>
+                </div>
+                <div class="story-text" style="background:#c8e6c9; border-left-color:#4caf50;">
+                    <h2>🎉 Мусор рассортирован!</h2>
+                    <p>Все баки заполнены правильно, территория чистая. Мусорные пакеты и бумажные жители улыбаются и благодарят вас!</p>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Четвёртый район спасён! Теперь вас ждёт Супер-игра!»</div></div>
+            `
+        },
+        // 30
+        {
+            id: 30,
+            title: "🎮 Супер-игра: Экологический квест",
+            content: `
+                <div class="task-box" style="background:#fff9c4; border-color:#fbc02d;">
+                    <h3>🌿 «Экологический квест»</h3>
+                    <p style="font-size:1.2rem;">Помогите пылинкам стать чистыми! Каждое задание — новое испытание.</p>
+                </div>
+                <div id="questContainer" style="margin-top:15px;">
+                    <div id="questStep1" class="task-box">
+                        <h3>🔍 Задание 1: Помогите пылинке Пыльке</h3>
+                        <p style="font-size:1.1rem;">Пылька хочет стать чистой. Что ей поможет?</p>
+                        <div class="card-grid">
+                            <div class="clickable-item" onclick="quest1(this, true)">🚿 Душ и мыло</div>
+                            <div class="clickable-item" onclick="quest1(this, false)">🍕 Пицца</div>
+                            <div class="clickable-item" onclick="quest1(this, false)">📱 Телефон</div>
+                            <div class="clickable-item" onclick="quest1(this, false)">🎮 Игрушка</div>
+                        </div>
+                        <div class="feedback" id="questFeedback1"></div>
+                    </div>
+                    <div id="questStep2" class="task-box" style="display:none;">
+                        <h3>🔍 Задание 2: Помогите пылинке Грязьке</h3>
+                        <p style="font-size:1.1rem;">Грязька нашла мусор. Куда его положить?</p>
+                        <div class="card-grid">
+                            <div class="clickable-item" onclick="quest2(this, false)">🌊 В реку</div>
+                            <div class="clickable-item" onclick="quest2(this, true)">🗑️ В урну</div>
+                            <div class="clickable-item" onclick="quest2(this, false)">🌳 Под дерево</div>
+                            <div class="clickable-item" onclick="quest2(this, false)">🏠 На пол</div>
+                        </div>
+                        <div class="feedback" id="questFeedback2"></div>
+                    </div>
+                    <div id="questStep3" class="task-box" style="display:none;">
+                        <h3>🔍 Задание 3: Помогите пылинке Мусорке</h3>
+                        <p style="font-size:1.1rem;">Мусорка хочет переработать бутылку. Что из неё можно сделать?</p>
+                        <div class="card-grid">
+                            <div class="clickable-item" onclick="quest3(this, false)">🍕 Пиццу</div>
+                            <div class="clickable-item" onclick="quest3(this, true)">👕 Новую одежду</div>
+                            <div class="clickable-item" onclick="quest3(this, false)">📱 Телефон</div>
+                            <div class="clickable-item" onclick="quest3(this, false)">🎮 Игрушку</div>
+                        </div>
+                        <div class="feedback" id="questFeedback3"></div>
+                    </div>
+                    <div id="questStep4" class="task-box" style="display:none;">
+                        <h3>🔍 Задание 4: Все пылинки вместе</h3>
+                        <p style="font-size:1.1rem;">Что нужно делать, чтобы город всегда был чистым?</p>
+                        <div class="card-grid">
+                            <div class="clickable-item" onclick="quest4(this, false)">🚮 Мусорить везде</div>
+                            <div class="clickable-item" onclick="quest4(this, true)">♻️ Сортировать мусор</div>
+                            <div class="clickable-item" onclick="quest4(this, false)">🌊 Бросать в реку</div>
+                            <div class="clickable-item" onclick="quest4(this, false)">🔥 Сжигать пластик</div>
+                        </div>
+                        <div class="feedback" id="questFeedback4"></div>
+                    </div>
+                    <div id="questFinal" style="display:none; text-align:center; margin-top:20px;">
+                        <div style="font-size:4rem;">🏆🌿🏆</div>
+                        <div style="font-size:1.5rem; font-weight:bold; color:#01579b; margin:10px 0;">🎉 Пылинки стали чистыми! Вы — настоящие экологи! 🎉</div>
+                    </div>
+                </div>
+                <div class="myidodyr">${MYIDODYR_AVATAR}<div class="myidodyr-text">Мойдодыр: «Вы прошли все испытания! Пылинки побеждены!»</div></div>
+            `
+        },
+        // 31
+        {
+            id: 31,
+            title: "",
+            content: `
+                <div class="video-frame">
+                    <iframe src="https://vk.ru/video_ext.php?oid=1102027881&id=456239020&hash=9a4024d9fea15ae3" frameborder="0" allowfullscreen="1" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                </div>
+            `
+        },
+        // 32
+        {
+            id: 32,
+            title: "",
+            content: `
+                <div class="img-frame-center">
+                    <div class="img-frame">
+                        <img src="https://sun9-38.vkuserphoto.ru/s/v1/ig2/gJXro_5_AzIW4CIoGH7gL_8xPq6A0qVLmSvqI4TTbOMxf4AUbBCXHrNug6QXJT7s1b56Ef1olKYSYgU8R5knTOGf.jpg?quality=95&as=32x25,48x38,72x57,108x86,160x127,240x190,360x286,480x381,540x429,640x508,720x571,1080x857,1280x1016,1440x1143,2298x1824&from=bu&cs=1280x0" alt="Спасибо">
+                    </div>
+                </div>
+                <div class="final-thanks">
+                    <h2 style="text-align:center;">🌟 Спасибо, юные герои! 🌟</h2>
+                    <div class="story-text" style="background:#fff9c4; border-left-color:#ffb300;">
+                        <p>Все жители Города Чистоты и сам <strong>Мойдодыр</strong> благодарят вас за спасение! Теперь город снова сияет чистотой, а пылинки стали чистыми!</p>
+                        <p style="text-align:center; font-size:2rem;">🧼🧽🚿✨</p>
+                        <p style="text-align:center; font-weight:bold;">Вы — настоящие экологические герои!</p>
+                    </div>
+                </div>
+            `
+        },
+        // 33
+        {
+            id: 33,
+            title: "🏆 Грамота",
+            content: `
+                <div class="diploma" id="diplomaBlock">
+                    <h2>🏆 ГРАМОТА 🏆</h2>
+                    <div class="diploma-text">Награждается</div>
+                    <input type="text" class="diploma-name-input" id="diplomaName" placeholder="Впишите имя..." maxlength="30">
+                    <div class="diploma-text">
+                        за успешное спасение<br>
+                        <strong>Города Чистоты</strong><br>
+                        и победу над пылинками!
+                    </div>
+                    <div class="diploma-seal">🌟🧼🌟</div>
+                    <div class="diploma-sign">
+                        Великий Умывальник,<br>
+                        начальник мочалок и командир щёток<br>
+                        <strong>Мойдодыр</strong>
+                    </div>
+                </div>
+                <button class="print-btn" onclick="printDiploma()">🖨️ Распечатать грамоту</button>
+            `
+        }
+    ];
+
+    // ========================
+    // ЛОГИКА
+    // ========================
+    const slideContainer = document.getElementById('slideContainer');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentSlideId = 1;
+
+    function renderSlide(id) {
+        const slide = slides.find(s => s.id === id);
+        if (!slide) return;
+
+        let html = `<div class="slide-content">`;
+        if (slide.title && slide.title.trim() !== '' && id !== 1 && id !== 2 && id !== 31 && id !== 32) {
+            html += `<h2>${slide.title}</h2>`;
+        }
+        html += slide.content;
+        html += `</div>`;
+
+        slideContainer.innerHTML = html;
+        currentSlideId = id;
+
+        if (currentSlideId >= slides.length) {
+            nextBtn.style.display = 'none';
+        } else {
+            nextBtn.style.display = 'block';
+        }
+        resetAllFeedbacks();
+    }
+
+    function resetAllFeedbacks() {
+        document.querySelectorAll('.feedback').forEach(el => {
+            el.textContent = '';
+            el.classList.remove('error');
+        });
+    }
+
+    function goToSlide(id) {
+        if (id < 1 || id > slides.length) return;
+        renderSlide(id);
+    }
+
+    nextBtn.addEventListener('click', () => {
+        if (currentSlideId < slides.length) {
+            goToSlide(currentSlideId + 1);
+        }
+    });
+
+    // ========================
+    // ИНТЕРАКТИВНЫЕ ФУНКЦИИ
+    // ========================
+
+    function answerWaterQuiz(el, isCorrect) {
+        const feedback = document.getElementById('waterQuizFeedback');
+        const fact = document.getElementById('waterFact');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Больше всего пресной воды — в ледниках.';
+            feedback.classList.remove('error');
+            fact.style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Подумайте, где вода замерзает.';
+            feedback.classList.add('error');
+        }
+    }
+
+    function toggleEcoWash(el, isCorrect) {
+        if (isCorrect) {
+            el.classList.toggle('selected');
+            checkEcoWash();
+        } else {
+            el.classList.add('wrong');
+            setTimeout(() => el.classList.remove('wrong'), 600);
+            document.getElementById('ecoWashFeedback').textContent = '❌ Это средство вредит природе!';
+            document.getElementById('ecoWashFeedback').classList.add('error');
+        }
+    }
+
+    function checkEcoWash() {
+        const items = document.querySelectorAll('#ecoWashGrid .clickable-item');
+        const feedback = document.getElementById('ecoWashFeedback');
+        const fact = document.getElementById('ecoWashFact');
+        let correctCount = 0;
+        items.forEach(item => {
+            if (item.classList.contains('selected')) correctCount++;
+        });
+        if (correctCount === 4) {
+            feedback.textContent = '✅ Отлично! Выбраны все природные средства!';
+            feedback.classList.remove('error');
+            fact.style.display = 'block';
+        } else {
+            feedback.textContent = `Выбрано правильных: ${correctCount} из 4.`;
+            feedback.classList.remove('error');
+            fact.style.display = 'none';
+        }
+    }
+
+    let selectedDishMat = null;
+
+    function selectDishMat(el, type) {
+        document.querySelectorAll('#dishMatPool .dish-mat-source').forEach(i => i.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedDishMat = { el, type };
+    }
+
+    function dropDishMat(binEl, binType) {
+        if (!selectedDishMat) return;
+        if (selectedDishMat.type === binType) {
+            const item = selectedDishMat.el;
+            const itemsContainer = binEl.querySelector('.items');
+            const tag = document.createElement('div');
+            tag.className = 'item-tag';
+            const img = item.querySelector('img');
+            tag.textContent = img ? img.alt : '✔';
+            itemsContainer.appendChild(tag);
+            item.remove();
+            selectedDishMat = null;
+            document.getElementById('dishMatFeedback').textContent = '✅ Правильно!';
+            document.getElementById('dishMatFeedback').classList.remove('error');
+            checkAllDishMat();
+        } else {
+            document.getElementById('dishMatFeedback').textContent = '❌ Неправильно!';
+            document.getElementById('dishMatFeedback').classList.add('error');
+        }
+    }
+
+    function checkAllDishMat() {
+        const remaining = document.querySelectorAll('#dishMatPool .dish-mat-source');
+        if (remaining.length === 0) {
+            document.getElementById('dishMatFeedback').textContent = '🎉 Вся посуда рассортирована!';
+            document.getElementById('dishMatFact').style.display = 'block';
+        }
+    }
+
+    function answerFabricQuiz(el, isCorrect) {
+        const feedback = document.getElementById('fabricQuizFeedback');
+        const fact = document.getElementById('fabricFact');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Хлопок и лён разлагаются быстро.';
+            feedback.classList.remove('error');
+            fact.style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Подумайте, что безопаснее для природы.';
+            feedback.classList.add('error');
+        }
+    }
+
+    let veruAnswers = {};
+
+    function veruAnswer(el, isCorrect, questionNum) {
+        if (isCorrect) {
+            el.classList.add('correct');
+            el.style.pointerEvents = 'none';
+            veruAnswers[questionNum] = true;
+            checkVeru();
+        } else {
+            el.classList.add('wrong');
+            document.getElementById('veruFeedback').textContent = '❌ Неверно! Подумайте ещё.';
+            document.getElementById('veruFeedback').classList.add('error');
+        }
+    }
+
+    function checkVeru() {
+        const total = Object.keys(veruAnswers).length;
+        if (total === 5) {
+            document.getElementById('veruFeedback').textContent = '✅ Отлично! Все 5 ответов верны!';
+            document.getElementById('veruFeedback').classList.remove('error');
+            document.getElementById('veruFact').style.display = 'block';
+        } else {
+            document.getElementById('veruFeedback').textContent = `Правильных ответов: ${total} из 5.`;
+        }
+    }
+
+    function extraCloth(el, isCorrect) {
+        if (isCorrect) {
+            el.classList.add('correct');
+            el.style.pointerEvents = 'none';
+            document.getElementById('extraClothFeedback').textContent = '✅ Правильно! Это не одежда.';
+            document.getElementById('extraClothFeedback').classList.remove('error');
+            document.getElementById('extraClothFact').style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            document.getElementById('extraClothFeedback').textContent = '❌ Это одежда. Подумайте ещё!';
+            document.getElementById('extraClothFeedback').classList.add('error');
+        }
+    }
+
+    let selectedStain = null;
+
+    function selectStain(el, pair) {
+        document.querySelectorAll('#stainMatch .match-item').forEach(i => i.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedStain = { el, pair };
+    }
+
+    function selectStainTarget(el, pair) {
+        if (!selectedStain) {
+            document.getElementById('stainMatchFeedback').textContent = 'Сначала выберите пятно!';
+            return;
+        }
+        if (selectedStain.pair === pair) {
+            selectedStain.el.classList.add('matched');
+            selectedStain.el.classList.remove('selected');
+            el.classList.add('matched');
+            selectedStain = null;
+            document.getElementById('stainMatchFeedback').textContent = '✅ Правильно!';
+            document.getElementById('stainMatchFeedback').classList.remove('error');
+            checkStainMatch();
+        } else {
+            document.getElementById('stainMatchFeedback').textContent = '❌ Неправильно!';
+            document.getElementById('stainMatchFeedback').classList.add('error');
+            el.classList.add('wrong');
+            setTimeout(() => el.classList.remove('wrong'), 500);
+        }
+    }
+
+    function checkStainMatch() {
+        const matched = document.querySelectorAll('#stainMatch .match-item.matched');
+        if (matched.length === 10) {
+            document.getElementById('stainMatchFeedback').textContent = '🎉 Все пятна соотнесены!';
+            document.getElementById('stainMatchFact').style.display = 'block';
+        }
+    }
+
+    function answerHygieneQuiz(el, isCorrect) {
+        const feedback = document.getElementById('hygieneQuizFeedback');
+        const fact = document.getElementById('hygieneFact');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Зубы нужно чистить 2 раза в день.';
+            feedback.classList.remove('error');
+            fact.style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Подумайте о здоровье зубов!';
+            feedback.classList.add('error');
+        }
+    }
+
+    let selectedHyg = null;
+
+    function selectHyg(el, type) {
+        document.querySelectorAll('#hygPool .hyg-source').forEach(i => i.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedHyg = { el, type };
+    }
+
+    function dropHyg(binEl, binType) {
+        if (!selectedHyg) return;
+        if (selectedHyg.type === binType) {
+            const item = selectedHyg.el;
+            const itemsContainer = binEl.querySelector('.items');
+            const tag = document.createElement('div');
+            tag.className = 'item-tag';
+            const img = item.querySelector('img');
+            tag.textContent = img ? img.alt : '✔';
+            itemsContainer.appendChild(tag);
+            item.remove();
+            selectedHyg = null;
+            document.getElementById('hygFeedback').textContent = '✅ Правильно!';
+            document.getElementById('hygFeedback').classList.remove('error');
+            checkHyg();
+        } else {
+            document.getElementById('hygFeedback').textContent = '❌ Неправильно!';
+            document.getElementById('hygFeedback').classList.add('error');
+        }
+    }
+
+    function checkHyg() {
+        const remaining = document.querySelectorAll('#hygPool .hyg-source');
+        if (remaining.length === 0) {
+            document.getElementById('hygFeedback').textContent = '🎉 Все предметы распределены!';
+            document.getElementById('hygFact').style.display = 'block';
+        }
+    }
+
+    function poslAnswer(el, isCorrect) {
+        if (isCorrect) {
+            el.classList.add('correct');
+            document.getElementById('poslFeedback').textContent = '✅ Правильно! Чистота — залог здоровья!';
+            document.getElementById('poslFeedback').classList.remove('error');
+            document.getElementById('poslFact').style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            document.getElementById('poslFeedback').textContent = '❌ Неверно. Подумайте о здоровье!';
+            document.getElementById('poslFeedback').classList.add('error');
+        }
+    }
+
+    function openEnvelope(el) {
+        el.classList.add('opened');
+    }
+
+    function answerRecycleQuiz(el, isCorrect) {
+        const feedback = document.getElementById('recycleQuizFeedback');
+        const fact = document.getElementById('recycleFact');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Из пластика делают новые вещи.';
+            feedback.classList.remove('error');
+            fact.style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Подумайте, что можно сделать из пластика.';
+            feedback.classList.add('error');
+        }
+    }
+
+    function toggleDanger(el, isCorrect) {
+        if (isCorrect) {
+            el.classList.toggle('selected');
+            checkDanger();
+        } else {
+            el.classList.add('wrong');
+            setTimeout(() => el.classList.remove('wrong'), 600);
+            document.getElementById('dangerFeedback').textContent = '❌ Это можно выбрасывать в обычный мусор.';
+            document.getElementById('dangerFeedback').classList.add('error');
+        }
+    }
+
+    function checkDanger() {
+        const items = document.querySelectorAll('#dangerGrid .clickable-item.selected');
+        const feedback = document.getElementById('dangerFeedback');
+        const fact = document.getElementById('dangerFact');
+        if (items.length === 4) {
+            feedback.textContent = '✅ Отлично! Все опасные отходы найдены!';
+            feedback.classList.remove('error');
+            fact.style.display = 'block';
+        } else {
+            feedback.textContent = `Выбрано опасных отходов: ${items.length} из 4.`;
+        }
+    }
+
+    function quest1(el, isCorrect) {
+        const feedback = document.getElementById('questFeedback1');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Душ и мыло помогут Пыльке стать чистой!';
+            feedback.classList.remove('error');
+            document.getElementById('questStep2').style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Подумайте, что помогает от грязи.';
+            feedback.classList.add('error');
+        }
+    }
+
+    function quest2(el, isCorrect) {
+        const feedback = document.getElementById('questFeedback2');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Мусор — только в урну!';
+            feedback.classList.remove('error');
+            document.getElementById('questStep3').style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Куда должен попадать мусор?';
+            feedback.classList.add('error');
+        }
+    }
+
+    function quest3(el, isCorrect) {
+        const feedback = document.getElementById('questFeedback3');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Из переработанного пластика делают одежду!';
+            feedback.classList.remove('error');
+            document.getElementById('questStep4').style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Подумайте, что делают из переработанного пластика.';
+            feedback.classList.add('error');
+        }
+    }
+
+    function quest4(el, isCorrect) {
+        const feedback = document.getElementById('questFeedback4');
+        if (isCorrect) {
+            el.classList.add('correct');
+            feedback.textContent = '✅ Правильно! Сортировка мусора — путь к чистоте!';
+            feedback.classList.remove('error');
+            document.getElementById('questFinal').style.display = 'block';
+        } else {
+            el.classList.add('wrong');
+            feedback.textContent = '❌ Неверно. Подумайте, что помогает городу оставаться чистым.';
+            feedback.classList.add('error');
+        }
+    }
+
+    function printDiploma() {
+        const name = document.getElementById('diplomaName').value;
+        if (!name || name.trim() === '') {
+            document.getElementById('diplomaName').style.borderBottomColor = '#c62828';
+            document.getElementById('diplomaName').placeholder = 'Сначала впишите имя!';
+            setTimeout(() => {
+                document.getElementById('diplomaName').style.borderBottomColor = '#bf360c';
+            }, 1500);
+            return;
+        }
+        document.getElementById('diplomaName').style.borderBottomColor = '#bf360c';
+        window.print();
+    }
+
+    function initGame() {
+        renderSlide(1);
+    }
+
+    initGame();
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+            if (currentSlideId < slides.length) goToSlide(currentSlideId + 1);
+        } else if (e.key === 'ArrowLeft') {
+            if (currentSlideId > 1) goToSlide(currentSlideId - 1);
+        }
+    });
+</script>
+</body>
+</html>

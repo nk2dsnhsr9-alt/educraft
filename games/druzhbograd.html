@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>🌳 Спасти Дружбоград — волшебный квест</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f2b1f 0%, #1a4a2e 30%, #2d6a4a 60%, #1e3b2f 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Nunito', 'Comic Sans MS', sans-serif;
+      padding: 15px;
+      margin: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255, 180, 50, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 200, 0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sparkles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sparkle {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: sparkleFloat 6s infinite ease-in-out;
+      opacity: 0;
+    }
+
+    @keyframes sparkleFloat {
+      0% { opacity: 0; transform: translateY(0) scale(0); }
+      20% { opacity: 0.8; }
+      50% { opacity: 0.4; transform: translateY(-40px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-80px) scale(0); }
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 800px;
+      background: linear-gradient(180deg, #fffef5 0%, #fff8e7 30%, #fef3d6 100%);
+      border-radius: 50px 50px 45px 45px;
+      box-shadow: 
+        0 35px 60px rgba(0, 20, 10, 0.6),
+        0 0 0 8px #d4a853,
+        0 0 0 14px #8b6914,
+        0 0 80px rgba(255, 200, 50, 0.3);
+      padding: 30px 30px 40px;
+      position: relative;
+      z-index: 1;
+      transition: all 0.4s ease;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-container::before {
+      content: '✨ ⭐ ✨';
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2rem;
+      letter-spacing: 15px;
+      color: #ffd700;
+      text-shadow: 0 0 20px #ffaa00;
+      animation: glowPulse 2s infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 20px #ffaa00; }
+      50% { text-shadow: 0 0 40px #ffd700, 0 0 60px #ff8c00; }
+    }
+
+    .teams-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 15px;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .teams-bar.hidden-bar {
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .team-card {
+      flex: 1;
+      background: linear-gradient(135deg, #fff9e0, #fff3c8);
+      border: 3px solid #d4a853;
+      border-radius: 25px;
+      padding: 10px 15px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .team-card.team1 {
+      border-color: #6c5ce7;
+      background: linear-gradient(135deg, #e8e5ff, #d0ccf8);
+    }
+
+    .team-card.team2 {
+      border-color: #e17055;
+      background: linear-gradient(135deg, #ffe8e0, #f8ccc0);
+    }
+
+    .team-score {
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-top: 3px;
+    }
+
+    .team-votes {
+      font-size: 0.85rem;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    .team-card-final {
+      flex: 1;
+      background: linear-gradient(135deg, #fff9e0, #fff3c8);
+      border: 3px solid #d4a853;
+      border-radius: 25px;
+      padding: 12px 15px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .team-card-final.team1 {
+      border-color: #6c5ce7;
+      background: linear-gradient(135deg, #e8e5ff, #d0ccf8);
+    }
+
+    .team-card-final.team2 {
+      border-color: #e17055;
+      background: linear-gradient(135deg, #ffe8e0, #f8ccc0);
+    }
+
+    .image-only-slide {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-only-slide img {
+      width: 100%;
+      max-width: 550px;
+      height: auto;
+      border-radius: 35px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      border: 6px solid #e0b878;
+      display: block;
+    }
+
+    .letter-on-image {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 35px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      border: 6px solid #e0b878;
+      margin: 0 auto;
+    }
+
+    .letter-on-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: brightness(0.7) blur(1px);
+    }
+
+    .letter-text-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 25px 30px;
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      line-height: 1.7;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+      border-radius: 30px;
+    }
+
+    .letter-text-overlay p {
+      background: rgba(255, 255, 240, 0.15);
+      backdrop-filter: blur(3px);
+      border-radius: 20px;
+      padding: 15px 20px;
+      font-style: italic;
+      font-size: 1.15rem;
+    }
+
+    .fullscreen-word {
+      font-size: 7rem;
+      font-weight: 900;
+      letter-spacing: 25px;
+      color: #3d2b13;
+      text-shadow: 
+        2px 2px 0 #f7d56e,
+        4px 4px 0 rgba(180, 120, 30, 0.3);
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .narrative-box {
+      background: linear-gradient(135deg, #fffef5 0%, #fef9e7 100%);
+      border: 3px dashed #d4a853;
+      border-radius: 35px;
+      padding: 20px 22px;
+      margin: 10px 0 15px;
+      font-size: 1.2rem;
+      line-height: 1.6;
+      color: #2d2a1c;
+      box-shadow: inset 0 0 20px rgba(255, 240, 180, 0.6);
+      width: 100%;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .instruction-slide {
+      background: linear-gradient(135deg, #fff9e0, #fff3c8);
+      border: 3px solid #e0c080;
+      border-radius: 35px;
+      padding: 30px 25px;
+      margin: 10px 0;
+      font-size: 1.3rem;
+      color: #4a3520;
+      text-align: center;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      width: 100%;
+    }
+
+    .instruction-slide h3 {
+      font-size: 1.8rem;
+      color: #5c3d1a;
+      margin-bottom: 15px;
+    }
+
+    .instruction-slide img {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      border-radius: 25px;
+      margin: 15px 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      border: 3px solid #d4a853;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #ffda6b 0%, #f7a520 100%);
+      color: #3d1f00;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 15px 35px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #b26b1a, 0 10px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.1s ease;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin: 10px 8px;
+      border: 3px solid #ffe9a7;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover {
+      background: linear-gradient(180deg, #ffe68f 0%, #fbb040 100%);
+      box-shadow: 0 8px 0 #b26b1a, 0 12px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #8a4f12, 0 6px 12px rgba(0, 0, 0, 0.3);
+      background: #f59e1b;
+    }
+
+    .btn-leaf {
+      background: linear-gradient(180deg, #7cc47c 0%, #4a9e3f 100%);
+      color: #fff;
+      box-shadow: 0 8px 0 #2d5a1e, 0 10px 20px rgba(0, 0, 0, 0.3);
+      border-color: #a0e0a0;
+    }
+
+    .btn-team1 {
+      background: linear-gradient(180deg, #8b7cf0 0%, #5a4cc4 100%);
+      color: #fff;
+      box-shadow: 0 8px 0 #2e1f7a, 0 10px 20px rgba(0,0,0,0.3);
+      border-color: #b0a0f0;
+    }
+
+    .btn-team2 {
+      background: linear-gradient(180deg, #f08b7c 0%, #c45544 100%);
+      color: #fff;
+      box-shadow: 0 8px 0 #7a2a1a, 0 10px 20px rgba(0,0,0,0.3);
+      border-color: #f0b0a0;
+    }
+
+    .btn-draw {
+      background: linear-gradient(180deg, #c0c0c0 0%, #909090 100%);
+      color: #fff;
+      box-shadow: 0 8px 0 #5a5a5a, 0 10px 20px rgba(0,0,0,0.3);
+      border-color: #d0d0d0;
+    }
+
+    .situation-card {
+      background: linear-gradient(135deg, #ffffff 0%, #fff9ed 100%);
+      border-radius: 35px;
+      padding: 25px;
+      margin: 15px 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      border: 3px solid #e0c080;
+      text-align: center;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .situation-card img {
+      width: 100%;
+      max-width: 350px;
+      height: auto;
+      border-radius: 25px;
+      margin: 10px 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      border: 3px solid #e0c080;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .emotion-big {
+      font-size: 5rem;
+      margin: 15px 0;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .bad-advice-card {
+      background: #ffe0b0;
+      border-radius: 25px;
+      padding: 20px 25px;
+      margin: 15px 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #5c2d0a;
+      border: 2px dashed #c97a3a;
+    }
+
+    .thought-card {
+      background: #f0f0ff;
+      border-radius: 25px;
+      padding: 20px 25px;
+      margin: 15px 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #2a1a5c;
+      border: 2px dashed #7a6ac9;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .thought-card strong {
+      color: #4a2a9c;
+    }
+
+    .conflict-scheme {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 15px 0;
+      text-align: left;
+    }
+
+    .conflict-step {
+      background: #fff6e0;
+      border-left: 6px solid #e0a040;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #4a3520;
+    }
+
+    .conflict-step span {
+      font-weight: 800;
+      color: #a05a00;
+    }
+
+    .leaf-get {
+      font-size: 2rem;
+      animation: bounceLeaf 0.8s infinite;
+    }
+
+    @keyframes bounceLeaf {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .winner-select {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .who-answered {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .who-answered .btn {
+      font-size: 0.9rem;
+      padding: 10px 20px;
+    }
+
+    .music-card {
+      background: linear-gradient(135deg, #e8f7ff, #d0ecff);
+      border: 3px solid #6ab0e0;
+      border-radius: 30px;
+      padding: 20px 25px;
+      margin: 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .music-card .music-icon {
+      font-size: 2.5rem;
+      flex-shrink: 0;
+    }
+
+    .music-card .music-info {
+      flex: 1;
+    }
+
+    .music-card .music-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1a4a6a;
+    }
+
+    .music-card .music-artist {
+      font-size: 0.95rem;
+      color: #3a6a8a;
+      font-weight: 600;
+    }
+
+    .music-card .music-time {
+      font-size: 0.9rem;
+      color: #3a6a8a;
+      font-weight: 700;
+    }
+
+    audio {
+      width: 100%;
+      margin: 15px 0;
+      border-radius: 30px;
+    }
+
+    /* ===== ГРАМОТА ===== */
+    .diploma-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diploma {
+      width: 100%;
+      max-width: 700px;
+      background: linear-gradient(135deg, #fffdf2 0%, #fff8dc 50%, #fef3c0 100%);
+      border: 8px double #b8860b;
+      border-radius: 20px;
+      padding: 35px 40px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3), inset 0 0 60px rgba(255, 215, 0, 0.15);
+      text-align: center;
+      position: relative;
+      color: #4a2c0a;
+    }
+
+    .diploma::before {
+      content: '🌟';
+      position: absolute;
+      top: 12px;
+      left: 20px;
+      font-size: 2rem;
+    }
+
+    .diploma::after {
+      content: '🌟';
+      position: absolute;
+      top: 12px;
+      right: 20px;
+      font-size: 2rem;
+    }
+
+    .diploma-title {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #8b6914;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      text-shadow: 1px 1px 0 #fff, 2px 2px 0 rgba(180,120,30,0.3);
+    }
+
+    .diploma-subtitle {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #a07a2a;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    .diploma-line {
+      border: none;
+      border-top: 2px dashed #d4a853;
+      margin: 15px auto;
+      width: 70%;
+    }
+
+    .diploma-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .diploma-name-input {
+      border: none;
+      border-bottom: 2px solid #8b6914;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #4a2c0a;
+      text-align: center;
+      padding: 4px 8px;
+      min-width: 260px;
+      outline: none;
+    }
+
+    .diploma-name-input:focus {
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .diploma-name-input::placeholder {
+      color: #c0a860;
+      font-weight: 600;
+    }
+
+    .diploma-text {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      margin: 12px 0;
+      font-weight: 600;
+    }
+
+    .diploma-big-text {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #6b4f1a;
+      margin: 15px 0;
+    }
+
+    .diploma-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #6b4f1a;
+    }
+
+    .diploma-sign {
+      text-align: center;
+    }
+
+    .diploma-sign-line {
+      border-bottom: 2px solid #8b6914;
+      min-width: 160px;
+      height: 30px;
+      margin-bottom: 5px;
+    }
+
+    .diploma-seal {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .diploma-emojis {
+      font-size: 1.8rem;
+      letter-spacing: 8px;
+      margin-top: 15px;
+    }
+
+    @media print {
+      body {
+        background: white !important;
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+      body::before,
+      .sparkles,
+      .game-container::before,
+      .teams-bar,
+      .game-container > #dynamicContent > *:not(.diploma-wrapper),
+      #actionPanel,
+      .btn {
+        display: none !important;
+      }
+      .game-container {
+        background: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+      }
+      .diploma-wrapper {
+        display: block !important;
+        width: 100% !important;
+      }
+      .diploma {
+        box-shadow: none !important;
+        page-break-inside: avoid;
+        margin: 0 auto;
+        max-width: 100%;
+      }
+      .diploma-name-input {
+        border-bottom: 2px solid #8b6914 !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .game-container {
+        padding: 20px 15px 30px;
+        border-radius: 35px;
+      }
+      .fullscreen-word {
+        font-size: 3.5rem;
+        letter-spacing: 15px;
+      }
+      .letter-text-overlay {
+        padding: 15px;
+        font-size: 1rem;
+      }
+      .diploma {
+        padding: 20px 15px;
+      }
+      .diploma-title {
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+      }
+      .diploma-name-input {
+        min-width: 160px;
+        font-size: 1.1rem;
+      }
+      .diploma-footer {
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sparkles" id="sparklesContainer"></div>
+
+<div class="game-container" id="app">
+  <div id="teamsBar" class="teams-bar hidden-bar"></div>
+  <div id="dynamicContent" style="width:100%;"></div>
+  <div id="actionPanel" style="width: 100%; display: flex; flex-direction: column; align-items: center; flex-wrap: wrap; justify-content: center;"></div>
+</div>
+
+<script>
+  (function() {
+    function createSparkles() {
+      const container = document.getElementById('sparklesContainer');
+      for (let i = 0; i < 35; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.style.left = Math.random() * 100 + '%';
+        sparkle.style.top = Math.random() * 100 + '%';
+        sparkle.style.width = (Math.random() * 8 + 3) + 'px';
+        sparkle.style.height = sparkle.style.width;
+        sparkle.style.animationDelay = Math.random() * 8 + 's';
+        sparkle.style.animationDuration = (Math.random() * 6 + 4) + 's';
+        container.appendChild(sparkle);
+      }
+    }
+    createSparkles();
+
+    const state = {
+      currentStage: 'imageOnly',
+      stage2Situation: 0,
+      stage3Situation: 0,
+      stage5Situation: 0,
+      team1Name: '💜 Чуткие Сердца',
+      team2Name: '🧡 Добрые Мысли',
+      team1Score: 0,
+      team2Score: 0,
+      team1Votes: 0,
+      team2Votes: 0,
+      winners: {},
+      showTeams: false,
+      currentTaskTeam: null,
+    };
+
+    const dynamicContent = document.getElementById('dynamicContent');
+    const actionPanel = document.getElementById('actionPanel');
+    const teamsBar = document.getElementById('teamsBar');
+
+    function updateTeamsBar() {
+      if (state.showTeams) {
+        teamsBar.classList.remove('hidden-bar');
+        teamsBar.innerHTML = `
+          <div class="team-card team1">
+            <div>${state.team1Name}</div>
+            <div class="team-score">🍃 ${state.team1Score}</div>
+            <div class="team-votes">🗣️ В этом испытании: ${state.team1Votes}</div>
+          </div>
+          <div class="team-card team2">
+            <div>${state.team2Name}</div>
+            <div class="team-score">🍃 ${state.team2Score}</div>
+            <div class="team-votes">🗣️ В этом испытании: ${state.team2Votes}</div>
+          </div>
+        `;
+      } else {
+        teamsBar.classList.add('hidden-bar');
+      }
+    }
+    
+    function updateTeamsBarFinalOnlyNames() {
+      teamsBar.classList.remove('hidden-bar');
+      teamsBar.innerHTML = `
+        <div class="team-card-final team1">
+          ✨ ${state.team1Name}
+        </div>
+        <div class="team-card-final team2">
+          ✨ ${state.team2Name}
+        </div>
+      `;
+    }
+
+    function showTeams() {
+      state.showTeams = true;
+      updateTeamsBar();
+    }
+
+    function showTeamsFinalStyle() {
+      state.showTeams = true;
+      updateTeamsBarFinalOnlyNames();
+    }
+
+    function hideTeams() {
+      state.showTeams = false;
+      updateTeamsBar();
+    }
+
+    function resetVotes() {
+      state.team1Votes = 0;
+      state.team2Votes = 0;
+      updateTeamsBar();
+    }
+
+    function clearActionPanel() {
+      actionPanel.innerHTML = '';
+    }
+
+    function setContent(html) {
+      dynamicContent.innerHTML = html;
+    }
+
+    function showWinnerSelection(stageKey, nextCallback) {
+      clearActionPanel();
+      const winnerDiv = document.createElement('div');
+      winnerDiv.className = 'winner-select';
+      winnerDiv.innerHTML = '<p style="font-weight:700; margin-bottom:8px; width:100%; text-align:center;">Кто лучше справился в этом испытании?</p>';
+      
+      const btn1 = document.createElement('button');
+      btn1.className = 'btn btn-team1';
+      btn1.innerText = state.team1Name;
+      btn1.addEventListener('click', () => {
+        state.winners[stageKey] = 'team1';
+        state.team1Score++;
+        updateTeamsBar();
+        nextCallback();
+      });
+      
+      const btn2 = document.createElement('button');
+      btn2.className = 'btn btn-team2';
+      btn2.innerText = state.team2Name;
+      btn2.addEventListener('click', () => {
+        state.winners[stageKey] = 'team2';
+        state.team2Score++;
+        updateTeamsBar();
+        nextCallback();
+      });
+
+      const btnDraw = document.createElement('button');
+      btnDraw.className = 'btn btn-draw';
+      btnDraw.innerText = '🤝 Ничья';
+      btnDraw.addEventListener('click', () => {
+        state.winners[stageKey] = 'draw';
+        state.team1Score++;
+        state.team2Score++;
+        updateTeamsBar();
+        nextCallback();
+      });
+      
+      winnerDiv.appendChild(btn1);
+      winnerDiv.appendChild(btn2);
+      winnerDiv.appendChild(btnDraw);
+      actionPanel.appendChild(winnerDiv);
+    }
+
+    function askWhoAnswered(mainActionCallback) {
+      clearActionPanel();
+      const whoDiv = document.createElement('div');
+      whoDiv.style.textAlign = 'center';
+      whoDiv.innerHTML = '<p style="font-weight:700; margin-bottom:8px;">Кто ответил?</p>';
+      
+      const whoContainer = document.createElement('div');
+      whoContainer.className = 'who-answered';
+      
+      const btnTeam1 = document.createElement('button');
+      btnTeam1.className = 'btn btn-team1';
+      btnTeam1.style.cssText = 'font-size:0.9rem; padding:10px 18px;';
+      btnTeam1.innerText = state.team1Name;
+      btnTeam1.addEventListener('click', () => {
+        state.team1Votes++;
+        state.currentTaskTeam = 'team1';
+        updateTeamsBar();
+        mainActionCallback();
+      });
+      
+      const btnTeam2 = document.createElement('button');
+      btnTeam2.className = 'btn btn-team2';
+      btnTeam2.style.cssText = 'font-size:0.9rem; padding:10px 18px;';
+      btnTeam2.innerText = state.team2Name;
+      btnTeam2.addEventListener('click', () => {
+        state.team2Votes++;
+        state.currentTaskTeam = 'team2';
+        updateTeamsBar();
+        mainActionCallback();
+      });
+      
+      const btnBoth = document.createElement('button');
+      btnBoth.className = 'btn';
+      btnBoth.style.cssText = 'font-size:0.9rem; padding:10px 18px; background:linear-gradient(180deg, #c0c0c0, #909090); color:#fff; border-color:#d0d0d0;';
+      btnBoth.innerText = 'Обе команды';
+      btnBoth.addEventListener('click', () => {
+        state.team1Votes++;
+        state.team2Votes++;
+        state.currentTaskTeam = 'both';
+        updateTeamsBar();
+        mainActionCallback();
+      });
+      
+      whoContainer.appendChild(btnTeam1);
+      whoContainer.appendChild(btnTeam2);
+      whoContainer.appendChild(btnBoth);
+      whoDiv.appendChild(whoContainer);
+      actionPanel.appendChild(whoDiv);
+    }
+
+    // ---------- СЛАЙД 1: ТОЛЬКО КАРТИНКА ПИСЬМА ----------
+    function showImageOnly() {
+      state.currentStage = 'imageOnly';
+      hideTeams();
+      setContent(`
+        <div class="image-only-slide">
+          <img 
+            src="https://sun9-24.userapi.com/s/v1/ig2/Z75UIRyhWMzikXwkhZ3EF-PXIxGLU_yh_TGk3GKPy5lRTH4oMst5MV4MXwCVxm26i6W4P6itj9Ckco7afrQT7HZH.jpg?quality=95&as=32x26,48x38,72x58,108x86,160x128,240x192,360x288,480x384,540x432,640x512,720x576,1080x864,1280x1024,1402x1122&from=bu&u=E_wxJWL8DQ1FsN6ZMMWcV8jSI5Mhwz9JjYDADTTtd8U&cs=1402x0" 
+            alt="Письмо из Дружбограда"
+          >
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '📖 Открыть письмо';
+      nextBtn.addEventListener('click', () => {
+        showLetterOnImage();
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    // ---------- СЛАЙД 2: ПИСЬМО НА ФОНЕ ----------
+    function showLetterOnImage() {
+      state.currentStage = 'letterOnImage';
+      hideTeams();
+      setContent(`
+        <div class="letter-on-image">
+          <img 
+            src="https://sun9-38.userapi.com/s/v1/ig2/mEFSBKi8X5nFcfbtPuqDv6iUZJkeA4Ov7dP0WXhuwnYkdosfdIdIps-v5hp6FTJc3FQTOiFprumXMjFb2kGSYbGt.jpg?quality=95&as=32x26,48x38,72x58,108x86,160x128,240x192,360x288,480x384,540x432,640x512,720x576,1080x864,1280x1024,1402x1122&from=bu&u=MZlQogSPjXgtY4i_zd3O6YTl56ETiIp4ux-H5cCtRCw&cs=1280x0" 
+            alt="Фон письма"
+          >
+          <div class="letter-text-overlay">
+            <p>
+              📜 <strong>Письмо из Дружбограда</strong><br><br>
+              «Помогите! Наш город в опасности!<br>
+              Злой волшебник Буллингус сорвал все листья с Дерева Дружбы. 
+              Теперь жители ссорятся и забыли, как дружить. 
+              Если не вернуть листья до заката — дружба исчезнет навсегда!»
+            </p>
+          </div>
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '📜 Читать дальше';
+      nextBtn.addEventListener('click', () => {
+        showGameExplanation();
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    // ---------- СЛАЙД 3: ОБЪЯСНЕНИЕ ИГРЫ ----------
+    function showGameExplanation() {
+      state.currentStage = 'gameExplanation';
+      hideTeams();
+      setContent(`
+        <div class="instruction-slide">
+          <h3>🌟 Добро пожаловать в Дружбоград!</h3>
+          <p>Вы станете отрядом юных психологов и отправитесь на поиски волшебных листьев.</p>
+          <p>Вас ждут <strong>5 испытаний</strong>, в которых вы вернёте городу дружбу.</p>
+          <p>Вы разделитесь на две команды:</p>
+          <p style="font-size:1.2rem; margin:8px 0;">💜 <strong>Чуткие Сердца</strong> и 🧡 <strong>Добрые Мысли</strong></p>
+          <p>После каждого испытания мы будем выбирать, какая команда справилась лучше.</p>
+          <p>А на каждом задании будем отмечать, кто дал ответ!</p>
+          <p>В конце игры подведём итоги и спасём Дружбоград!</p>
+          <p style="font-size:1.1rem; margin-top:10px; color:#6b4f2c;">Готовы? Тогда начнём!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '🌿 К испытаниям!';
+      nextBtn.addEventListener('click', () => {
+        showTeams();
+        resetVotes();
+        showStage2Instruction();
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    // ========== ИСПЫТАНИЕ 1: ЗЕРКАЛО САМООЦЕНКИ ==========
+    function showStage2Instruction() {
+      state.currentStage = 'stage2Instruction';
+      showTeams();
+      resetVotes();
+      setContent(`
+        <div class="instruction-slide">
+          <h3>🪞 Испытание 1. Зеркало Самооценки</h3>
+          <img 
+            src="https://sun9-9.userapi.com/s/v1/ig2/8Y2gcg9XBy94bHixaLl9bDU-HtvGrkNZkSl60NLjYyl6OYOjHogaEH_UsprZ_X9LaecWiVioooKvypIuRjyuzNhd.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&u=KU0zS-MA1g0CqPTT26pyRbd3d2tlN21OnCPOaBFIiCI&cs=1024x0" 
+            alt="Зеркало Самооценки"
+          >
+          <p>Буллингус заколдовал зеркала: теперь жители думают о себе плохо и верят каждому плохому слову.</p>
+          <p>Послушайте, что герой говорит сам себе. Найдите, что в его словах неправда, и придумайте добрые слова вместо них.</p>
+          <p style="font-size:1.1rem; margin-top:10px; color:#6b4f2c;">Сначала обсудите в командах, потом отвечайте по очереди!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '🪞 Подойти к зеркалу';
+      nextBtn.addEventListener('click', () => {
+        startStage2Mirror(0);
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    function startStage2Mirror(index) {
+      state.currentStage = 'stage2';
+      state.stage2Situation = index;
+
+      const mirrors = [
+        {
+          hero: '🧒 Артём, 11 лет',
+          thought: '«Я получил четвёрку по математике. Я полный неудачник. У меня никогда ничего не получится. Все считают меня глупым.»',
+          question: 'Что Артём говорит о себе неправильно? Придумайте добрые слова вместо его плохих мыслей.'
+        },
+        {
+          hero: '👧 Лиза, 13 лет',
+          thought: '«Я не поздоровалась с одноклассницей, а она не улыбнулась. Значит, она меня ненавидит. Я всем противна.»',
+          question: 'Что Лиза придумала сама, а чего она на самом деле не знает? Придумайте добрые слова вместо её плохих мыслей.'
+        },
+        {
+          hero: '👦 Максим, 10 лет',
+          thought: '«Меня не выбрали капитаном команды. Я никому не нужен. Лучше вообще не играть.»',
+          question: 'Почему Максим расстроился и что он сказал о себе неправильно? Придумайте добрые слова вместо его плохих мыслей.'
+        }
+      ];
+
+      const m = mirrors[index];
+
+      setContent(`
+        <div class="situation-card">
+          <h3 style="color:#5c3d1a;">🪞 Зеркало Самооценки</h3>
+          <p style="font-size:1.2rem; font-weight:700; color:#4a3520;">Герой: ${m.hero}</p>
+          <div class="thought-card">
+            <strong>💭 Герой думает:</strong><br><br>
+            ${m.thought}
+          </div>
+          <p style="font-size:1.3rem; font-weight:700; color:#3d2b13; margin-top:10px;">${m.question}</p>
+          <p style="font-size:1.05rem; color:#6b4f2c; margin-top:10px; font-style:italic;">Обсудите в командах и придумайте свой ответ. Когда будете готовы — нажмите кнопку ниже.</p>
+        </div>
+      `);
+      clearActionPanel();
+
+      const readyBtn = document.createElement('button');
+      readyBtn.className = 'btn';
+      readyBtn.innerText = '✨ Мы ответили!';
+      readyBtn.addEventListener('click', () => {
+        askWhoAnswered(() => {
+          showMirrorReframe(index);
+        });
+      });
+      actionPanel.appendChild(readyBtn);
+    }
+
+    function showMirrorReframe(index) {
+      const mirrors = [
+        { reframe: '«Я получил четвёрку. Это грустно, но одна оценка ничего не решает. Я могу разобраться и исправить.»' },
+        { reframe: '«Она могла не улыбнуться по много причин, и это не про меня. Я не могу знать, что она думает.»' },
+        { reframe: '«Меня не выбрали капитаном, и мне обидно. Но это не значит, что я не нужен. Я могу помочь команде и по-другому.»' }
+      ];
+
+      setContent(`
+        <div class="situation-card">
+          <h3 style="color:#5c3d1a;">🪞 Зеркало Самооценки</h3>
+          <p style="font-size:1.2rem; font-weight:700; color:#4a3520;">Добрые слова вместо плохих:</p>
+          <div class="narrative-box" style="background:linear-gradient(135deg, #e8f5e0, #d0ecc0); border-color:#7ab85a; color:#2a5a1a;">
+            ${mirrors[index].reframe}
+          </div>
+          <div class="leaf-get">🍃</div>
+        </div>
+      `);
+      clearActionPanel();
+
+      if (index < 2) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn';
+        nextBtn.innerText = '➡️ Следующее зеркало';
+        nextBtn.addEventListener('click', () => {
+          startStage2Mirror(index + 1);
+        });
+        actionPanel.appendChild(nextBtn);
+      } else {
+        const leafBtn = document.createElement('button');
+        leafBtn.className = 'btn btn-leaf';
+        leafBtn.innerText = '🍃 Получить лист';
+        leafBtn.addEventListener('click', () => {
+          showWinnerSelection('stage1', () => {
+            showStage3Instruction();
+          });
+        });
+        actionPanel.appendChild(leafBtn);
+      }
+    }
+
+    // ========== ИСПЫТАНИЕ 2: ЛАБИРИНТ КОНФЛИКТА ==========
+    function showStage3Instruction() {
+      state.currentStage = 'stage3Instruction';
+      resetVotes();
+      setContent(`
+        <div class="instruction-slide">
+          <h3>🌀 Испытание 2. Лабиринт Конфликта</h3>
+          <img src="https://sun9-1.userapi.com/s/v1/ig2/nc9D9FqC4_2xHj1XLUgfo-2wSpTDyYkSMzuN4HB_Bjb-xOsnVO9C8ibJ-mVmTiO7bl7vgEhqkXBLkey3gzKvPH7z.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&cs=1024x0" alt="Лабиринт Конфликта">
+          <p>Буллингус поссорил жителей. В каждой ссоре есть то, что случилось на самом деле, и то, что люди сами придумали.</p>
+          <p>Вам нужно разобрать ссору и придумать, как помириться, чтобы дружба осталась.</p>
+          <p style="font-size:1.1rem; margin-top:10px; color:#6b4f2c;">Победителя этого испытания мы выберем только после прохождения всего Лабиринта!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '🌀 Войти в Лабиринт';
+      nextBtn.addEventListener('click', () => {
+        startStage3Conflict(0);
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    function startStage3Conflict(index) {
+      state.currentStage = 'stage3';
+      state.stage3Situation = index;
+
+      const conflicts = [
+        {
+          scene: '🏫 В классе',
+          fact: 'Петя взял со стола Оли ластик без разрешения.',
+          interpretation: 'Оля думает: «Он специально взял мою вещь, чтобы меня позлить».',
+          emotion: 'Оля злится и обижается. Петя растерялся и стыдится.',
+          need: 'Оле важно, чтобы её вещи уважали. Пете важно, чтобы его не считали вором.',
+          question: 'Как помириться Оле и Пете, чтобы дружба осталась? Придумайте свой ответ.'
+        },
+        {
+          scene: '⚽ На площадке',
+          fact: 'Команда Миши проиграла матч. Миша не забил решающий гол.',
+          interpretation: 'Миша думает: «Все считают меня виноватым. Я подвёл команду».',
+          emotion: 'Миша чувствует вину и стыд. Другие игроки расстроены.',
+          need: 'Мише нужна поддержка. Команде важно не поссориться.',
+          question: 'Как команде поступить с Мишей, чтобы дружба осталась? Придумайте свой ответ.'
+        },
+        {
+          scene: '💬 В переписке',
+          fact: 'Аня отправила подруге сообщение и не получила ответа в течение дня.',
+          interpretation: 'Аня думает: «Она меня игнорирует. Я ей больше не интересна».',
+          emotion: 'Аня тревожится и обижается. Подруга, может быть, просто была занята.',
+          need: 'Ане важно чувствовать, что она нужна. Подруге важно личное пространство.',
+          question: 'Как Ане и подруге помириться, чтобы дружба осталась? Придумайте свой ответ.'
+        }
+      ];
+
+      const c = conflicts[index];
+
+      setContent(`
+        <div class="situation-card">
+          <h3 style="color:#5c3d1a;">🌀 Лабиринт Конфликта</h3>
+          <p style="font-size:1.2rem; font-weight:700; color:#4a3520;">${c.scene}</p>
+          <div class="conflict-scheme">
+            <div class="conflict-step"><span>📌 Что случилось на самом деле:</span> ${c.fact}</div>
+            <div class="conflict-step"><span>🧠 Что человек придумал сам:</span> ${c.interpretation}</div>
+            <div class="conflict-step"><span>💢 Что все чувствуют:</span> ${c.emotion}</div>
+            <div class="conflict-step"><span>💛 Что важно каждому:</span> ${c.need}</div>
+          </div>
+          <p style="font-size:1.3rem; font-weight:700; color:#3d2b13; margin-top:10px;">${c.question}</p>
+          <p style="font-size:1.05rem; color:#6b4f2c; margin-top:10px; font-style:italic;">Обсудите в командах и придумайте свой ответ. Когда будете готовы — нажмите кнопку ниже.</p>
+        </div>
+      `);
+      clearActionPanel();
+
+      const readyBtn = document.createElement('button');
+      readyBtn.className = 'btn';
+      readyBtn.innerText = '✨ Мы ответили!';
+      readyBtn.addEventListener('click', () => {
+        if (index < 2) {
+          startStage3Conflict(index + 1);
+        } else {
+          showStage3Complete();
+        }
+      });
+      actionPanel.appendChild(readyBtn);
+    }
+
+    function showStage3Complete() {
+      state.currentStage = 'stage3Complete';
+      setContent(`
+        <div class="situation-card">
+          <h3 style="color:#5c3d1a;">🌀 Лабиринт Конфликта</h3>
+          <img src="https://sun9-53.userapi.com/s/v1/ig2/Kaqa2yBVaMUG4y2qCyOiQwWlhuV-vabyTb0AcQ6cMFqs8iSZdYmoWK3Wq3xOppgE1Pi4WdYr23aWwwaflpkhcrr_.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&cs=1024x0" alt="Лабиринт пройден">
+          <p style="font-size:1.4rem;">Вы разобрали все ссоры и нашли путь к примирению!</p>
+          <p style="font-size:1.2rem;">Теперь жители снова слышат друг друга и умеют договариваться.</p>
+          <div class="leaf-get">🍃</div>
+        </div>
+      `);
+      clearActionPanel();
+      const leafBtn = document.createElement('button');
+      leafBtn.className = 'btn btn-leaf';
+      leafBtn.innerText = '🍃 Получить лист';
+      leafBtn.addEventListener('click', () => {
+        showWinnerSelection('stage2', () => {
+          showStage4Instruction();
+        });
+      });
+      actionPanel.appendChild(leafBtn);
+    }
+
+    // ========== ИСПЫТАНИЕ 3: АЛЛЕЯ ЭМОЦИЙ ==========
+    function showStage4Instruction() {
+      state.currentStage = 'stage4Instruction';
+      resetVotes();
+      setContent(`
+        <div class="instruction-slide">
+          <h3>🤐 Испытание 3. Аллея Заколдованных Эмоций</h3>
+          <img src="https://sun9-31.userapi.com/s/v1/ig2/qQdlweDatiKZWDsgjv5YipN9b80tsfM4Sw7W-rSbYGdmQfuZxKy5Svmd7ZaV_c3rBNkdQh-QVQ40fi2nt_qaXV2C.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&u=NU7UnmOY_ApHxBXrnlxbYnM1mLMQSrSj1LMRdGsAJQM&cs=1024x0" alt="Аллея Эмоций">
+          <p>Буллингус заколдовал эмоции — их нельзя называть словами!</p>
+          <p>Один человек показывает эмоцию без слов, а остальные угадывают.</p>
+          <p>Потом меняйтесь ролями, чтобы каждый попробовал.</p>
+          <p style="font-size:1.1rem; margin-top:10px; color:#6b4f2c;">Вы докажете, что умеете замечать чувства других!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const leafBtn = document.createElement('button');
+      leafBtn.className = 'btn btn-leaf';
+      leafBtn.innerText = '🍃 Получить лист';
+      leafBtn.addEventListener('click', () => {
+        showWinnerSelection('stage3', () => {
+          showFizminutka();
+        });
+      });
+      actionPanel.appendChild(leafBtn);
+    }
+
+    // ========== ФИЗМИНУТКА ПОСЛЕ 3 ИСПЫТАНИЯ (новая песня) ==========
+    function showFizminutka() {
+      state.currentStage = 'fizminutka';
+      resetVotes();
+      setContent(`
+        <div class="instruction-slide">
+          <h3>🎵 Физминутка. «Дружба — это не работа!»</h3>
+          <div class="music-card">
+            <div class="music-icon">🎶</div>
+            <div class="music-info">
+              <div class="music-title">Дружба — это не работа</div>
+              <div class="music-artist">Детские песни</div>
+              <div class="music-time">⏱️ 02:33</div>
+            </div>
+          </div>
+          <audio id="fizminutkaAudio" controls preload="auto">
+            <source src="https://detskie-pesni.com/mp3/249.mp3" type="audio/mpeg">
+            Ваш браузер не поддерживает аудио. Откройте песню по ссылке: 
+            <a href="https://detskie-pesni.com/prazdniki/den-druzej/249-druzhba-jeto-ne-rabota.html" target="_blank" rel="noopener">Дружба — это не работа</a>
+          </audio>
+          <p>Встаньте, повторяйте движения за учителем и подпевайте!</p>
+          <p style="font-size:1.1rem; margin-top:10px; color:#6b4f2c;">Размялись? Тогда идём дальше спасать Дружбоград!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '🎵 Мы размялись!';
+      nextBtn.addEventListener('click', () => {
+        const audio = document.getElementById('fizminutkaAudio');
+        if (audio) audio.pause();
+        showStage5Instruction();
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    // ========== ИСПЫТАНИЕ 4: БАШНЯ ВРЕДНЫХ СОВЕТОВ (4 совета) ==========
+    function showStage5Instruction() {
+      state.currentStage = 'stage5Instruction';
+      resetVotes();
+      setContent(`
+        <div class="instruction-slide">
+          <h3>🗼 Испытание 4. Башня Вредных Советов</h3>
+          <img src="https://sun9-64.userapi.com/s/v1/ig2/ANfnfKISbw4OTZar8LBiiEnrEKQmOCczp7LDjuYOitzn8kEtCD1256LSrXrT4zT4_rqptK6wGhIhy-GXEDaIJFWA.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&cs=1024x0" alt="Башня">
+          <p>Буллингус считает, что люди должны быть равнодушными и жестокими.</p>
+          <p>На стенах башни висят вредные советы. Но мы знаем, как правильно!</p>
+          <p>Прочитайте каждый вредный совет и предложите добрый вместо него.</p>
+          <p style="font-size:1.1rem; margin-top:10px; color:#6b4f2c;">Указывайте, кто предложил добрый совет!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '🗼 Войти в Башню';
+      nextBtn.addEventListener('click', () => {
+        startStage5Tower(0);
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    function startStage5Tower(index) {
+      state.currentStage = 'stage5';
+      state.stage5Situation = index;
+      const badAdvices = [
+        '❌ «Новенький стоит один — пусть постоит, не подходи»',
+        '❌ «Ребёнка обзывают — это смешно, смейся вместе со всеми»',
+        '❌ «Кто-то проиграл — не утешай, пусть сам справляется»',
+        '❌ «Помогать другим — пустая трата времени»'
+      ];
+      
+      setContent(`
+        <div class="situation-card">
+          <h3 style="color:#5c3d1a;">🗼 Башня Вредных Советов</h3>
+          <p style="font-size:1.1rem; color:#6b4f2c;">Вредный совет от Буллингуса (${index + 1} из 4):</p>
+          <div class="bad-advice-card">${badAdvices[index]}</div>
+          <p style="font-weight:700; color:#2d5a1e; margin-top:15px;">Придумайте добрый совет вместо вредного!</p>
+        </div>
+      `);
+      clearActionPanel();
+      
+      const destroyBtn = document.createElement('button');
+      destroyBtn.className = 'btn';
+      destroyBtn.innerText = '✨ Разрушить';
+      destroyBtn.addEventListener('click', () => {
+        askWhoAnswered(() => {
+          if (index < 3) {
+            startStage5Tower(index + 1);
+          } else {
+            showStage5Complete();
+          }
+        });
+      });
+      actionPanel.appendChild(destroyBtn);
+    }
+
+    function showStage5Complete() {
+      state.currentStage = 'stage5Complete';
+      setContent(`
+        <div class="situation-card">
+          <h3 style="color:#5c3d1a;">🗼 Башня Вредных Советов</h3>
+          <img src="https://sun9-24.userapi.com/s/v1/ig2/QYXyNgGX74S3jR4eF31ZZ6rO17MbG028YpHvLGcpbDWvx5khSLwL5Vw6ydGLCUXseZfy26TQ0A_wpPcgcH0PPMjo.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&cs=1024x0" alt="Победа">
+          <p style="font-size:1.4rem;">Все вредные советы разрушены!</p>
+          <p style="font-size:1.2rem;">Доброта и смелость победили.</p>
+          <div class="leaf-get">🍃</div>
+        </div>
+      `);
+      clearActionPanel();
+      const leafBtn = document.createElement('button');
+      leafBtn.className = 'btn btn-leaf';
+      leafBtn.innerText = '🍃 Получить лист';
+      leafBtn.addEventListener('click', () => {
+        showWinnerSelection('stage4', () => {
+          showDruzhbaInstruction();
+        });
+      });
+      actionPanel.appendChild(leafBtn);
+    }
+
+    // ========== ИСПЫТАНИЕ 5: ТАЙНА ДЕРЕВА ДРУЖБЫ ==========
+    function showDruzhbaInstruction() {
+      state.currentStage = 'druzhbaInstruction';
+      resetVotes();
+      setContent(`
+        <div class="instruction-slide">
+          <h3>🌳 Испытание 5. Тайна Дерева Дружбы</h3>
+          <img 
+            src="https://sun9-47.vkuserphoto.ru/s/v1/ig2/OdjoKFEyVo8EY5y57u7wdbC4sgo7Dj1flK_kgqJGgUX-XUCtyYsjbjyK7QByd6uydd0q0rwUtAQskuU-vPsrI8qE.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&cs=1024x0" 
+            alt="Дерево Дружбы"
+          >
+          <p>Вы почти у цели! Остался последний лист.</p>
+          <p>Чтобы получить его, нужно разгадать главный секрет дружбы.</p>
+          <p>Придумайте слова на каждую букву слова «ДРУЖБА».</p>
+          <p style="font-size:1.1rem; margin-top:10px; color:#6b4f2c;">Именно из этих качеств рождается настоящая дружба!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.innerText = '🌳 К Дереву Дружбы';
+      nextBtn.addEventListener('click', () => {
+        showFullscreenDruzhba();
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    function showFullscreenDruzhba() {
+      state.currentStage = 'druzhbaWord';
+      setContent(`
+        <div class="fullscreen-word">Д Р У Ж Б А</div>
+        <p style="font-size:1.3rem; color:#4a3520; font-weight:700;">Придумайте слова на каждую букву</p>
+      `);
+      clearActionPanel();
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn btn-leaf';
+      nextBtn.innerText = '🍃 Получить последний лист';
+      nextBtn.addEventListener('click', () => {
+        showWinnerSelection('stage5', () => {
+          showFinale();
+        });
+      });
+      actionPanel.appendChild(nextBtn);
+    }
+
+    // ========== ФИНАЛ ==========
+    function showFinale() {
+      state.currentStage = 'finale';
+      showTeamsFinalStyle();
+      
+      setContent(`
+        <div class="narrative-box" style="background:linear-gradient(135deg, #fffde7, #fff3c8);">
+          <h3 style="font-size:2rem; color:#4a2c0a;">🎉 Дерево Дружбы спасено!</h3>
+          <img 
+            src="https://sun9-6.userapi.com/s/v1/ig2/ntGIpEhT0mDiYibX_Z3hD9NLVmRCx1_Cvzdp9hmBMjdaR1EpR8o5o6ODEt4mXJXJX1aIl8PklYSzNaCDd1YtBGwE.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,1024x1024&from=bu&cs=1024x0" 
+            alt="Дерево Дружбы"
+            style="width:100%; max-width:400px; border-radius:25px; margin:10px 0; box-shadow:0 8px 20px rgba(0,0,0,0.3); border:3px solid #d4a853;"
+          >
+          <div style="font-size:4rem; margin:10px;">🌳🍃✨</div>
+          <p style="font-size:1.4rem; font-weight:700; margin:10px 0;">Буллингус проиграл! Дружба победила!</p>
+          <p style="font-size:1.2rem;">Вы вернули все пять волшебных листьев, и теперь жители Дружбограда снова умеют дружить, помогать друг другу и замечать тех, кому нужна поддержка.</p>
+          <p style="font-size:1.3rem; font-weight:700; margin-top:15px;">💖 Спасибо вам, юные спасатели Дружбограда!</p>
+        </div>
+      `);
+      clearActionPanel();
+      const diplomaBtn = document.createElement('button');
+      diplomaBtn.className = 'btn';
+      diplomaBtn.innerText = '🏅 Получить грамоту';
+      diplomaBtn.addEventListener('click', () => {
+        showDiploma();
+      });
+      actionPanel.appendChild(diplomaBtn);
+    }
+
+    // ========== ГРАМОТА (с вводом имени) ==========
+    function showDiploma() {
+      state.currentStage = 'diploma';
+      showTeamsFinalStyle();
+      setContent(`
+        <div class="diploma-wrapper">
+          <div class="diploma" id="diplomaBlock">
+            <div class="diploma-title">Грамота</div>
+            <div class="diploma-subtitle">🌳 Дружбоград 🌳</div>
+            <hr class="diploma-line">
+            <div class="diploma-text">Награждается</div>
+            <div class="diploma-name-row">
+              <span>Имя:</span>
+              <input 
+                type="text" 
+                class="diploma-name-input" 
+                id="diplomaNameInput" 
+                placeholder="впиши своё имя" 
+                maxlength="60"
+                autocomplete="off"
+              >
+            </div>
+            <div class="diploma-text">за успешное спасение Дерева Дружбы</div>
+            <div class="diploma-big-text">юный спасатель Дружбограда!</div>
+            <hr class="diploma-line">
+            <div class="diploma-text">
+              Ты вернул все пять волшебных листьев, помог жителям снова дружить<br>
+              и доказал, что доброта и смелость побеждают!
+            </div>
+            <div class="diploma-emojis">🍃 🌳 🍃</div>
+            <div class="diploma-footer">
+              <div class="diploma-sign">
+                <div class="diploma-sign-line"></div>
+                <div>подпись волшебника</div>
+              </div>
+              <div class="diploma-seal">🏅</div>
+              <div class="diploma-sign">
+                <div class="diploma-sign-line"></div>
+                <div>дата</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      clearActionPanel();
+      const printBtn = document.createElement('button');
+      printBtn.className = 'btn btn-leaf';
+      printBtn.innerText = '🖨️ Распечатать грамоту';
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+      actionPanel.appendChild(printBtn);
+    }
+
+    showImageOnly();
+  })();
+</script>
+</body>
+</html>

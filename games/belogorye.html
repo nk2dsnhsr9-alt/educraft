@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тайна Белогорья: Живая Вода</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Аутентичные сказочные шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Ruslan+Display&family=Caveat:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Comfortaa', cursive, sans-serif;
+      background: radial-gradient(circle at 50% 15%, #1e1b4b 0%, #09090b 100%);
+      color: #332211;
+      user-select: none;
+      overflow-x: hidden;
+    }
+    .title-font {
+      font-family: 'Ruslan Display', cursive;
+    }
+    .script-font {
+      font-family: 'Caveat', cursive;
+    }
+    /* Сказочный узорный свиток */
+    .parchment-card {
+      background: #fffdf5 linear-gradient(180deg, rgba(254, 243, 199, 0.45) 0%, rgba(255, 255, 255, 0.85) 100%);
+      border: 4px solid #b45309;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(217, 119, 6, 0.15);
+      border-radius: 1.5rem;
+      position: relative;
+    }
+    .parchment-card::before, .parchment-card::after {
+      content: "⚜";
+      position: absolute;
+      top: -16px;
+      background: #b45309;
+      color: #fde68a;
+      border-radius: 9999px;
+      padding: 2px 10px;
+      font-size: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .parchment-card::before { left: 24px; }
+    .parchment-card::after { right: 24px; }
+
+    /* Сказочные кнопки */
+    .btn-fairytale {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      border-bottom: 4px solid #78350f;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+    .btn-fairytale:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.4);
+    }
+    .btn-fairytale:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      border-bottom: 4px solid #064e3b;
+      transition: all 0.15s ease;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    /* ИДЕАЛЬНАЯ РАМКА ДЛЯ КАРТИНОК:
+       картинка видна полностью (object-fit: contain),
+       рамка автоматически принимает пропорции картинки */
+    .avatar-frame {
+      border: 3px solid #d97706;
+      border-radius: 1.25rem;
+      background: #fef3c7;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      overflow: hidden;
+      display: inline-block;
+      max-width: 100%;
+      line-height: 0;
+    }
+    .avatar-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    @keyframes gentle-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-anim {
+      animation: gentle-float 3s ease-in-out infinite;
+    }
+    .shake-anim {
+      animation: shake 0.4s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    #confettiCanvas {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    /* Видео-контейнер для аккуратного отображения на слайде */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      border: 4px solid #b45309;
+      background: #000;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* СТИЛИ ПЕЧАТИ ГРАМОТЫ: на принтер уходит только сам наградной лист */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      header, footer, #confettiCanvas, .no-print {
+        display: none !important;
+      }
+      #printableCertificate, #printableCertificate * {
+        visibility: visible;
+      }
+      #printableCertificate {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 24px;
+        border: 8px double #b45309 !important;
+        box-shadow: none !important;
+        background: #fffdf5 !important;
+        color: #1c1917 !important;
+      }
+      .cert-input-print {
+        border: none !important;
+        background: transparent !important;
+        text-align: center !important;
+        font-size: 26pt !important;
+        font-weight: bold !important;
+      }
+    }
+    /* Стили для писем */
+    .letter-paper {
+      background: #fef9e7;
+      background-image: linear-gradient(#f0e6d2 1px, transparent 1px);
+      background-size: 100% 2.2rem;
+      line-height: 2.2rem;
+      border: 2px solid #b45309;
+      border-radius: 1.5rem;
+      padding: 1.5rem 2rem;
+      font-family: 'Caveat', cursive;
+      font-size: 1.3rem;
+      color: #3e2c1b;
+      box-shadow: inset 0 0 20px rgba(180, 83, 9, 0.1);
+    }
+    .letter-paper p {
+      margin-bottom: 0.5rem;
+    }
+
+    /* Стили для полноэкранного титульного слайда */
+    #slide-title-art {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    #slide-title-art::before,
+    #slide-title-art::after {
+      display: none !important;
+    }
+    .fullscreen-title-img {
+      width: 100%;
+      height: auto;
+      max-height: 90vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4 text-slate-800">
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ШАПКА КВЕСТА БЕЗ ЛИШНИХ ТЕХНИЧЕСКИХ ПОДПИСЕЙ -->
+  <header class="max-w-5xl mx-auto w-full mb-3 flex flex-wrap items-center justify-between gap-3 bg-amber-950/90 p-3 sm:p-4 rounded-2xl border-2 border-amber-500 text-amber-100 shadow-2xl backdrop-blur no-print">
+    <div class="flex items-center gap-3">
+      <span class="text-3xl float-anim">💧</span>
+      <div>
+        <h1 class="title-font text-lg sm:text-2xl text-amber-300 tracking-wider">Тайна Живой Воды Белогорья</h1>
+        <p class="text-xs text-amber-200" id="headerSubtitle">Сбор трёх великих артефактов</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-3 sm:gap-4">
+      <!-- 3 ключевых артефакта сюжета -->
+      <div class="flex items-center gap-2.5 bg-amber-900/80 px-3 py-1.5 rounded-xl border border-amber-500/50">
+        <span class="text-xs text-amber-300 hidden sm:inline font-bold">Артефакты:</span>
+        <span id="art1" title="Путеводный Клубочек" class="opacity-30 grayscale transition-all text-xl">🧶</span>
+        <span id="art2" title="Зеркальный Щит" class="opacity-30 grayscale transition-all text-xl">🛡️</span>
+        <span id="art3" title="Сосуд с Живой Водой" class="opacity-30 grayscale transition-all text-xl">🏺</span>
+      </div>
+
+      <div class="bg-amber-900/90 px-3 py-1.5 rounded-xl border border-amber-400 text-center">
+        <span class="text-xs text-amber-300 block leading-tight">Мудрость</span>
+        <span class="text-base sm:text-lg font-bold text-yellow-300" id="scoreDisplay">0 ✨</span>
+      </div>
+      <button onclick="toggleAudio()" id="soundToggleBtn" class="bg-amber-800 hover:bg-amber-700 px-3 py-1.5 rounded-xl border border-amber-500 text-xs sm:text-sm font-semibold">
+        🔊 Звук
+      </button>
+    </div>
+  </header>
+
+  <!-- СЛАЙДЫ КВЕСТА -->
+  <main class="max-w-5xl mx-auto w-full flex-grow flex flex-col justify-center">
+
+    <!-- ==========================================
+         НОВЫЙ СЛАЙД 0: ТОЛЬКО БОЛЬШАЯ КАРТИНКА + КНОПКА
+         ========================================== -->
+    <section id="slide-title-art" class="parchment-card p-0 text-center w-full">
+      <div class="w-full flex justify-center items-center mb-6">
+        <img class="fullscreen-title-img rounded-2xl shadow-2xl"
+             style="display: block;-webkit-user-select: none;margin: auto;cursor: zoom-in;background-color: hsl(0, 0%, 90%);transition: background-color 300ms;"
+             src="https://psv4.vkuserphoto.ru/s/v1/d2/DbL6bLYqCupNZn0emiAtjynqebJaKqx4AyUdu8zLgesvhc8sQzDVKer006LQa2hUavLKFlmUm-neYWylXQ4bUa6dT_CYuETrw6IppUvR45PK02-4_jSr4Y2M7xpM178GN9JSZ0-S9-eF/Gemini_Generated_Image_4yavnj4yavnj4yav.jpg"
+             alt="Тайна Белогорья: Живая Вода">
+      </div>
+
+      <button onclick="goToSlide('slide-video-intro')" class="btn-fairytale text-white font-bold py-4 px-12 rounded-2xl text-lg sm:text-xl shadow-2xl">
+        Начать приключение ➡️
+      </button>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД 1: ПРИБЫТИЕ В СКАЗОЧНОЕ БЕЛОГОРЬЕ (ВИДЕО)
+         ========================================== -->
+    <section id="slide-video-intro" class="parchment-card p-6 sm:p-8 text-center hidden">
+      <h2 class="title-font text-2xl sm:text-3xl text-amber-950 mb-3">Прибытие в Сказочное Белогорье</h2>
+      
+      <!-- ПИСЬМО-СВИТОК -->
+      <div class="letter-paper max-w-2xl mx-auto mb-6 text-left">
+        <p class="script-font text-2xl text-amber-800 mb-2">Дорогие друзья!</p>
+        <p>Пишет вам старец-летописец из древнего Белогорья. Беда пришла в наши земли — Кощей Бессмертный сковал Живой Источник тремя чародейскими замками. Без живой воды вянут дубы, умолкают птицы, и сказка умирает.</p>
+        <p>Только вы, смелые и смышлёные ребята, можете вернуть воду и спасти наш мир! В пути вам помогут три артефакта: Путеводный Клубочек, Зеркальный Щит и Хрустальный Сосуд.</p>
+        <p class="mt-2">Спешите, время не ждёт! С уважением, старец-летописец.</p>
+      </div>
+
+      <!-- ВИДЕО (вводный ролик) -->
+      <div class="video-wrapper mb-6">
+        <iframe src="https://vk.ru/video_ext.php?oid=1102027881&id=456239023&hash=a05126bcf1b3021a" width="640" height="360" frameborder="0" allowfullscreen="1" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      </div>
+
+      <button onclick="goToSlide('slide-story-intro')" class="btn-fairytale text-white font-bold py-3.5 px-8 rounded-2xl text-base sm:text-lg shadow-lg">
+        Узнать, что приключилось ➡️
+      </button>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД 2: СЮЖЕТНАЯ ЗАВЯЗКА
+         ========================================== -->
+    <section id="slide-story-intro" class="parchment-card p-6 sm:p-8 hidden">
+      <h2 class="title-font text-2xl sm:text-3xl text-amber-950 mb-4 text-center">Беда в Сказочном Белогорье</h2>
+
+      <div class="letter-paper max-w-2xl mx-auto mb-6 text-left">
+        <p class="script-font text-2xl text-amber-800 mb-2">Здравствуйте, юные герои!</p>
+        <p>Мы, Иван Царевич и Василиса Прекрасная, обращаемся к вам с великой просьбой. Кощей Бессмертный иссушил наше волшебное озеро с Живой Водой, и теперь Белогорье погружается в сон.</p>
+        <p>Чтобы снять чары, нужно добыть три артефакта: Путеводный Клубочек у Бабы-яги, Зеркальный Щит у Змея Горыныча и Хрустальный Сосуд с Живой Водой из чертога Кощея.</p>
+        <p>Соберите дружину и отправляйтесь в путь! Мы верим в вашу смекалку и отвагу. Ваши Иван и Василиса.</p>
+      </div>
+
+      <!-- КАРТИНКА (полностью, рамка по картинке) -->
+      <div class="text-center mb-6">
+        <div class="avatar-frame max-w-md mx-auto">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/uNjsZ56_6qCGrF6zQ2qhzKcD8o3o7VvwKVAPHP6EUrA0SlGeYi4HnFPdBlQOzxmX5VkSMlvIGWPj-C4q6SWmU_6EV7IXy-HTC9vTG7aNQ9fu2iGHnimb-ONT-1endfpkch0Q-lCKJ0W-/Gemini_Generated_Image_6pjtm96pjtm96pjt.jpg"
+               alt="Кощей иссушил Живой Источник">
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="goToSlide('slide-story-map')" class="btn-fairytale text-white font-bold py-3 px-8 rounded-2xl text-base sm:text-lg shadow-lg">
+          Взглянуть на старинную карту ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД 3: ВАСИЛИСА РАЗВОРАЧИВАЕТ КАРТУ
+         ========================================== -->
+    <section id="slide-story-map" class="parchment-card p-6 sm:p-8 hidden">
+      <h2 class="title-font text-2xl sm:text-3xl text-amber-950 mb-4 text-center">Василиса разворачивает старинную карту...</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center mb-6">
+        <!-- КАРТИНКА -->
+        <div class="md:col-span-5 text-center">
+          <div class="avatar-frame max-w-sm mx-auto">
+            <img src="https://psv4.vkuserphoto.ru/s/v1/d2/ra7pgxiAWGJRYnoPrDsAlZPj1So__G8l45LOXmOPh4KPciFhT2Q415kpMrMOs47Wec6Fycogg2scOvzIKHEsEmPHksPZaFeC8EhlTBTjGGFiWP4ptPwjtivFjRtpcsvabY1Ql9_2jiyZ/Gemini_Generated_Image_pchw3xpchw3xpchw.jpg"
+                 alt="Старинная карта Белогорья">
+          </div>
+        </div>
+        <div class="md:col-span-7 space-y-2.5 text-xs sm:text-sm text-slate-800">
+          <div class="p-3 bg-amber-50 rounded-xl border border-amber-300">
+            🌲 <strong>1. Дремучий бор Бабы-яги:</strong> Нужно добыть <strong>Путеводный Клубочек</strong> (только он знает верную тропу через Огненные Топи).
+          </div>
+          <div class="p-3 bg-orange-50 rounded-xl border border-orange-300">
+            🔥 <strong>2. Калинов мост Змея Горыныча:</strong> Там сокрыт <strong>Зеркальный Богатырский Щит</strong> (он отразит ледяные чары Кощея).
+          </div>
+          <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-300">
+            🏰 <strong>3. Хрустальный чертог Кощея:</strong> Снять три замка и освободить <strong>Хрустальный Сосуд с Живой Водой</strong>!
+          </div>
+          <p class="text-amber-900 font-semibold italic text-center pt-1">
+            «Соберите все три артефакта, и чары Кощея падут!»
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="goToSlide('slide-intro-trial-1')" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          К первому испытанию! 🌲
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД 4: ТИТУЛЬНАЯ ЗАСТАВКА ИСПЫТАНИЯ 1
+         ========================================== -->
+    <section id="slide-intro-trial-1" class="parchment-card p-6 sm:p-8 hidden text-center">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-4xl mb-2">🌲 🦉 🏚️</div>
+        <h2 class="title-font text-2xl sm:text-4xl text-amber-950 mb-3">Первое испытание: Баба-яга — костяная нога</h2>
+
+        <!-- КАРТИНКА -->
+        <div class="avatar-frame max-w-lg mx-auto mb-4">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/RohyjwgKpHo-14qTVfvfeopYI9g_TGRKmRf5XpuZHUlD4G6LDw1we8xGSrF1FMIIZwzS2UZyN_llkhxYCMgob_Y0oJiS1WR4KwPh-pjjs7Ef3Bfhn3F_vlDuKXIEj_0UuOSh4FRR0rNb/Gemini_Generated_Image_8bxowp8bxowp8bxo.jpg"
+               alt="Баба-яга">
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-800 bg-amber-50 p-4 rounded-xl border border-amber-300 mb-6">
+          «Чую-чую, русский дух! За Путеводным Клубочком явились? Отдам его, коли докажете сметливость: сварите лесное зелье, разгадаете старинные слова предков и сложите стихи Учёного Кота!»
+        </p>
+
+        <button onclick="startTrialTasks(0)" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          Принять вызов Бабы-яги ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         ИНТЕРАКТИВНАЯ АРЕНА ЗАДАНИЙ (БЕЗ ИЗМЕНЕНИЙ)
+         ========================================== -->
+    <section id="slide-task-arena" class="parchment-card p-4 sm:p-7 hidden">
+      <!-- Верхний статус -->
+      <div class="flex flex-wrap items-center justify-between border-b-2 border-amber-300 pb-3 mb-4 gap-2">
+        <div>
+          <h2 class="title-font text-lg sm:text-xl text-amber-950" id="currentTrialLabel">Испытание 1 • Задание 1</h2>
+        </div>
+        <!-- 3 шага индикации внутри испытания -->
+        <div class="flex items-center gap-2" id="taskStepsIndicator">
+          <div class="w-3.5 h-3.5 rounded-full bg-amber-500 ring-4 ring-amber-300"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-amber-200"></div>
+          <div class="w-3.5 h-3.5 rounded-full bg-amber-200"></div>
+        </div>
+      </div>
+
+      <!-- Карточка задания -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-300 shadow-sm mb-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="bg-amber-200 text-amber-900 text-xs px-2.5 py-0.5 rounded-full font-bold" id="taskBadge">Тема</span>
+          <span class="text-xs text-slate-500 font-semibold" id="taskStepNumber">Задание 1 из 3</span>
+        </div>
+
+        <h3 class="text-sm sm:text-base md:text-lg font-bold text-slate-900 mb-3" id="taskQuestionText">
+          Вопрос...
+        </h3>
+
+        <!-- Контейнер механики -->
+        <div id="interactiveCanvas" class="min-h-[170px] flex flex-col justify-center"></div>
+      </div>
+
+      <!-- ЗОНА ОШИБКИ (БЕЗ БЛОКИРОВОК) -->
+      <div id="errorBox" class="hidden mb-4 p-3 bg-amber-100 border-2 border-amber-400 rounded-2xl text-amber-950 flex flex-wrap items-center justify-between gap-3 shake-anim">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🤔</span>
+          <span class="text-xs sm:text-sm font-bold" id="errorMsgText">Ой, не то! Попробуйте ещё раз всем классом!</span>
+        </div>
+        <button onclick="retryCurrentTask()" class="btn-fairytale text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl">
+          Попробовать снова 🔄
+        </button>
+      </div>
+
+      <!-- ЗОНА УСПЕХА С ИНТЕРЕСНЫМ ФАКТОМ -->
+      <div id="factSuccessBox" class="hidden mb-4 p-4 bg-emerald-50 border-2 border-emerald-500 rounded-2xl text-emerald-950 shadow-md">
+        <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm mb-1">
+          <span class="text-xl">🌟</span>
+          <span>ВЕРНО! ВОТ ЭТО СМЕКАЛКА!</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-800 bg-white/80 p-3 rounded-xl border border-emerald-200 my-2" id="factContent">
+          Интересный факт...
+        </p>
+        <div class="text-right">
+          <button onclick="proceedAfterSuccess()" class="btn-emerald text-white font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow">
+            Идти дальше ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД ПОСЛЕ ИСПЫТАНИЯ 1: ВРУЧЕНИЕ ПУТЕВОДНОГО КЛУБОЧКА
+         ========================================== -->
+    <section id="slide-artifact-1" class="parchment-card p-6 sm:p-8 hidden text-center">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-5xl mb-2 float-anim">🧶 ✨ 🌲</div>
+        <h2 class="title-font text-2xl sm:text-4xl text-amber-950 mb-2">Первое испытание пройдено!</h2>
+        <p class="text-xs sm:text-sm font-bold text-amber-800 uppercase tracking-widest mb-4">
+          Обретён первый артефакт: Путеводный Волшебный Клубочек
+        </p>
+
+        <!-- КАРТИНКА -->
+        <div class="avatar-frame max-w-lg mx-auto mb-4">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/DDRZB1StelRT8_fCcDsG3Yi9hmFSib2t3AxvCFedWhTBjnwrIE9mJNM8siimDytRS7SGhaOIRYhWsd9wo9Wm_AvYfaz4gR1qvz1q5cWj9tYzd9Hq9i8u-1MW7hElkZuvCk5i0UXFxznC/Gemini_Generated_Image_wclefrwclefrwcle.jpg"
+               alt="Баба-яга вручает Путеводный Клубочек">
+        </div>
+
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 text-slate-800 text-xs sm:text-sm leading-relaxed mb-6">
+          <p>
+            «Подивили старую бабушку! Слово своё держу — держите <strong>Путеводный Клубочек</strong>! Бросьте его под ноги: он проведёт вашу дружину в целости и сохранности через гиблые Огненные Топи прямо к Калинову мосту Змея Горыныча!»
+          </p>
+        </div>
+
+        <button onclick="goToSlide('slide-intro-trial-2')" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          Следовать за клубочком к Змею Горынычу ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД: ТИТУЛЬНАЯ ЗАСТАВКА ИСПЫТАНИЯ 2
+         ========================================== -->
+    <section id="slide-intro-trial-2" class="parchment-card p-6 sm:p-8 hidden text-center">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-4xl mb-2">🔥 🐉 🌉</div>
+        <h2 class="title-font text-2xl sm:text-4xl text-amber-950 mb-3">Второе испытание: Змей Горыныч Огнедышащий</h2>
+
+        <!-- КАРТИНКА -->
+        <div class="avatar-frame max-w-lg mx-auto mb-4">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/aFv1LuesVsMO7YCjZStC6PD9BxSo403hNck1OpDQBmIYiZ2ajbSjzxe_dy9uBqCzWIJDKGlqqII32XzVxq8c-XIW8kjwPGFwd6do79jZDsqDKH0MwerXlNiuZrb7XebIgtigphyjLuTd/Gemini_Generated_Image_ko81rlko81rlko81.jpg"
+               alt="Змей Горыныч">
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-800 bg-amber-50 p-4 rounded-xl border border-amber-300 mb-6">
+          «Пламенем пылает река Смородина! Зеркальный Щит я доверю лишь тем, кто силён умом: разгадайте тайну ларцов с перьями, соберите имя волшебного коня и укажите солнечный щит Ярила!»
+        </p>
+
+        <button onclick="startTrialTasks(1)" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          Сразиться смекалкой со Змеем ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД ФИЗМИНУТКИ (ПЕСНЯ «КАК ПОЙМАЛИ МЫ МЕДВЕДЯ»)
+         ========================================== -->
+    <section id="slide-fizminutka" class="parchment-card p-5 sm:p-7 hidden text-center">
+      <div class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-center gap-2 mb-1">
+          <span class="text-3xl">⚔️</span>
+          <h2 class="title-font text-xl sm:text-3xl text-emerald-950">Богатырская Разминка</h2>
+          <span class="text-3xl">🛡️</span>
+        </div>
+        <p class="text-slate-700 text-xs sm:text-sm mb-3">
+          Дружно встаём из-за парт! Разомнём молодецкую силушку перед тем, как взять Зеркальный Щит!
+        </p>
+
+        <!-- БЛОК ДЛЯ ПЕСНИ: «Дмитрий Высоцкий — Как поймали мы медведя» -->
+        <div class="bg-amber-100/90 border-2 border-amber-400 p-3 rounded-2xl mb-4 max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 shadow-inner">
+          <div class="text-left text-xs text-amber-950 font-bold flex items-center gap-2">
+            <span class="text-2xl">🎵</span>
+            <div>
+              <div>Песня для физминутки:</div>
+              <div class="font-normal text-[11px] text-amber-800">Дмитрий Высоцкий — Как поймали мы медведя (из м/ф «Иван Царевич и Серый Волк 3»)</div>
+            </div>
+          </div>
+          <audio id="fizSongAudio" controls preload="auto" class="w-full sm:w-64 h-9">
+            <source src="https://dl3s5.muzofond.fm/aHR0cDovL2YubXAzcG9pc2submV0L21wMy8wMDIvNzgzLzY5NC8yNzgzNjk0Lm1wMw==" type="audio/mpeg">
+            <source src="https://dl3s5.muzofond.fm/aHR0cDovL2YubXAzcG9pc2submV0L21wMy8wMDIvNzgzLzY5NC8yNzgzNjk0Lm1wMw==" type="audio/mp3">
+            Ваш браузер не поддерживает встроенный плеер.
+          </audio>
+        </div>
+
+        <!-- Запасная ссылка, если плеер не проигрывает (muzofond часто блокирует прямые ссылки) -->
+        <div class="mb-4">
+          <a href="https://muzofond.fm/track/7519455"
+             target="_blank" rel="noopener noreferrer"
+             class="text-xs text-amber-900 underline font-semibold hover:text-amber-700">
+            Если плеер не играет — открыть трек «Как поймали мы медведя» на muzofond.fm
+          </a>
+        </div>
+
+        <!-- 4 движения на одном экране -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 mb-5 text-left">
+          <!-- Движение 1 -->
+          <div class="bg-white/90 p-3 rounded-xl border border-amber-300 shadow-sm flex flex-col justify-between">
+            <div class="text-3xl mb-1 text-center">🏹</div>
+            <h4 class="font-bold text-xs sm:text-sm text-amber-950 mb-1 text-center">1. Тетива лука</h4>
+            <p class="text-[11px] sm:text-xs text-slate-700 leading-tight">
+              Руку вперёд — с силой натягиваем богатырский лук! Вдох — выдох! Меняем руки!
+            </p>
+          </div>
+          <!-- Движение 2 -->
+          <div class="bg-white/90 p-3 rounded-xl border border-amber-300 shadow-sm flex flex-col justify-between">
+            <div class="text-3xl mb-1 text-center">👀</div>
+            <h4 class="font-bold text-xs sm:text-sm text-amber-950 mb-1 text-center">2. Дозор степи</h4>
+            <p class="text-[11px] sm:text-xs text-slate-700 leading-tight">
+              Ладонь козырьком ко лбу! Поворот влево, поворот вправо — зорко оглядываем долы!
+            </p>
+          </div>
+          <!-- Движение 3 -->
+          <div class="bg-white/90 p-3 rounded-xl border border-amber-300 shadow-sm flex flex-col justify-between">
+            <div class="text-3xl mb-1 text-center">⚔️</div>
+            <h4 class="font-bold text-xs sm:text-sm text-amber-950 mb-1 text-center">3. Взмах меча</h4>
+            <p class="text-[11px] sm:text-xs text-slate-700 leading-tight">
+              Руки в замок высоко над головой! Потянулись вверх — и дружный взмах: «Ух!»
+            </p>
+          </div>
+          <!-- Движение 4 -->
+          <div class="bg-white/90 p-3 rounded-xl border border-amber-300 shadow-sm flex flex-col justify-between">
+            <div class="text-3xl mb-1 text-center">🐎</div>
+            <h4 class="font-bold text-xs sm:text-sm text-amber-950 mb-1 text-center">4. Быстрый скок</h4>
+            <p class="text-[11px] sm:text-xs text-slate-700 leading-tight">
+              Присели пружинисто — и мягкий лёгкий прыжок на носочках! Готовы к победе!
+            </p>
+          </div>
+        </div>
+
+        <button onclick="goToSlide('slide-artifact-2')" class="btn-emerald text-white font-bold py-3 px-8 rounded-2xl text-xs sm:text-base shadow-lg">
+          Разминка окончена! Принять Зеркальный Щит ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД ПОСЛЕ ИСПЫТАНИЯ 2: ВРУЧЕНИЕ ЗЕРКАЛЬНОГО ЩИТА
+         ========================================== -->
+    <section id="slide-artifact-2" class="parchment-card p-6 sm:p-8 hidden text-center">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-5xl mb-2 float-anim">🛡️ ✨ 🔥</div>
+        <h2 class="title-font text-2xl sm:text-4xl text-amber-950 mb-2">Второе испытание пройдено!</h2>
+        <p class="text-xs sm:text-sm font-bold text-amber-800 uppercase tracking-widest mb-4">
+          Обретён второй артефакт: Зеркальный Богатырский Щит
+        </p>
+
+        <!-- КАРТИНКА -->
+        <div class="avatar-frame max-w-lg mx-auto mb-4">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/QGOBFDs7CpfzVEm4EKMNoOeGbLibXR_tiix2JLAz6tcuOgHDgpaWHtruu6xGDhHUcN7Yowgp7ZIGoa4jjL-KVhvZRcn7kNleF-JObh2s_-zVXr7fXkEoo2tPeKRo43Ol0Z3Y_mYBLzKd/Gemini_Generated_Image_g20oylg20oylg20o.jpg"
+               alt="Змей Горыныч вручает Зеркальный Щит">
+        </div>
+
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 text-slate-800 text-xs sm:text-sm leading-relaxed mb-6">
+          <p>
+            «Всеми тремя головами преклоняюсь перед вашей мудростью! Забирайте <strong>Зеркальный Богатырский Щит</strong>! Поднимите его перед чертогом Кощея — его зеркальная сталь отразит любое мертвящее заклятие и разобьёт ледяные ворота!»
+          </p>
+        </div>
+
+        <button onclick="goToSlide('slide-intro-trial-3')" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          Идти к твердыне Кощея Бессмертного ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД: ТИТУЛЬНАЯ ЗАСТАВКА ИСПЫТАНИЯ 3
+         ========================================== -->
+    <section id="slide-intro-trial-3" class="parchment-card p-6 sm:p-8 hidden text-center">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-4xl mb-2">🏰 ❄️ 🗝️</div>
+        <h2 class="title-font text-2xl sm:text-4xl text-amber-950 mb-3">Третье испытание: Кощей Бессмертный</h2>
+
+        <!-- КАРТИНКА -->
+        <div class="avatar-frame max-w-lg mx-auto mb-4">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/2PgrdBAjOojiXiO_v2IGxhrdX7W2SUIBUuG2OWz-tNGUcwIT9GDFj_MdgYaP9GUsHZPQQ32P6gIHuLGn01kHOXmZh9P_r1BhUHNrpwBseGSO-B1fNKXdXzLlC5KZbJhGCWfrfyxZXX_6/Gemini_Generated_Image_mez6eqmez6eqmez6.jpg"
+               alt="Кощей Бессмертный">
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-800 bg-amber-50 p-4 rounded-xl border border-amber-300 mb-6">
+          «Зеркальный щит сокрушил мои ледяные ворота, но три чародейских замка вам не снять! Распутайте тайну моей иглы, расшифруйте древний код Василисы и соедините пословицы предков!»
+        </p>
+
+        <button onclick="startTrialTasks(2)" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          Снять чародейские замки Кощея ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД ПОСЛЕ ИСПЫТАНИЯ 3: ОБРЕТЕНИЕ ЖИВОЙ ВОДЫ
+         ========================================== -->
+    <section id="slide-artifact-3" class="parchment-card p-6 sm:p-8 hidden text-center">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-5xl mb-2 float-anim">🏺 ✨ 💧</div>
+        <h2 class="title-font text-2xl sm:text-4xl text-amber-950 mb-2">Третье испытание пройдено!</h2>
+        <p class="text-xs sm:text-sm font-bold text-amber-800 uppercase tracking-widest mb-4">
+          Обретён третий артефакт: Хрустальный Сосуд с Живой Водой!
+        </p>
+
+        <!-- КАРТИНКА -->
+        <div class="avatar-frame max-w-lg mx-auto mb-4">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/yEeZSCa3UMI0nnGdVspHu8GauCAnUNecguMQYhkmJ4ZwdaudtV8QgSpE4E09VW-Z-MtRHo4SNeSmvkkl4jualeyeR3kEqg2gKLURPUZAgp6wqPtm8518HN1pX2WuTGCT1xRETYdzRNJ0/Gemini_Generated_Image_dbpztjdbpztjdbpz.jpg"
+               alt="Хрустальный Сосуд с Живой Водой">
+        </div>
+
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-300 text-slate-800 text-xs sm:text-sm leading-relaxed mb-6">
+          <p>
+            Все три замка Кощея сокрушены! Хрустальный Сосуд с <strong>Живой Водой</strong> в руках дружины! Капли волшебной воды окропляют землю: вековые дубы вновь зашелестели изумрудной листвой, запели звонкие птицы, а Белогорье озарилось теплом и радостью!
+          </p>
+        </div>
+
+        <button onclick="goToSlide('slide-video-outro')" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          К праздничному завершению ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД: ПРАЗДНИЧНЫЙ ПИР (ФИНАЛЬНОЕ ВИДЕО)
+         ========================================== -->
+    <section id="slide-video-outro" class="parchment-card p-6 sm:p-8 hidden text-center">
+      <h2 class="title-font text-2xl sm:text-3xl text-amber-950 mb-3">Праздничный Пир в Белогорье</h2>
+
+      <!-- ФИНАЛЬНОЕ ВИДЕО -->
+      <div class="video-wrapper mb-6">
+        <iframe src="https://vk.ru/video_ext.php?oid=1102027881&id=456239022&hash=dad0d20a6b73c1d0" width="640" height="360" frameborder="0" allowfullscreen="1" style="background-color: #000" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      </div>
+
+      <!-- КНОПКА ДАЛЬШЕ ПЕРЕД БЛАГОДАРНОСТЬЮ -->
+      <button onclick="goToSlide('slide-all-heroes-thanks')" class="btn-fairytale text-white font-bold py-3 px-8 rounded-2xl text-base sm:text-lg shadow-lg">
+        Дальше ➡️
+      </button>
+    </section>
+
+    <!-- ==========================================
+         СЛАЙД: ОБЩАЯ БЛАГОДАРНОСТЬ ОТ ВСЕХ ГЕРОЕВ
+         ========================================== -->
+    <section id="slide-all-heroes-thanks" class="parchment-card p-6 sm:p-8 hidden">
+      <div class="text-center mb-5">
+        <div class="text-4xl mb-1">🤝 🌟 👑</div>
+        <h2 class="title-font text-2xl sm:text-3xl text-amber-950">Благодарность сказочных героев</h2>
+      </div>
+
+      <!-- КАРТИНКА -->
+      <div class="text-center mb-5">
+        <div class="avatar-frame max-w-md mx-auto">
+          <img src="https://psv4.vkuserphoto.ru/s/v1/d2/9WD6HuF6QGBFziz_cLKPsEEr3o-3GsYUYm6I4x6NYfhBJnWItUENyPIR-0v6UewoPe0LxGhFBA5wIDBCQLYSFKISOCmsxmZwNfMK7ktweCdbEqNuohjzHroVgzJzXLcarOt2j-rLf_jP/Gemini_Generated_Image_udttxmudttxmudtt.jpg"
+               alt="Все сказочные герои благодарят">
+        </div>
+      </div>
+
+      <!-- ОДИН ТЕКСТ БЛАГОДАРНОСТИ ОТ ВСЕХ СРАЗУ (МНОЖЕСТВЕННОЕ ЧИСЛО) -->
+      <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 text-slate-800 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mb-6">
+        <p>
+          «Спасибо вам, дорогие ребята! — говорят вам все герои Белогорья. — Вы доказали, что смекалка, дружба и знание русских сказок сильнее любого колдовства. Баба-яга больше не строит козней, Змей Горыныч охраняет Калинов мост, а Кощей признал силу вашей дружбы. Живая Вода снова бьёт ключом, и сказка живёт!»
+        </p>
+      </div>
+
+      <div class="text-center">
+        <button onclick="goToSlide('slide-final-award')" class="btn-fairytale text-white font-bold py-3.5 px-9 rounded-2xl text-base sm:text-lg shadow-xl">
+          Перейти к Наградной Грамоте 📜
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         ФИНАЛЬНЫЙ СЛАЙД: НАГРАДНАЯ ГРАМОТА С ПЕЧАТЬЮ (БЕЗ ИЗМЕНЕНИЙ)
+         ========================================== -->
+    <section id="slide-final-award" class="parchment-card p-6 sm:p-8 hidden text-center">
+      
+      <!-- ОБЛАСТЬ ДЛЯ ПЕЧАТИ (ОСТАЁТСЯ ТОЛЬКО ОНА НА ПЕЧАТИ ПРИНТЕРА) -->
+      <div id="printableCertificate" class="max-w-2xl mx-auto bg-amber-50/90 p-6 sm:p-8 rounded-3xl border-4 border-amber-600 shadow-xl relative text-center">
+        <!-- Старорусская рамка с вензелями -->
+        <div class="text-4xl sm:text-5xl mb-1">📜 👑 🪶</div>
+        <h2 class="title-font text-2xl sm:text-4xl text-amber-950 mb-1">ЦАРСКАЯ ГРАМОТА</h2>
+        <p class="text-xs sm:text-sm font-bold text-amber-800 uppercase tracking-widest mb-4">
+          За смекалку, мудрость и спасение Живой Воды Белогорья
+        </p>
+
+        <p class="text-xs sm:text-sm text-slate-700 mb-2">Настоящая грамота с великим почётом жалуется:</p>
+        
+        <!-- ПОЛЕ ВВОДА ИМЕНИ / НАЗВАНИЯ КЛАССА -->
+        <div class="max-w-md mx-auto mb-4">
+          <input type="text" 
+                 id="studentNameInput"
+                 placeholder="Например: 3 «А» класс или Иванова Анна" 
+                 value="Ученикам 3-4 класса"
+                 class="w-full text-center text-lg sm:text-xl font-bold p-2.5 bg-white border-2 border-amber-400 rounded-xl focus:outline-none focus:ring-4 focus:ring-amber-300 text-amber-950 cert-input-print shadow-inner">
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed max-w-lg mx-auto mb-4">
+          сим подтверждается, что держатели сей грамоты добыли <strong>Путеводный Клубочек</strong> у Бабы-яги, заслужили <strong>Зеркальный Щит</strong> у Змея Горыныча, сокрушили замки <strong>Кощея Бессмертного</strong> и вернули сказочному миру <strong>Живую Воду</strong>!
+        </p>
+
+        <div class="flex items-center justify-between border-t-2 border-amber-300 pt-3 mt-4 text-xs sm:text-sm font-bold text-amber-900">
+          <div>
+            <span>Звание:</span>
+            <div class="text-emerald-800 text-sm sm:text-base">Хранитель Живой Воды 🥇</div>
+          </div>
+          <!-- Печать -->
+          <div class="w-16 h-16 rounded-full border-2 border-red-700 bg-red-100 flex items-center justify-center text-red-700 font-black text-center text-[10px] uppercase leading-tight rotate-[-12deg] shadow-sm">
+            Печать<br>Царская
+          </div>
+          <div class="text-right">
+            <span>Набрано:</span>
+            <div class="text-amber-800 text-sm sm:text-base" id="finalPointsScore">90 ✨</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- КНОПКИ УПРАВЛЕНИЯ (СКРЫВАЮТСЯ НА ПЕЧАТИ) -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3 no-print">
+        <button onclick="printCertificate()" class="btn-emerald text-white font-bold py-3 px-8 rounded-2xl text-sm sm:text-base shadow-lg flex items-center gap-2">
+          <span>🖨️</span> Распечатать грамоту
+        </button>
+        <button onclick="restartEntireQuest()" class="btn-fairytale text-white font-bold py-3 px-6 rounded-2xl text-sm sm:text-base shadow-lg">
+          Пройти сказку заново 🔄
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ПОДВАЛ ДЛЯ УЧИТЕЛЯ -->
+  <footer class="max-w-5xl mx-auto w-full mt-3 text-center text-[11px] text-amber-300/70 no-print">
+    Сказочная литературно-логическая игра по русским волшебным сказкам
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. АВТОНОМНЫЙ ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API)
+       ========================================================================= */
+    let audioCtx = null;
+    let audioAllowed = true;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function toggleAudio() {
+      audioAllowed = !audioAllowed;
+      document.getElementById('soundToggleBtn').textContent = audioAllowed ? '🔊 Звук' : '🔇 Без звука';
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      if (!audioAllowed) return;
+      initAudioContext();
+      setTimeout(() => {
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }, delay * 1000);
+    }
+
+    function sndCorrect() {
+      playTone(523.25, 'triangle', 0.12, 0);       // C5
+      playTone(659.25, 'triangle', 0.12, 0.08);    // E5
+      playTone(783.99, 'triangle', 0.2, 0.16);     // G5
+      playTone(1046.50, 'triangle', 0.35, 0.24);   // C6
+    }
+
+    function sndError() {
+      playTone(260, 'sawtooth', 0.15, 0);
+      playTone(200, 'sawtooth', 0.22, 0.12);
+    }
+
+    function sndClick() {
+      playTone(700, 'sine', 0.03, 0);
+    }
+
+    // Случайное перемешивание массива (Fisher-Yates)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       2. БАЗА ЗАДАНИЙ: 3 ИСПЫТАНИЯ ПО 3 ЗАДАНИЯ = 9 ЗАДАНИЙ НА 15 МИНУТ
+       ========================================================================= */
+    const QUEST_TRIALS = [
+      /* ==================== ИСПЫТАНИЕ 1: БАБА-ЯГА ==================== */
+      {
+        trialIndex: 0,
+        rewardArtifactId: "art1",
+        tasks: [
+          // 1.1: Лесное зельеварение (динамический счетчик 0/3)
+          {
+            type: "potion_brewing",
+            badge: "Логическое зельеварение",
+            question: "Баба-яга варит лесной отвар бодрости. Выберите ровно 3 СЪЕДОБНЫХ лесных дара и ни в коем случае не троньте ядовитые растения:",
+            items: [
+              { name: "Морошка", edible: true, icon: "🟠" },
+              { name: "Мухомор", edible: false, icon: "🍄" },
+              { name: "Черника", edible: true, icon: "🫐" },
+              { name: "Волчье лыко", edible: false, icon: "🥀" },
+              { name: "Чабрец", edible: true, icon: "🌿" },
+              { name: "Бледная поганка", edible: false, icon: "☠️" }
+            ],
+            targetCount: 3,
+            fact: "Морошка растёт на северных торфяных болотах. На Руси её называли «болотным янтарём» и подавали в кувшинах к царским пирам!"
+          },
+          // 1.2: Старорусские слова предков (кликами по парам)
+          {
+            type: "matching_pairs",
+            badge: "Тайный сказочный язык",
+            question: "Баба-яга заговорила старинными словами! Соедините древнерусские названия частей тела с современными словами:",
+            pairs: [
+              { left: "Око", right: "Глаз" },
+              { left: "Чело", right: "Лоб" },
+              { left: "Десница", right: "Правая рука" },
+              { left: "Перст", right: "Палец" },
+              { left: "Уста", right: "Губы" }
+            ],
+            fact: "Слово «напёрсток» буквально означает «надетый на перст (палец)», а «перстень» — драгоценное украшение для пальца!"
+          },
+          // 1.3: Собрать рассыпанные строфы сказочного Пушкина
+          {
+            type: "reorder_lines",
+            badge: "Песнь Учёного Кота",
+            question: "Кот учёный ходит по златой цепи, но перепутал порядок строк сказочного вступления. Нажмите на строки по порядку, как они звучат у А.С. Пушкина:",
+            correctOrder: [
+              "У лукоморья дуб зелёный;",
+              "Златая цепь на дубе том:",
+              "И днём и ночью кот учёный",
+              "Всё ходит по цепи кругом;"
+            ],
+            fact: "В народных преданиях Лукоморьем называли морской залив с крутым берегом в форме лука, где росло священное Мировое Дерево!"
+          }
+        ]
+      },
+
+      /* ==================== ИСПЫТАНИЕ 2: ЗМЕЙ ГОРЫНЫЧ ==================== */
+      {
+        trialIndex: 1,
+        rewardArtifactId: "art2",
+        tasks: [
+          // 2.1: НОВАЯ логическая задача о перьях (метод исключения, единственный ответ)
+          {
+            type: "quiz_single",
+            badge: "Логическая задача о перьях",
+            question: "Змей Горыныч положил в три ларца три пера Жар-птицы: золотое, синее и зелёное — по одному в каждый. Известно: в первом ларце перо не зелёное; во втором — не синее; в третьем — не золотое. Какое перо лежит во втором ларце?",
+            options: [
+              { text: "Золотое перо", isCorrect: true },
+              { text: "Синее перо", isCorrect: false },
+              { text: "Зелёное перо", isCorrect: false },
+              { text: "Там вовсе пусто", isCorrect: false }
+            ],
+            fact: "Метод исключения — один из главных приёмов логики: если мы знаем, чем предмет точно не является, мы можем вычислить, чем он является на самом деле!"
+          },
+          // 2.2: Анаграмма имени богатырского коня
+          {
+            type: "letter_anagram",
+            badge: "Имя вещего коня",
+            question: "Вторая голова Змея требует собрать имя вещего коня из рассыпанных букв! Нажимайте буквы по порядку:",
+            targetWord: "СИВКА",
+            hintWord: "«...-бурка, вещая каурка, стань передо мной, как лист перед травой!»",
+            fact: "«Сивый» означало серебристо-серый, «бурый» — рыжеватый, а «карий» — тёмно-каштановый. Конь сочетал масти всех стихий природы!"
+          },
+          // 2.3: Солярный знак на богатырском щите
+          {
+            type: "shield_symbol",
+            badge: "Богатырский щит",
+            question: "Чтобы пламя Горыныча не опалило дружину, Иван Царевич должен поднять щит с древним славянским оберегом СОЛНЦА. Выберите знак Ярила-Солнца:",
+            symbols: [
+              { name: "Коловрат (Круг Ярила-Солнца)", icon: "☀️", isRight: true },
+              { name: "Знак Ночного Месяца", icon: "🌙", isRight: false },
+              { name: "Речные волны Водяного", icon: "🌊", isRight: false },
+              { name: "Грозовая дождевая туча", icon: "☁️", isRight: false }
+            ],
+            fact: "Славянские мастера обязательно вырезали солнце над входом в избу и на сундуках для защиты дома от всякого дурного глаза."
+          }
+        ]
+      },
+
+      /* ==================== ИСПЫТАНИЕ 3: КОЩЕЙ БЕССМЕРТНЫЙ ==================== */
+      {
+        trialIndex: 2,
+        rewardArtifactId: "art3",
+        tasks: [
+          // 3.1: Логическая цепочка смерти Кощея (выбор верной последовательности)
+          {
+            type: "quiz_single",
+            badge: "Тайна Кощеевой смерти",
+            question: "Вспомните русскую народную сказку «Царевна-лягушка». Какая последовательность укрытия Кощеевой смерти является ИСТИННОЙ?",
+            options: [
+              { text: "Дуб ➔ Сундук ➔ Заяц ➔ Утка ➔ Яйцо ➔ Игла", isCorrect: true },
+              { text: "Сундук ➔ Дуб ➔ Утка ➔ Заяц ➔ Игла ➔ Яйцо", isCorrect: false },
+              { text: "Дуб ➔ Медведь ➔ Волк ➔ Щука ➔ Игла", isCorrect: false },
+              { text: "Пещера ➔ Ларец ➔ Голубь ➔ Кольцо", isCorrect: false }
+            ],
+            fact: "Образ Мирового Яйца как начала всего живого встречается в сказаниях и легендах практически всех народов мира!"
+          },
+          // 3.2: Задание «Шифр Василисы» со скрытой подсказкой
+          {
+            type: "cipher_decode",
+            badge: "Шифр Василисы Премудрой",
+            question: "Василиса начертала заветное слово победы номерами букв русского алфавита: 5 • 16 • 2 • 18 • 16. Расшифруйте слово:",
+            cipherCode: "5  •  16  •  2  •  18  •  16",
+            targetWord: "ДОБРО",
+            hint: "5 = Д, 16 = О, 2 = Б, 18 = Р, 16 = О (слово из 5 букв)",
+            fact: "В древнерусской азбуке-кириллице буква «Д» так и называлась — «Добро», символизируя душевную чистоту и достаток!"
+          },
+          // 3.3: Соединение пар русских народных пословиц
+          {
+            type: "matching_pairs",
+            badge: "Народная мудрость",
+            question: "Соедините начало и окончание каждой мудрой русской пословицы:",
+            pairs: [
+              { left: "Сказка — ложь, да в ней намёк...", right: "...добрым молодцам урок" },
+              { left: "Скоро сказка сказывается...", right: "...да не скоро дело делается" },
+              { left: "Утро вечера...", right: "...мудренее" },
+              { left: "Доброе братство...", right: "...милее богатства" }
+            ],
+            fact: "Пословица «Доброе братство милее богатства» учит, что с верными школьными друзьями можно преодолеть любые препятствия!"
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. ПЕРЕКЛЮЧЕНИЕ СЛАЙДОВ И СОСТОЯНИЕ ИГРЫ
+       ========================================================================= */
+    const ALL_SLIDES = [
+      'slide-title-art',
+      'slide-video-intro',
+      'slide-story-intro',
+      'slide-story-map',
+      'slide-intro-trial-1',
+      'slide-task-arena',
+      'slide-artifact-1',
+      'slide-intro-trial-2',
+      'slide-fizminutka',
+      'slide-artifact-2',
+      'slide-intro-trial-3',
+      'slide-artifact-3',
+      'slide-video-outro',
+      'slide-all-heroes-thanks',
+      'slide-final-award'
+    ];
+
+    let activeTrialNumber = 0;
+    let activeTaskNumber = 0;
+    let totalScore = 0;
+
+    function goToSlide(slideId) {
+      sndClick();
+      ALL_SLIDES.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(slideId);
+      if (target) {
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Праздничный салют на грамоте
+      if (slideId === 'slide-final-award') {
+        triggerConfetti();
+        sndCorrect();
+        document.getElementById('finalPointsScore').textContent = `${totalScore} ✨`;
+      }
+    }
+
+    function addPoints(pts) {
+      totalScore += pts;
+      document.getElementById('scoreDisplay').textContent = `${totalScore} ✨`;
+    }
+
+    function unlockArtifact(artId) {
+      const el = document.getElementById(artId);
+      if (el) {
+        el.classList.remove('opacity-30', 'grayscale');
+        el.classList.add('scale-125', 'filter-none');
+        setTimeout(() => el.classList.remove('scale-125'), 500);
+      }
+    }
+
+    /* =========================================================================
+       4. УПРАВЛЕНИЕ ЗАДАНИЯМИ В ИНТЕРАКТИВНОЙ АРЕНЕ
+       ========================================================================= */
+    function startTrialTasks(trialIdx) {
+      activeTrialNumber = trialIdx;
+      activeTaskNumber = 0;
+      goToSlide('slide-task-arena');
+      loadQuestTask(trialIdx, 0);
+    }
+
+    function loadQuestTask(trialIdx, taskIdx) {
+      activeTrialNumber = trialIdx;
+      activeTaskNumber = taskIdx;
+
+      const trial = QUEST_TRIALS[trialIdx];
+      const task = trial.tasks[taskIdx];
+
+      // Лаконичный заголовок
+      document.getElementById('currentTrialLabel').textContent = `Испытание ${trialIdx + 1} • Задание ${taskIdx + 1}`;
+      document.getElementById('headerSubtitle').textContent = `Испытание ${trialIdx + 1} • Шаг ${taskIdx + 1}/3`;
+
+      // Бейдж и формулировка
+      document.getElementById('taskBadge').textContent = task.badge;
+      document.getElementById('taskStepNumber').textContent = `Задание ${taskIdx + 1} из 3`;
+      document.getElementById('taskQuestionText').textContent = task.question;
+
+      // 3 шага индикатора
+      const indicator = document.getElementById('taskStepsIndicator');
+      indicator.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement('div');
+        dot.className = `w-3.5 h-3.5 rounded-full transition-all duration-300 ${
+          i < taskIdx ? 'bg-emerald-500' : (i === taskIdx ? 'bg-amber-500 ring-4 ring-amber-300 scale-125' : 'bg-amber-200')
+        }`;
+        indicator.appendChild(dot);
+      }
+
+      // Сброс окон ошибки и успеха
+      document.getElementById('errorBox').classList.add('hidden');
+      document.getElementById('factSuccessBox').classList.add('hidden');
+
+      // Отрисовка интерактивной механики
+      const canvas = document.getElementById('interactiveCanvas');
+      canvas.innerHTML = '';
+
+      switch (task.type) {
+        case 'potion_brewing':
+          renderPotionBrewing(task, canvas);
+          break;
+        case 'matching_pairs':
+          renderMatchingPairs(task, canvas);
+          break;
+        case 'reorder_lines':
+          renderReorderLines(task, canvas);
+          break;
+        case 'quiz_single':
+          renderQuizSingle(task, canvas);
+          break;
+        case 'letter_anagram':
+          renderLetterAnagram(task, canvas);
+          break;
+        case 'shield_symbol':
+          renderShieldSymbol(task, canvas);
+          break;
+        case 'cipher_decode':
+          renderCipherDecode(task, canvas);
+          break;
+      }
+    }
+
+    function showTaskError(msg = "Ой, не то! Попробуйте ещё раз всем классом!") {
+      sndError();
+      const errBox = document.getElementById('errorBox');
+      document.getElementById('errorMsgText').textContent = msg;
+      errBox.classList.remove('hidden');
+      errBox.classList.remove('shake-anim');
+      void errBox.offsetWidth;
+      errBox.classList.add('shake-anim');
+    }
+
+    function showTaskSuccess(factText, points = 10) {
+      sndCorrect();
+      addPoints(points);
+      document.getElementById('errorBox').classList.add('hidden');
+      const box = document.getElementById('factSuccessBox');
+      document.getElementById('factContent').innerHTML = `<strong>Знаете ли вы?</strong> ${factText}`;
+      box.classList.remove('hidden');
+    }
+
+    function retryCurrentTask() {
+      sndClick();
+      loadQuestTask(activeTrialNumber, activeTaskNumber);
+    }
+
+    function proceedAfterSuccess() {
+      sndClick();
+      const trial = QUEST_TRIALS[activeTrialNumber];
+
+      if (activeTaskNumber + 1 < trial.tasks.length) {
+        // Переход к следующему заданию внутри испытания
+        loadQuestTask(activeTrialNumber, activeTaskNumber + 1);
+      } else {
+        // Все 3 задания испытания завершены! Разблокируем артефакт в шапке
+        unlockArtifact(trial.rewardArtifactId);
+
+        if (activeTrialNumber === 0) {
+          // После Бабы-яги -> Отдельный слайд вручения Путеводного Клубочка!
+          goToSlide('slide-artifact-1');
+        } else if (activeTrialNumber === 1) {
+          // После Змея Горыныча -> Физминутка перед вручением Зеркального Щита!
+          goToSlide('slide-fizminutka');
+        } else if (activeTrialNumber === 2) {
+          // После Кощея -> Отдельный слайд обретения Сосуда с Живой Водой!
+          goToSlide('slide-artifact-3');
+        }
+      }
+    }
+
+    /* =========================================================================
+       5. МЕХАНИКА 1: ЗЕЛЬЕВАРЕНИЕ (СЧЁТЧИК 0/3, СЛУЧАЙНЫЙ ПОРЯДОК)
+       ========================================================================= */
+    let selectedPotionItems = [];
+
+    function renderPotionBrewing(task, container) {
+      selectedPotionItems = []; // В начале 0 выбрано
+
+      const wrap = document.createElement('div');
+      wrap.className = "flex flex-col items-center gap-4 w-full";
+
+      const grid = document.createElement('div');
+      grid.className = "grid grid-cols-2 sm:grid-cols-3 gap-3 w-full";
+
+      const shuffledItems = shuffleArray(task.items);
+
+      const confirmBtn = document.createElement('button');
+      confirmBtn.className = "btn-fairytale text-white font-bold py-2.5 px-8 rounded-xl text-xs sm:text-sm shadow opacity-50 cursor-not-allowed";
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = `Опустить в котёл (0/${task.targetCount}) 🍵`;
+
+      shuffledItems.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = "p-3 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 flex items-center gap-2.5 font-bold text-xs sm:text-sm text-slate-800 transition active:scale-95";
+        btn.innerHTML = `<span class="text-2xl">${item.icon}</span> <span>${item.name}</span>`;
+
+        btn.onclick = () => {
+          sndClick();
+          document.getElementById('errorBox').classList.add('hidden');
+
+          if (selectedPotionItems.includes(item)) {
+            selectedPotionItems = selectedPotionItems.filter(x => x !== item);
+            btn.classList.remove('bg-amber-300', 'border-amber-600', 'ring-2');
+          } else {
+            if (selectedPotionItems.length < task.targetCount) {
+              selectedPotionItems.push(item);
+              btn.classList.add('bg-amber-300', 'border-amber-600', 'ring-2');
+            }
+          }
+
+          confirmBtn.textContent = `Опустить в котёл (${selectedPotionItems.length}/${task.targetCount}) 🍵`;
+
+          if (selectedPotionItems.length === task.targetCount) {
+            confirmBtn.disabled = false;
+            confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          } else {
+            confirmBtn.disabled = true;
+            confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+        };
+        grid.appendChild(btn);
+      });
+
+      confirmBtn.onclick = () => {
+        if (selectedPotionItems.length !== task.targetCount) return;
+        const allEdible = selectedPotionItems.every(x => x.edible);
+        if (allEdible) {
+          confirmBtn.disabled = true;
+          grid.querySelectorAll('button').forEach(b => b.disabled = true);
+          showTaskSuccess(task.fact);
+        } else {
+          showTaskError("Ой! В котел попали ядовитые грибы или ягоды! Отвар испортился. Попробуйте снова!");
+        }
+      };
+
+      wrap.appendChild(grid);
+      wrap.appendChild(confirmBtn);
+      container.appendChild(wrap);
+    }
+
+    /* =========================================================================
+       6. МЕХАНИКА 2: СОПОСТАВЛЕНИЕ ПАР (РАНДОМИЗАЦИЯ КОЛОНОК)
+       ========================================================================= */
+    let matchLeftWord = null;
+    let matchLeftBtn = null;
+    let solvedPairsCount = 0;
+
+    function renderMatchingPairs(task, container) {
+      matchLeftWord = null;
+      matchLeftBtn = null;
+      solvedPairsCount = 0;
+
+      const wrap = document.createElement('div');
+      wrap.className = "flex flex-col sm:flex-row gap-3 sm:gap-4 justify-between w-full";
+
+      const leftCol = document.createElement('div');
+      leftCol.className = "flex-1 space-y-2";
+
+      const rightCol = document.createElement('div');
+      rightCol.className = "flex-1 space-y-2";
+
+      const shuffledLeft = shuffleArray(task.pairs.map(p => p.left));
+      const shuffledRight = shuffleArray(task.pairs.map(p => p.right));
+
+      shuffledLeft.forEach(leftText => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-200 text-xs sm:text-sm font-bold text-amber-950 transition";
+        btn.textContent = leftText;
+
+        btn.onclick = () => {
+          sndClick();
+          document.getElementById('errorBox').classList.add('hidden');
+          if (btn.classList.contains('bg-emerald-200')) return;
+
+          leftCol.querySelectorAll('button').forEach(b => {
+            if (!b.classList.contains('bg-emerald-200')) {
+              b.classList.remove('ring-4', 'ring-amber-500', 'bg-amber-200');
+            }
+          });
+          btn.classList.add('ring-4', 'ring-amber-500', 'bg-amber-200');
+          matchLeftWord = leftText;
+          matchLeftBtn = btn;
+        };
+        leftCol.appendChild(btn);
+      });
+
+      shuffledRight.forEach(rightText => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-200 text-xs sm:text-sm font-bold text-slate-800 transition";
+        btn.textContent = rightText;
+
+        btn.onclick = () => {
+          if (!matchLeftWord) {
+            showTaskError("Сначала выберите слово в левой колонке!");
+            return;
+          }
+          sndClick();
+          document.getElementById('errorBox').classList.add('hidden');
+
+          const pairObj = task.pairs.find(item => item.left === matchLeftWord);
+          if (pairObj && pairObj.right === rightText) {
+            playTone(620, 'triangle', 0.1);
+            matchLeftBtn.className = "w-full text-left p-2.5 sm:p-3 rounded-xl bg-emerald-200 border-2 border-emerald-500 text-xs sm:text-sm font-bold text-emerald-950 pointer-events-none";
+            btn.className = "w-full text-left p-2.5 sm:p-3 rounded-xl bg-emerald-200 border-2 border-emerald-500 text-xs sm:text-sm font-bold text-emerald-950 pointer-events-none";
+            matchLeftWord = null;
+            matchLeftBtn = null;
+            solvedPairsCount++;
+
+            if (solvedPairsCount === task.pairs.length) {
+              showTaskSuccess(task.fact);
+            }
+          } else {
+            showTaskError("Значения не сходятся! Попробуйте подобрать другую пару!");
+            btn.classList.add('bg-rose-200', 'border-rose-400');
+            setTimeout(() => btn.classList.remove('bg-rose-200', 'border-rose-400'), 600);
+          }
+        };
+        rightCol.appendChild(btn);
+      });
+
+      wrap.appendChild(leftCol);
+      wrap.appendChild(rightCol);
+      container.appendChild(wrap);
+    }
+
+    /* =========================================================================
+       7. МЕХАНИКА 3: СБОРКА СТРОК СТИХА ПО ПОРЯДКУ
+       ========================================================================= */
+    let userOrderedLines = [];
+
+    function renderReorderLines(task, container) {
+      userOrderedLines = [];
+      const shuffled = shuffleArray(task.correctOrder);
+
+      const statusBox = document.createElement('div');
+      statusBox.className = "bg-amber-100/70 p-3 sm:p-4 rounded-xl border border-amber-300 min-h-[90px] mb-3 text-xs sm:text-sm text-slate-800 space-y-1 font-semibold";
+      statusBox.innerHTML = "<span class='text-slate-400 italic'>Нажимайте на строки ниже, чтобы выстроить их по порядку...</span>";
+
+      const btnGrid = document.createElement('div');
+      btnGrid.className = "space-y-2";
+
+      shuffled.forEach((line) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-amber-300 bg-white hover:bg-amber-50 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center justify-between shadow-sm";
+        btn.innerHTML = `<span>${line}</span> <span class="text-amber-600 font-bold">➕</span>`;
+
+        btn.onclick = () => {
+          sndClick();
+          document.getElementById('errorBox').classList.add('hidden');
+          btn.disabled = true;
+          btn.classList.add('opacity-40', 'bg-slate-100');
+          userOrderedLines.push({ text: line, buttonRef: btn });
+
+          if (userOrderedLines.length === 1) statusBox.innerHTML = '';
+          const lineEl = document.createElement('div');
+          lineEl.className = "text-amber-950 font-bold";
+          lineEl.textContent = `${userOrderedLines.length}. ${line}`;
+          statusBox.appendChild(lineEl);
+
+          if (userOrderedLines.length === task.correctOrder.length) {
+            const isCorrect = userOrderedLines.every((item, idx) => item.text === task.correctOrder[idx]);
+            if (isCorrect) {
+              showTaskSuccess(task.fact);
+            } else {
+              showTaskError("Строки перепутались! Нажмите «Попробовать снова», чтобы расставить верно!");
+            }
+          }
+        };
+        btnGrid.appendChild(btn);
+      });
+
+      container.appendChild(statusBox);
+      container.appendChild(btnGrid);
+    }
+
+    /* =========================================================================
+       8. МЕХАНИКА 4: ВЫБОР ВАРИАНТА (РАНДОМИЗИРОВАННЫЙ)
+       ========================================================================= */
+    function renderQuizSingle(task, container) {
+      const grid = document.createElement('div');
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 w-full";
+
+      const shuffledOptions = shuffleArray(task.options);
+
+      shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "text-left p-3.5 rounded-xl border-2 border-amber-300 hover:border-amber-500 bg-amber-50 hover:bg-amber-100 font-semibold text-xs sm:text-sm text-slate-800 transition flex items-start gap-2 shadow-sm";
+        btn.innerHTML = `<span class="inline-block w-6 h-6 text-center rounded-full bg-amber-300 text-amber-950 font-bold flex-shrink-0 text-xs leading-6">${idx+1}</span> <span>${opt.text}</span>`;
+
+        btn.onclick = () => {
+          sndClick();
+          if (opt.isCorrect) {
+            btn.classList.remove('bg-amber-50', 'border-amber-300');
+            btn.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-950');
+            grid.querySelectorAll('button').forEach(b => b.disabled = true);
+            showTaskSuccess(task.fact);
+          } else {
+            btn.classList.add('bg-rose-100', 'border-rose-400');
+            showTaskError("Ой, не то! Подумайте и выберите другой вариант!");
+          }
+        };
+        grid.appendChild(btn);
+      });
+      container.appendChild(grid);
+    }
+
+    /* =========================================================================
+       9. МЕХАНИКА 5: АНАГРАММА ИМЕНИ КОНЯ (СИВКА)
+       ========================================================================= */
+    let anagramWord = "";
+
+    function renderLetterAnagram(task, container) {
+      anagramWord = "";
+      const letters = shuffleArray(task.targetWord.split(''));
+
+      const hintEl = document.createElement('p');
+      hintEl.className = "text-xs text-slate-600 italic text-center mb-3 font-semibold";
+      hintEl.textContent = task.hintWord;
+
+      const targetArea = document.createElement('div');
+      targetArea.className = "bg-amber-100/80 p-3 rounded-2xl border-2 border-dashed border-amber-400 min-h-[56px] flex items-center justify-center gap-2 mb-3";
+
+      const lettersWrap = document.createElement('div');
+      lettersWrap.className = "flex flex-wrap justify-center gap-2";
+
+      letters.forEach((char) => {
+        const b = document.createElement('button');
+        b.className = "w-11 h-11 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xl border-b-4 border-amber-700 active:translate-y-1 transition";
+        b.textContent = char;
+
+        b.onclick = () => {
+          sndClick();
+          document.getElementById('errorBox').classList.add('hidden');
+          b.disabled = true;
+          b.classList.add('opacity-30');
+          anagramWord += char;
+
+          const badge = document.createElement('span');
+          badge.className = "inline-block w-10 h-10 leading-10 text-center bg-white border-2 border-amber-400 font-bold text-lg rounded-xl text-amber-950 shadow";
+          badge.textContent = char;
+          targetArea.appendChild(badge);
+
+          if (anagramWord.length === task.targetWord.length) {
+            if (anagramWord === task.targetWord) {
+              showTaskSuccess(task.fact);
+            } else {
+              showTaskError(`Получилось «${anagramWord}», а нужно имя коня! Попробуйте снова!`);
+            }
+          }
+        };
+        lettersWrap.appendChild(b);
+      });
+
+      const resetBtn = document.createElement('button');
+      resetBtn.className = "text-xs text-amber-800 underline mt-3 block mx-auto font-bold";
+      resetBtn.textContent = "Сбросить буквы ↺";
+      resetBtn.onclick = () => renderLetterAnagram(task, container);
+
+      container.appendChild(hintEl);
+      container.appendChild(targetArea);
+      container.appendChild(lettersWrap);
+      container.appendChild(resetBtn);
+    }
+
+    /* =========================================================================
+       10. МЕХАНИКА 6: ВЫБОР СОЛНЕЧНОГО ЗНАКА НА ЩИТЕ
+       ========================================================================= */
+    function renderShieldSymbol(task, container) {
+      const grid = document.createElement('div');
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 w-full";
+
+      const shuffledSymbols = shuffleArray(task.symbols);
+
+      shuffledSymbols.forEach(sym => {
+        const btn = document.createElement('button');
+        btn.className = "p-3.5 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 font-bold text-xs sm:text-sm text-slate-800 transition flex items-center gap-3 shadow-sm";
+        btn.innerHTML = `<span class="text-3xl">${sym.icon}</span> <span>${sym.name}</span>`;
+
+        btn.onclick = () => {
+          sndClick();
+          if (sym.isRight) {
+            btn.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-950');
+            grid.querySelectorAll('button').forEach(b => b.disabled = true);
+            showTaskSuccess(task.fact);
+          } else {
+            btn.classList.add('bg-rose-100', 'border-rose-400');
+            showTaskError("Этот знак не защитит от огня Змея! Ищите знак Ярила-Солнца!");
+          }
+        };
+        grid.appendChild(btn);
+      });
+      container.appendChild(grid);
+    }
+
+    /* =========================================================================
+       11. МЕХАНИКА 7: ШИФР ВАСИЛИСЫ (С КНОПКОЙ-СПОЙЛЕРОМ ПОДСКАЗКИ)
+       ========================================================================= */
+    function renderCipherDecode(task, container) {
+      const box = document.createElement('div');
+      box.className = "flex flex-col items-center gap-3 w-full max-w-md mx-auto";
+
+      const cipherPlate = document.createElement('div');
+      cipherPlate.className = "bg-amber-100 p-3 rounded-2xl border-2 border-amber-400 text-center font-bold text-amber-950 text-base sm:text-lg w-full tracking-widest shadow-sm";
+      cipherPlate.textContent = task.cipherCode;
+
+      // Раскрывающийся аккордеон подсказки
+      const hintAccordion = document.createElement('div');
+      hintAccordion.className = "w-full text-center";
+
+      const hintToggleBtn = document.createElement('button');
+      hintToggleBtn.className = "text-xs font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-200 px-3 py-1.5 rounded-xl border border-amber-400 transition inline-flex items-center gap-1.5";
+      hintToggleBtn.innerHTML = "<span>📜</span> <span>Показать ключ к шифру</span>";
+
+      const hintText = document.createElement('div');
+      hintText.className = "hidden mt-2 p-2.5 bg-amber-50 rounded-xl border border-amber-300 text-xs text-amber-950 font-semibold";
+      hintText.textContent = task.hint;
+
+      hintToggleBtn.onclick = () => {
+        sndClick();
+        const isHidden = hintText.classList.contains('hidden');
+        hintText.classList.toggle('hidden', !isHidden);
+        hintToggleBtn.innerHTML = isHidden 
+          ? "<span>📜</span> <span>Скрыть ключ к шифру</span>" 
+          : "<span>📜</span> <span>Показать ключ к шифру</span>";
+      };
+
+      hintAccordion.appendChild(hintToggleBtn);
+      hintAccordion.appendChild(hintText);
+
+      const input = document.createElement('input');
+      input.type = "text";
+      input.placeholder = "Введите расшифрованное слово...";
+      input.className = "w-full p-3 rounded-2xl border-2 border-amber-400 bg-amber-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-amber-300 text-center font-bold text-base text-slate-800 uppercase shadow-inner";
+
+      const submitBtn = document.createElement('button');
+      submitBtn.className = "btn-fairytale text-white font-bold py-2.5 px-8 rounded-xl text-sm shadow";
+      submitBtn.textContent = "Сокрушить замок Кощея 🗝️";
+
+      submitBtn.onclick = () => {
+        sndClick();
+        const val = input.value.trim().toUpperCase();
+        if (val === task.targetWord) {
+          input.disabled = true;
+          submitBtn.disabled = true;
+          input.classList.add('bg-emerald-100', 'border-emerald-500');
+          showTaskSuccess(task.fact);
+        } else {
+          showTaskError("Пока не то слово! Загляните в подсказку Василисы Премудрой!");
+        }
+      };
+
+      input.onkeypress = (e) => {
+        if (e.key === 'Enter') submitBtn.click();
+      };
+
+      box.appendChild(cipherPlate);
+      box.appendChild(hintAccordion);
+      box.appendChild(input);
+      box.appendChild(submitBtn);
+      container.appendChild(box);
+    }
+
+    /* =========================================================================
+       12. ПЕЧАТЬ ГРАМОТЫ И ПЕРЕЗАПУСК
+       ========================================================================= */
+    function printCertificate() {
+      sndClick();
+      window.print();
+    }
+
+    function restartEntireQuest() {
+      sndClick();
+      totalScore = 0;
+      document.getElementById('scoreDisplay').textContent = "0 ✨";
+
+      ['art1', 'art2', 'art3'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = "opacity-30 grayscale transition-all text-xl";
+      });
+
+      goToSlide('slide-title-art');
+    }
+
+    /* =========================================================================
+       13. САЛЮТ КОНФЕТТИ ДЛЯ ФИНАЛА
+       ========================================================================= */
+    function triggerConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#eab308'];
+
+      for (let i = 0; i < 90; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 3,
+          vy: Math.random() * 3 + 2,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 6
+        });
+      }
+
+      let frames = 0;
+      function renderConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+
+          if (p.y > canvas.height) {
+            p.y = -10;
+            p.x = Math.random() * canvas.width;
+          }
+        });
+
+        frames++;
+        if (frames < 240) {
+          requestAnimationFrame(renderConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      renderConfetti();
+    }
+
+    // Инициализация звука по первому клику на экране
+    window.addEventListener('click', () => initAudioContext(), { once: true });
+    window.addEventListener('resize', () => {
+      const c = document.getElementById('confettiCanvas');
+      if (c) {
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виртуальная экскурсия по городам России</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Segoe UI', cursive, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298, #6a3093);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .game-container {
+            background: #fff8e7;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            border: 8px solid #ffd966;
+            position: relative;
+            min-height: 90vh;
+        }
+
+        .screen {
+            display: none;
+            padding: 30px 40px 40px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            min-height: 85vh;
+        }
+
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fly {
+            0% { transform: translateX(-20px) translateY(0); }
+            50% { transform: translateX(20px) translateY(-8px); }
+            100% { transform: translateX(-20px) translateY(0); }
+        }
+
+        h1 { font-size: 2.3rem; color: #b22222; margin-bottom: 15px; text-shadow: 2px 2px 0 #ffd966; }
+        h2 { font-size: 2rem; color: #1e3c72; margin-bottom: 15px; }
+        h3 { font-size: 1.6rem; color: #b8860b; margin: 15px 0 12px; }
+        p { font-size: 1.3rem; color: #333; margin-bottom: 18px; line-height: 1.5; }
+
+        .scene-image {
+            width: 100%;
+            height: 520px;
+            background: linear-gradient(135deg, #fff9e6, #ffe599);
+            border-radius: 24px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #555;
+            border: 8px solid #b8860b;
+            padding: 15px;
+            box-shadow:
+                0 0 0 5px #ffd966,
+                0 0 0 11px #b8860b,
+                inset 0 0 25px rgba(184, 134, 11, 0.3),
+                0 20px 45px rgba(184, 134, 11, 0.35);
+            overflow: hidden;
+        }
+
+        .scene-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        /* Увеличенная картинка для финального слайда */
+        .scene-image.big-image {
+            height: 650px;
+        }
+
+        .full-image-slide { padding: 25px; }
+        .full-image-slide img {
+            max-width: 100%; height: auto;
+            border-radius: 25px;
+            border: 5px solid #ffd966;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .full-screen-slide {
+            padding: 0;
+            position: relative;
+            min-height: 85vh;
+            background: linear-gradient(135deg, #fff8e7, #ffe599, #f0e6ff);
+            display: none;
+        }
+
+        .full-screen-slide.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .full-screen-content {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 248, 231, 0.9);
+            border-radius: 30px;
+            padding: 40px 35px;
+            border: 5px solid #ffd966;
+            box-shadow: 0 15px 40px rgba(184, 134, 11, 0.3);
+        }
+
+        .full-screen-content h2 { font-size: 2.3rem; color: #6a3093; margin-bottom: 25px; }
+        .full-screen-content .fact-box { font-size: 1.3rem; margin: 25px 0; }
+        .full-screen-content p { font-size: 1.3rem; }
+
+        .overlay-slide {
+            padding: 0;
+            position: relative;
+            width: 100%;
+            min-height: 85vh;
+            overflow: hidden;
+        }
+        .overlay-slide.active { display: block; padding: 0; }
+
+        .overlay-bg-image {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .overlay-text {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 85vh;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #1a1a1a;
+            line-height: 1.5;
+            padding: 30px 35px;
+            text-shadow: 0 0 8px #fff8e7, 0 0 12px #fff8e7, 0 0 16px #fff8e7, 0 0 20px #ffd966;
+            font-weight: bold;
+        }
+
+        .overlay-text p {
+            color: #1a1a1a;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            max-width: 500px;
+        }
+        .overlay-text .signature {
+            font-style: italic; color: #b22222;
+            text-align: right; margin-top: 12px;
+            align-self: flex-end;
+            max-width: 500px; width: 100%;
+        }
+        .overlay-text .greeting {
+            font-size: 1.05rem; color: #8b4513; margin-bottom: 12px;
+        }
+
+        .btn {
+            background: #ffd966;
+            color: #1e3c72;
+            border: none;
+            padding: 16px 35px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b8860b;
+            transition: all 0.1s ease;
+            margin: 10px;
+            font-family: inherit;
+            border: 2px solid #b8860b;
+        }
+        .btn:hover { background: #ffe599; transform: translateY(-2px); box-shadow: 0 8px 0 #b8860b; }
+        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8860b; }
+        .btn-small { padding: 12px 26px; font-size: 1.1rem; }
+        .btn-magic {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: #fff; border-color: #6a3093;
+            box-shadow: 0 6px 0 #4a1f70;
+        }
+        .btn-magic:hover { background: linear-gradient(135deg, #af7ac5, #9b59b6); box-shadow: 0 8px 0 #4a1f70; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .find-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 25px auto;
+            max-width: 800px;
+        }
+
+        .find-btn {
+            background: linear-gradient(135deg, #fff9e6, #ffe599);
+            border: 6px solid #b8860b;
+            border-radius: 24px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                0 0 0 4px #ffd966,
+                0 8px 0 #8b6914,
+                0 12px 25px rgba(184, 134, 11, 0.35);
+            aspect-ratio: 1 / 1;
+        }
+        .find-btn:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 0 0 0 4px #ffe599, 0 12px 0 #8b6914, 0 18px 30px rgba(184, 134, 11, 0.45); }
+        .find-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 4px #ffd966, 0 3px 0 #8b6914; }
+        .find-btn.correct { background: #90ee90; border-color: #228b22; box-shadow: 0 0 0 4px #b3f0b3, 0 8px 0 #228b22; }
+        .find-btn.wrong { background: #ff9999; border-color: #cc0000; box-shadow: 0 0 0 4px #ffb3b3, 0 8px 0 #cc0000; }
+        .find-btn:disabled { cursor: not-allowed; }
+
+        .find-img {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #999;
+            font-size: 0.85rem;
+            border: 3px solid #ffd966;
+            overflow: hidden;
+        }
+        .find-img img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 12px;
+        }
+
+        .option-btn {
+            background: #a8d8ea;
+            border: 3px solid #2a5298;
+            border-radius: 18px;
+            padding: 18px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #1e3c72;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            box-shadow: 0 4px 0 #2a5298;
+        }
+        .option-btn:hover:not(:disabled) { background: #cceeff; transform: translateY(-2px); }
+        .option-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #2a5298; }
+        .option-btn.correct { background: #90ee90; border-color: #228b22; box-shadow: 0 4px 0 #228b22; color: #006400; }
+        .option-btn.wrong { background: #ff9999; border-color: #cc0000; box-shadow: 0 4px 0 #cc0000; color: #8b0000; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.85; }
+
+        .feedback {
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-height: 0;
+            margin: 8px 0;
+            color: #b22222;
+        }
+        .feedback:empty { display: none; }
+        .feedback.good { color: #228b22; }
+
+        .fun-fact {
+            background: linear-gradient(135deg, #fff9e6, #ffe599);
+            border-left: 8px solid #ffa500;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin: 30px 0 0 0;
+            text-align: left;
+            font-size: 1.1rem;
+            color: #8b4513;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            clear: both;
+            position: relative;
+            z-index: 1;
+        }
+        .fun-fact.show { display: block; }
+        .fun-fact strong { color: #b8860b; }
+
+        .answer-image {
+            display: none;
+            margin: 25px auto;
+            max-width: 620px;
+            width: 100%;
+            background: linear-gradient(135deg, #fff9e6, #ffe599);
+            border-radius: 24px;
+            border: 7px solid #b8860b;
+            padding: 12px;
+            box-shadow:
+                0 0 0 4px #ffd966,
+                0 15px 35px rgba(184, 134, 11, 0.4);
+            animation: fadeIn 0.6s ease;
+            overflow: hidden;
+        }
+        .answer-image.show { display: block; }
+        .answer-image img {
+            width: 100%;
+            height: auto;
+            max-height: 600px;
+            object-fit: contain;
+            display: block;
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        .character-box {
+            background: #fff3cd;
+            border-radius: 20px;
+            padding: 18px;
+            margin: 15px 0;
+            border: 3px solid #ffd966;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            text-align: left;
+        }
+
+        .character-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 20px;
+            background: #a8d8ea;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #1e3c72;
+            border: 4px solid #2a5298;
+            text-align: center;
+            line-height: 1.1;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(42, 82, 152, 0.25);
+        }
+        .character-avatar img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+
+        .character-text { font-size: 1.25rem; color: #333; line-height: 1.5; }
+        .score-display { font-size: 1.4rem; color: #b8860b; font-weight: bold; margin: 15px 0; }
+
+        .fact-box {
+            background: #e8f4ff;
+            border-left: 8px solid #2a5298;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: 1.2rem;
+            color: #1e3c72;
+        }
+
+        .task-counter {
+            display: inline-block;
+            background: #b22222;
+            color: #fff;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+        }
+
+        .magic-bar {
+            background: #f0e6ff;
+            border: 3px solid #9b59b6;
+            border-radius: 20px;
+            padding: 12px 22px;
+            margin: 15px auto;
+            display: inline-block;
+            font-size: 1.2rem;
+            color: #6a3093;
+            font-weight: bold;
+        }
+        .magic-bar .star { color: #ffd966; font-size: 1.3rem; letter-spacing: 2px; }
+
+        .bus-real-image {
+            display: block;
+            margin: 20px auto;
+            max-width: 100%; height: auto;
+            border-radius: 25px;
+            border: 5px solid #b8860b;
+            box-shadow: 0 10px 30px rgba(184, 134, 11, 0.4);
+            animation: fly 3s ease-in-out infinite;
+        }
+
+        .highlight-red { color: #b22222; font-weight: bold; }
+        .highlight-green { color: #228b22; font-weight: bold; }
+        .highlight-blue { color: #1e3c72; font-weight: bold; }
+        .highlight-purple { color: #6a3093; font-weight: bold; }
+
+        /* СЕРТИФИКАТ */
+        .certificate-screen {
+            display: none;
+            padding: 30px;
+            min-height: 85vh;
+            background: linear-gradient(135deg, #fff8e7, #ffe599, #f0e6ff);
+        }
+        .certificate-screen.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .certificate-box {
+            max-width: 800px;
+            width: 100%;
+            background: linear-gradient(135deg, #fff9e6, #ffe599, #ffd966);
+            border: 12px double #b8860b;
+            border-radius: 20px;
+            padding: 50px 45px 40px;
+            box-shadow:
+                0 0 0 6px #ffd966,
+                0 0 0 12px #b8860b,
+                0 20px 50px rgba(184, 134, 11, 0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        .certificate-box::before {
+            content: "★ ★ ★";
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #b22222;
+            color: #ffd966;
+            padding: 6px 25px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            font-weight: bold;
+            border: 3px solid #ffd966;
+        }
+
+        .certificate-title {
+            font-size: 2.5rem;
+            color: #b22222;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #ffd966;
+            letter-spacing: 5px;
+        }
+
+        .certificate-subtitle {
+            font-size: 1.3rem;
+            color: #8b4513;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .certificate-text {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .certificate-name {
+            font-size: 1.8rem;
+            color: #1e3c72;
+            background: #fff;
+            border-bottom: 3px dashed #b8860b;
+            padding: 12px 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            font-weight: bold;
+            outline: none;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+            min-height: 60px;
+        }
+
+        .certificate-name:focus {
+            border-bottom-color: #b22222;
+            box-shadow: 0 4px 10px rgba(184, 134, 11, 0.3);
+        }
+
+        .certificate-body {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+            margin: 20px auto;
+            max-width: 650px;
+            text-align: center;
+            outline: none;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 100px;
+        }
+
+        .certificate-body:focus {
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 4px 12px rgba(184, 134, 11, 0.3);
+        }
+
+        .certificate-seal {
+            font-size: 3rem;
+            color: #b22222;
+            margin-top: 25px;
+            text-shadow: 2px 2px 0 #ffd966;
+        }
+
+        .certificate-date {
+            font-size: 1.05rem;
+            color: #8b4513;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .certificate-signature {
+            font-size: 1.05rem;
+            color: #8b4513;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .certificate-buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .game-wrapper { max-width: 100%; }
+            .game-container { border: none; box-shadow: none; border-radius: 0; }
+            .screen { display: none !important; }
+            .certificate-screen { display: block !important; padding: 0; }
+            .certificate-screen.active { display: block !important; }
+            .certificate-buttons { display: none !important; }
+            .certificate-box {
+                box-shadow: none;
+                border: 8px double #b8860b;
+                page-break-inside: avoid;
+                margin: 20px auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.6rem; }
+            h2 { font-size: 1.5rem; }
+            h3 { font-size: 1.25rem; }
+            p { font-size: 1.05rem; }
+            .options-grid { grid-template-columns: 1fr; }
+            .find-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+            .btn { font-size: 1.1rem; padding: 12px 22px; }
+            .character-avatar { width: 100px; height: 100px; }
+            .character-text { font-size: 1.05rem; }
+            .scene-image { height: 280px; padding: 8px; border-width: 5px; }
+            .scene-image.big-image { height: 380px; }
+            .overlay-text { font-size: 0.8rem; padding: 15px; min-height: 500px; }
+            .overlay-text p { font-size: 0.8rem; }
+            .overlay-slide { min-height: 500px; }
+            .full-screen-slide { min-height: 500px; }
+            .full-screen-slide.active { padding: 15px; }
+            .full-screen-content { padding: 25px 20px; }
+            .full-screen-content h2 { font-size: 1.6rem; }
+            .full-screen-content p { font-size: 1.05rem; }
+            .answer-image { max-width: 100%; padding: 8px; border-width: 5px; }
+            .screen { padding: 20px; min-height: auto; }
+            .certificate-box { padding: 30px 15px; }
+            .certificate-title { font-size: 1.6rem; letter-spacing: 2px; }
+            .certificate-name { font-size: 1.3rem; }
+            .certificate-body { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="game-container">
+
+            <!-- ЭКРАН 1 -->
+            <div class="screen active full-image-slide" id="screen-start">
+                <img src="https://psv4.vkuserphoto.ru/s/v1/d2/IEYxfRiLXetr3yrdChsylImL2fjxBjDhv_RqTygSJIj937pmT8BRdZT3GcsJAVwqidM2kR6zAhbUtoZXNEX33HoyN6aweVtEBe71y2gK9WN2RelZbw7LSpkEGsfodL5leJKk3Amf8AMo/Bez_nazvania.png" alt="Начало путешествия">
+                <button class="btn" style="margin-top:20px;" onclick="showScreen('screen-letter')">Открыть письмо</button>
+            </div>
+
+            <!-- ЭКРАН 2 -->
+            <div class="screen overlay-slide" id="screen-letter">
+                <img class="overlay-bg-image" src="https://psv4.vkuserphoto.ru/s/v1/d2/n7y4ju8jYKZfngAawfutouUXPFCj1rg8ron1CffMVrdl8INTrLMGnMwuV_nR3UbeDekRFeaXWOeAt5a4ZrEDToleoHThT01Ei4uVOtu-4IqqQM5ycFFsn93T-vND1JXPv97kyOlL141n/image-sq-1024x1024-1790694809290-1.png" alt="Письмо">
+                <div class="overlay-text">
+                    <p class="greeting"><strong>Дорогие друзья!</strong></p>
+                    <p>Пишу вам я — Хранитель Волшебного Автобуса. Случилась беда! У четырёх городов России пропали их главные достопримечательности. Москва потеряла <span class="highlight-red">Кремль</span>, Санкт-Петербург — <span class="highlight-blue">Медного всадника</span>, Казань — <span class="highlight-green">мечеть Кул-Шариф</span>, а Сочи — <span class="highlight-purple">Олимпийский парк</span>.</p>
+                    <p>Только вы можете их отыскать! Садитесь в мой волшебный автобус и отправляйтесь в путь по родной стране. В каждом городе вас ждёт местный житель и четыре задания. Найдите все достопримечательности — и Россия снова станет яркой. Удачи!</p>
+                    <p class="signature">— Хранитель Волшебного Автобуса</p>
+                    <button class="btn" style="margin-top:15px;" onclick="showScreen('screen-mission')">Дальше</button>
+                </div>
+            </div>
+
+            <!-- ЭКРАН 3: МИССИЯ -->
+            <div class="screen full-screen-slide" id="screen-mission">
+                <div class="full-screen-content">
+                    <h2>Ваша миссия</h2>
+                    <div class="fact-box">
+                        Пролететь на волшебном автобусе по 4 городам России, найти в каждом городе пропавшую достопримечательность и вернуть её жителям.
+                    </div>
+                    <p>В каждом городе вас ждут 4 задания. За каждый правильный ответ вы получаете одну достопримечательность. Соберите все 4 — и Россия снова станет яркой!</p>
+                    <button class="btn btn-magic" onclick="showScreen('screen-bus-start')">Сесть в волшебный автобус</button>
+                </div>
+            </div>
+
+            <!-- ЭКРАН 4: АВТОБУС -->
+            <div class="screen" id="screen-bus-start">
+                <img class="bus-real-image" src="https://psv4.vkuserphoto.ru/s/v1/d2/QD1hlqYJKIZUWwZS009cS2OZBJYgZ_dPv0p1sRe2ou5UGYncqlPhJOx81CEn5ut_SVKxJEKiOCUE0n7IPcrkeXpyNMFcStM5iUQG4dNMnX4_4Eg8pZq9hZx8crvG8gbQhJli7kBjrI9o/image-sq-1024x1024-1790695171007-0.png" alt="Волшебный автобус">
+                <p>Вы садитесь в автобус. Он мягко отрывается от земли, светится золотым светом и летит прямо в облака. Впереди — первая остановка: <strong>Москва</strong>. Там вас ждёт медвежонок Миша, но из его города пропал Кремль...</p>
+                <button class="btn btn-magic" onclick="showScreen('mos-intro')">Летим в Москву</button>
+            </div>
+
+            <!-- МОСКВА: СЛАЙД (5) -->
+            <div class="screen" id="mos-intro">
+                <h2>Москва — столица России</h2>
+                <div class="scene-image" id="mos-img1">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/LBgIqNZh0scarWsxezjcdX2O1L45DtrBCEgqmqE-rlmyASDXj5AhNEi665dK4qp8pEK9SV_tR5BOTZq6tX074ZOv260BeKJVDOXT15fWNdl_iyeGT2SwafKytJcjyQaAo36r-oSMoMJh/image-ls-1536x1024-1790699128199-1.png" alt="Красная площадь без Кремля">
+                </div>
+                <div class="character-box">
+                    <div class="character-avatar" id="mos-av1">
+                        <img src="https://psv4.vkuserphoto.ru/s/v1/d2/eJqBpjGeuTKlhIOv320h-sXrEI9Ul-gWBqbAmBfDHNMJcu6QWQiUq3-oXJfGo907dvc6CzEJa-qQJFB3ZvY-Ho5r2-OGo0KfHaI9DZPCTzk81E81g9Ugd_rtx7vhjcnwXgvqdKggxEs2/image-sq-1024x1024-1790698085946-0.png" alt="Медвежонок Миша">
+                    </div>
+                    <div class="character-text">
+                        Здравствуйте, друзья! Я медвежонок Миша. Беда! У Москвы пропал Кремль! Красная площадь стоит пустая. Помогите мне отыскать Кремль — выполните четыре задания!
+                    </div>
+                </div>
+                <div class="fact-box">
+                    <strong>Факт:</strong> Москва — столица России. Здесь находятся Кремль и Красная площадь. Москва стоит на реке Москва-реке.
+                </div>
+                <button class="btn" onclick="showScreen('mos-q1')">Перейти к заданиям</button>
+            </div>
+
+            <!-- МОСКВА: ЗАДАНИЕ 1 (6) -->
+            <div class="screen" id="mos-q1">
+                <span class="task-counter">Задание 1 из 4</span>
+                <h3>Что надеть Мише?</h3>
+                <p>Миша идёт на Красную площадь зимой. Что ему нужно надеть, чтобы не замёрзнуть?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('mos-q1', 0, 1)">Шорты и панаму</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q1', 1, 1)">Тёплую шапку и шарф</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q1', 2, 1)">Солнечные очки</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q1', 3, 1)">Резиновые сапоги</button>
+                </div>
+                <div class="feedback" id="mos-q1-feedback"></div>
+                <div class="answer-image" id="mos-q1-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/8ndUm090N8nUtOdjPDZS1ZU2iZ6Qri9oTevzxTQ9FgGdTazREaOvWLUDkF12fEBlhdpgctGv9H3fYxZ6Ufj2HoFqVCopvcJ6aEkDvGHrg1Dxcxm3QR9KwgXvpHaVHKSiCM5bosS6SG6y/image-sq-1024x1024-1790701065480-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="mos-q1-fact">
+                    <strong>Интересный факт:</strong> Зимой в Москве температура может опускаться до −30 °C! Поэтому медведи в московском зоопарке зимой спят в тёплых берлогах, а не гуляют по улицам.
+                </div>
+                <button class="btn btn-small" id="mos-q1-next" style="display:none;" onclick="showScreen('mos-q2')">Следующее задание</button>
+            </div>
+
+            <!-- МОСКВА: ЗАДАНИЕ 2 (7) -->
+            <div class="screen" id="mos-q2">
+                <span class="task-counter">Задание 2 из 4</span>
+                <h3>Река Москвы</h3>
+                <p>На какой реке стоит Москва?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('mos-q2', 0, 1)">Волга</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q2', 1, 1)">Москва-река</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q2', 2, 1)">Нева</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q2', 3, 1)">Обь</button>
+                </div>
+                <div class="feedback" id="mos-q2-feedback"></div>
+                <div class="answer-image" id="mos-q2-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/353Ns_C-VEUxwc_mAdmZsZftuGwqG5UZDaJKem7sRmvQRWq0cAhSTISV7zn1BBMv5u3cgyQwFfMK--LxJfaoGPZZD48pnBSK4FYUx-bjAk2JobF4RUVibewt6ST1AeganA4aHDfrgBdA/image-sq-1024x1024-1790701184213-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="mos-q2-fact">
+                    <strong>Интересный факт:</strong> Москва-река — не самая длинная река России, её длина всего 502 км. Но она дала имя целому городу! Всего в Москве больше 100 рек и ручьёв, но большинство из них спрятаны под землёй в трубах.
+                </div>
+                <button class="btn btn-small" id="mos-q2-next" style="display:none;" onclick="showScreen('mos-q3')">Следующее задание</button>
+            </div>
+
+            <!-- МОСКВА: ЗАДАНИЕ 3 (8) -->
+            <div class="screen" id="mos-q3">
+                <span class="task-counter">Задание 3 из 4</span>
+                <h3>Сколько башен у Кремля?</h3>
+                <p>Миша гуляет вдоль стен Московского Кремля. Сколько всего башен у Кремля?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('mos-q3', 0, 1)">5 башен</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q3', 1, 1)">20 башен</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q3', 2, 1)">10 башен</button>
+                    <button class="option-btn" onclick="checkAnswer('mos-q3', 3, 1)">50 башен</button>
+                </div>
+                <div class="feedback" id="mos-q3-feedback"></div>
+                <div class="answer-image" id="mos-q3-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/ecS5Wq1IUe3AdiMxildGsWxwF7Ppb_CPqXwIAIe42UQyXacVd7qemabmmbh7NwpVtGJ0Yy66EiD2QD_5NnqOxGy5fSralt0jv38odDZ5BIG7MKAsYfSXN_-Ywqi1lMIqM31yOyNqpNxP/image-ls-1536x1024-1790703638196-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="mos-q3-fact">
+                    <strong>Интересный факт:</strong> У Московского Кремля 20 башен! Самая высокая — Троицкая (80 метров), самая известная — Спасская с главными часами страны — курантами. Стены Кремля длиной 2235 метров — это больше 2 километров!
+                </div>
+                <button class="btn btn-small" id="mos-q3-next" style="display:none;" onclick="showScreen('mos-find')">Найти достопримечательность</button>
+            </div>
+
+            <!-- МОСКВА: НАЙДИ (9) -->
+            <div class="screen" id="mos-find">
+                <span class="task-counter">Задание 4 из 4</span>
+                <h3>Найдите <span class="highlight-red">Кремль</span>!</h3>
+                <p>Кремль пропал! Найдите его среди других зданий и верните Москве.</p>
+                <div class="find-grid">
+                    <button class="find-btn" onclick="checkFind('mos-find', 0, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/je-uIjRutxw_ftV4d3kQ8mCo3r9metc2LKGtjJP0ph2NAmdGpZ2MyvIoMVv3fnhA-TxIjJxGtfdmViu8w0pn794tpQ521goIsy-lZ7GJ2UeAyW3Ti0Pcpz38daHxJoju-_gH-71GlzK_/image-sq-1024x1024-1790699581068-0.png" alt="Здание 1"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('mos-find', 1, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/QOIL5wkJaWH24-BHvjr9c-Kq_-eLlK_-wpwSqDZ_3mI3nS84f1EW1EDvyOlpt_RLN38pwUCDJDlmXz1CAWXpdkK4X4u1gl0BsKunOrIiX1y3Tw0unG1ezKJRfuSOPc5ZkC2zj90sJc3o/image-sq-1024x1024-1790699901281-0.png" alt="Кремль"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('mos-find', 2, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/BDzhWm8cw7LMqt7TgC4wooeYW5jpMlVXQSU3ikzzSm1vk-RyQsNP8dHlZ2-kEa1d5VE_Wl_fR_zxFkSJAtAeC09PyiFi-2N8bxC8vYjgvQk1WW6aTscOic1tNaqlq3KDdLQna0f-qi0g/image-sq-1024x1024-1790699744023-0.png" alt="Здание 3"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('mos-find', 3, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/SngpShj26mVdwB_BElWO3ZPoihPzTgGMGm7EMlnTCDOQF74-Lu6OphtnzsusXtRi6qDAymjJVrb9FF1hAukuStGI0bwzRE0nMEMuWJgHPca1jl3iDSVqvqerpK5yv2H5-ZsxItrqIL27/image-sq-1024x1024-1790699625988-0.png" alt="Здание 4"></div>
+                    </button>
+                </div>
+                <div class="feedback" id="mos-find-feedback"></div>
+                <div class="fun-fact" id="mos-find-fact">
+                    <strong>Интересный факт:</strong> Московский Кремль — самая большая действующая крепость в Европе! Его стены длиной 2235 метров, а высота некоторых башен достигает 80 метров — это как 25-этажный дом.
+                </div>
+                <button class="btn btn-small" id="mos-find-next" style="display:none;" onclick="showScreen('mos-rescue')">Спасти Москву</button>
+            </div>
+
+            <!-- МОСКВА: СПАСЕНИЕ (10) -->
+            <div class="screen" id="mos-rescue">
+                <h2>Кремль найден!</h2>
+                <div class="scene-image" id="mos-img2">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/vZMJMHg_SFxBQAWZ5_kJoXdHmv3s8-ES7ASbCQoAZ9m2Ap701KkrzgzqfJor_AvtE-I8ssUwYx2RcUYht-aVD-o_sS5ut20krsER2Grf2BpfPvSGsadM4D0MLA1z-nKck7IGLKo1vglb/image-sq-1024x1024-1790699901281-0.png" alt="Кремль снова на месте">
+                </div>
+                <div class="character-box">
+                    <div class="character-avatar" id="mos-av2">
+                        <img src="https://psv4.vkuserphoto.ru/s/v1/d2/eJqBpjGeuTKlhIOv320h-sXrEI9Ul-gWBqbAmBfDHNMJcu6QWQiUq3-oXJfGo907dvc6CzEJa-qQJFB3ZvY-Ho5r2-OGo0KfHaI9DZPCTzk81E81g9Ugd_rtx7vhjcnwXgvqdKggxEs2/image-sq-1024x1024-1790698085946-0.png" alt="Медвежонок Миша">
+                    </div>
+                    <div class="character-text">
+                        Ура! Вы нашли <span class="highlight-red">Кремль</span>! Он снова стоит на Красной площади. Спасибо вам, друзья! Летите дальше — в Санкт-Петербурге пропал Медный всадник!
+                    </div>
+                </div>
+                <div class="magic-bar">Найдено достопримечательностей: <span class="star">1 из 4</span></div>
+                <button class="btn btn-magic" onclick="showScreen('spb-intro')">Летим в Санкт-Петербург</button>
+            </div>
+
+            <!-- САНКТ-ПЕТЕРБУРГ: СЛАЙД (11) -->
+            <div class="screen" id="spb-intro">
+                <h2>Санкт-Петербург</h2>
+                <div class="scene-image" id="spb-img1">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/XHcSt9IJhEttwdZ68b6NZ3NAF2Njij1iaDEUKireByja7zTjq7RlljQsqLip1d3gDBtpshGMJG0Pmu6efyaSItdYpgqAXSlkQlk0chnNZAEkYY6SL88bahT36y2cAGoeBVn76xVjX2In/image-sq-1024x1024-1790699388328-0.png" alt="Петербург без Медного всадника">
+                </div>
+                <div class="character-box">
+                    <div class="character-avatar" id="spb-av1">
+                        <img src="https://psv4.vkuserphoto.ru/s/v1/d2/VYre6ntUdQlZXF8HHc2yCDhT2xsXUO38jOdcX5spZr253jIz4cQIzw04y8EQ4SBzCC3Z2d2m4AtZrmga6NjdKsjnzaualIHXqtapXlQxv12PkdfqDMaTntGY0z-B59s-J1y47iyWo7Bu/image-sq-1024x1024-1790700024715-0.png" alt="Кот Барсик">
+                    </div>
+                    <div class="character-text">
+                        Привет, друзья! Я кот Барсик, живу в Санкт-Петербурге. Беда! У нас пропал Медный всадник — знаменитый памятник Петру I! Помогите мне отыскать его — выполните четыре задания!
+                    </div>
+                </div>
+                <div class="fact-box">
+                    <strong>Факт:</strong> Санкт-Петербург — второй по величине город России. Он стоит на реке Неве. Медный всадник — памятник Петру I, основателю города.
+                </div>
+                <button class="btn" onclick="showScreen('spb-q1')">Перейти к заданиям</button>
+            </div>
+
+            <!-- СПБ: ЗАДАНИЕ 1 (12) -->
+            <div class="screen" id="spb-q1">
+                <span class="task-counter">Задание 1 из 4</span>
+                <h3>Река Петербурга</h3>
+                <p>На какой реке стоит Санкт-Петербург?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('spb-q1', 0, 1)">Москва-река</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q1', 1, 1)">Нева</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q1', 2, 1)">Волга</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q1', 3, 1)">Обь</button>
+                </div>
+                <div class="feedback" id="spb-q1-feedback"></div>
+                <div class="answer-image" id="spb-q1-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/aqPaUMFn20Cgh432fJ0kmU8EjMauGYkGFy21lMXmGUqjzxd3tI45_c8im_pnPzN8JCJcu9uJwRjlgxAKMfG-FjOvyrDDw5wt2JcpqMCkt_pncp9_VWtIos7XzVdJnldlMDaKkI1SQyXc/image-ls-1536x1024-1790702745709-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="spb-q1-fact">
+                    <strong>Интересный факт:</strong> Санкт-Петербург называют «Северной Венецией» — в нём больше 300 мостов! А ещё в городе есть метро, станции которого находятся очень глубоко — до 100 метров под землёй.
+                </div>
+                <button class="btn btn-small" id="spb-q1-next" style="display:none;" onclick="showScreen('spb-q2')">Следующее задание</button>
+            </div>
+
+            <!-- СПБ: ЗАДАНИЕ 2 (13) -->
+            <div class="screen" id="spb-q2">
+                <span class="task-counter">Задание 2 из 4</span>
+                <h3>Основатель Петербурга</h3>
+                <p>Кто основал Санкт-Петербург?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('spb-q2', 0, 1)">Юрий Долгорукий</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q2', 1, 1)">Пётр I</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q2', 2, 1)">Иван Грозный</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q2', 3, 1)">Екатерина II</button>
+                </div>
+                <div class="feedback" id="spb-q2-feedback"></div>
+                <div class="answer-image" id="spb-q2-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/F6tmwFyNopOmsrpNB42MfqooOwgM_S5GTrKjOKJ0fF4yq5yB-GUzDOyHvyTyOVk3-rtRQC0APqJ4LJzXRVZssGUc4m3u6FIK1xJjizMDwd_a6_RvxaAVhKsHlcZZ1PCXRiLUMnHkQ9bx/image-ls-1536x1024-1790702798474-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="spb-q2-fact">
+                    <strong>Интересный факт:</strong> Пётр I основал Санкт-Петербург в 1703 году на болоте. Город строили тысячи людей. В 1712 году Петербург стал столицей России и был ей больше 200 лет.
+                </div>
+                <button class="btn btn-small" id="spb-q2-next" style="display:none;" onclick="showScreen('spb-q3')">Следующее задание</button>
+            </div>
+
+            <!-- СПБ: ЗАДАНИЕ 3 (14) -->
+            <div class="screen" id="spb-q3">
+                <span class="task-counter">Задание 3 из 4</span>
+                <h3>Белые ночи</h3>
+                <p>Чем знаменит Санкт-Петербург летом?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('spb-q3', 0, 1)">Сильной жарой</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q3', 1, 1)">Белыми ночами</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q3', 2, 1)">Снегопадами</button>
+                    <button class="option-btn" onclick="checkAnswer('spb-q3', 3, 1)">Ураганами</button>
+                </div>
+                <div class="feedback" id="spb-q3-feedback"></div>
+                <div class="answer-image" id="spb-q3-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/EdBfF2AfGaJYR9Mg935k5lHdaO4uPOVnZS-Uk6YGzhQ42FP_XvDvYop9BwW84_DPMYNIxH_WyS_Y-qr7O4x2hOHyWeInAR7ORyKLudMb04l2arhKe5ccjagZXhdD1XfZGWWSWTrNy-zS/image-ls-1536x1024-1790703959004-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="spb-q3-fact">
+                    <strong>Интересный факт:</strong> Белые ночи в Петербурге — с конца мая до середины июля. В это время солнце почти не заходит за горизонт, и ночью светло как днём. В июне бывает до 19 часов светлого времени в сутки!
+                </div>
+                <button class="btn btn-small" id="spb-q3-next" style="display:none;" onclick="showScreen('spb-find')">Найти достопримечательность</button>
+            </div>
+
+            <!-- СПБ: НАЙДИ (15) -->
+            <div class="screen" id="spb-find">
+                <span class="task-counter">Задание 4 из 4</span>
+                <h3>Найдите Медного всадника!</h3>
+                <p>Медный всадник пропал! Найдите его среди других памятников и верните Петербургу.</p>
+                <div class="find-grid">
+                    <button class="find-btn" onclick="checkFind('spb-find', 0, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/vZMJMHg_SFxBQAWZ5_kJoXdHmv3s8-ES7ASbCQoAZ9m2Ap701KkrzgzqfJor_AvtE-I8ssUwYx2RcUYht-aVD-o_sS5ut20krsER2Grf2BpfPvSGsadM4D0MLA1z-nKck7IGLKo1vglb/image-sq-1024x1024-1790699901281-0.png" alt="Памятник 1"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('spb-find', 1, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/Cq0YX8MxI5B6B9jEPcCAHYB6mctRVqWcKOTrlDi3dUBoPPtef_ob8wfMYvQWK6ha5Ymg-u7aBN5b2y6ZltCpP0_qig17Nd0ba3148EFOrzbELo4kExfka2NVg5tvBDQeaSssv7IUlup8/image-ls-1536x1024-1790703043407-0.png" alt="Медный всадник"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('spb-find', 2, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/gLqBIe3ScwG6yCooM_7HnIbk1B6-KEC0fErTPFe5SY7DZMjGrOmgRlDVwoGfGum9OE8LAKXcww-KoW9gRFSKkUcbrYAJjxEFEO8kqtDHa6IxLZ70V4fXBT2m_tu93FYDbjfDK1tnpKvM/image-sq-1024x1024-1790699625988-0.png" alt="Памятник 3"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('spb-find', 3, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/vptFDNJg-bJydeRlr4lGwMxoaMNByxJfRVro4ssGAj7g90rmarr8g0q9yLoKUkNEdZPeEmETvY6NqEsEiENbG7B2gZ6vghlHnC_5x8VQ0uUqXo0snYdW9HDzWfEvJtxgef2ywdyFntc7/image-sq-1024x1024-1790699744023-0.png" alt="Памятник 4"></div>
+                    </button>
+                </div>
+                <div class="feedback" id="spb-find-feedback"></div>
+                <div class="fun-fact" id="spb-find-fact">
+                    <strong>Интересный факт:</strong> «Медный всадник» на самом деле сделан из бронзы, а не из меди! Памятник стоит на огромном камне-валуне весом 1600 тонн — его называют «Гром-камень».
+                </div>
+                <button class="btn btn-small" id="spb-find-next" style="display:none;" onclick="showScreen('spb-rescue')">Спасти Петербург</button>
+            </div>
+
+            <!-- СПБ: СПАСЕНИЕ (16) -->
+            <div class="screen" id="spb-rescue">
+                <h2>Медный всадник найден!</h2>
+                <div class="scene-image" id="spb-img2">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/Cq0YX8MxI5B6B9jEPcCAHYB6mctRVqWcKOTrlDi3dUBoPPtef_ob8wfMYvQWK6ha5Ymg-u7aBN5b2y6ZltCpP0_qig17Nd0ba3148EFOrzbELo4kExfka2NVg5tvBDQeaSssv7IUlup8/image-ls-1536x1024-1790703043407-0.png" alt="Медный всадник на месте">
+                </div>
+                <div class="character-box">
+                    <div class="character-avatar" id="spb-av2">
+                        <img src="https://psv4.vkuserphoto.ru/s/v1/d2/VYre6ntUdQlZXF8HHc2yCDhT2xsXUO38jOdcX5spZr253jIz4cQIzw04y8EQ4SBzCC3Z2d2m4AtZrmga6NjdKsjnzaualIHXqtapXlQxv12PkdfqDMaTntGY0z-B59s-J1y47iyWo7Bu/image-sq-1024x1024-1790700024715-0.png" alt="Кот Барсик">
+                    </div>
+                    <div class="character-text">
+                        Мурр! Вы нашли Медного всадника! Петербург снова сияет. Скорее летите в Казань — там пропала мечеть Кул-Шариф!
+                    </div>
+                </div>
+                <div class="magic-bar">Найдено достопримечательностей: <span class="star">2 из 4</span></div>
+                <button class="btn btn-magic" onclick="showScreen('kaz-intro')">Летим в Казань</button>
+            </div>
+
+            <!-- КАЗАНЬ: СЛАЙД (17) -->
+            <div class="screen" id="kaz-intro">
+                <h2>Казань — столица Татарстана</h2>
+                <div class="scene-image" id="kaz-img1">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/js52a1atWSv5AzYJedAWHbBMYtKy7O5jpsa6epq15tEkorwF2vhMDkFsiwIm6sCw1EGIzyyTIRO3yA0-nRXZBVf_YkaJ-DDIIb6kzOpVjCbID0kdqcYd54JvOytDwZtgdU1IzhEFYGcZ/image-ls-1536x1024-1790704249532-0.png" alt="Казань без мечети Кул-Шариф">
+                </div>
+                <div class="character-box">
+                    <div class="character-avatar" id="kaz-av1">
+                        <img src="https://psv4.vkuserphoto.ru/s/v1/d2/hL2A7FNbE8ltlDg8SnOpJqRGgp11lh7T6i1-Qg9truoozzuUxXC2Dr0BuhAxM20nFX1OgY-o2evrKnUrLJvAKg4FeeTiwL82lsyG5HCenEh2UtsXCXoD4hfgkrXsz50g6OZ4GNGnWqsB/image-ls-1536x1024-1790705167669-0.png" alt="Ак-Барс">
+                    </div>
+                    <div class="character-text">
+                        Исәнмесез, друзья! Я снежный барс Ак-Барс — символ Казани. Беда! У нас пропала мечеть Кул-Шариф — жемчужина нашего кремля! Помогите отыскать её — выполните четыре задания!
+                    </div>
+                </div>
+                <div class="fact-box">
+                    <strong>Факт:</strong> Казань — столица Республики Татарстан. Город стоит на реке Волге. Мечеть Кул-Шариф находится в Казанском кремле.
+                </div>
+                <button class="btn" onclick="showScreen('kaz-q1')">Перейти к заданиям</button>
+            </div>
+
+            <!-- КАЗАНЬ: ЗАДАНИЕ 1 (18) -->
+            <div class="screen" id="kaz-q1">
+                <span class="task-counter">Задание 1 из 4</span>
+                <h3>Река Казани</h3>
+                <p>На какой реке стоит Казань?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('kaz-q1', 0, 1)">Нева</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q1', 1, 1)">Волга</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q1', 2, 1)">Москва-река</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q1', 3, 1)">Обь</button>
+                </div>
+                <div class="feedback" id="kaz-q1-feedback"></div>
+                <div class="answer-image" id="kaz-q1-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/SvMIIOfufZ_noLqQrQ3eWy56SMUKo42OC4dbsPuqEusaZEZTY9svN6meFv1xhLbvWaXwA3rJH59hk0L2U7pHcLpfOJJ_QSOKF3bDwYZ-irGNCzoVN21iVCOEqN-RWvnv3B5_w0U5sBVT/image-ls-1536x1024-1790704372567-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="kaz-q1-fact">
+                    <strong>Интересный факт:</strong> Волга — самая длинная река в Европе! Её длина — 3530 км. На Волге стоят 4 города-миллионника: Казань, Нижний Новгород, Самара и Волгоград.
+                </div>
+                <button class="btn btn-small" id="kaz-q1-next" style="display:none;" onclick="showScreen('kaz-q2')">Следующее задание</button>
+            </div>
+
+            <!-- КАЗАНЬ: ЗАДАНИЕ 2 (19) -->
+            <div class="screen" id="kaz-q2">
+                <span class="task-counter">Задание 2 из 4</span>
+                <h3>Что означает «Казань»?</h3>
+                <p>Как переводится название города Казань?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('kaz-q2', 0, 1)">Синяя гора</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q2', 1, 1)">Казан (котёл)</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q2', 2, 1)">Быстрая река</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q2', 3, 1)">Золотая степь</button>
+                </div>
+                <div class="feedback" id="kaz-q2-feedback"></div>
+                <div class="answer-image" id="kaz-q2-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/WG9AfcSVDhhNoouVtAl6AL7lWyKeFjLUoSsi3lDNF7ohVPuLomQblyjKO87WnKdoDGIWWc8A-h9kOf4-hwI70cFZJXlxiEAj7tcuIvKcvpnp3Sbr3XUujior9sgVE-NoMt6n9sHLB2dU/image-ls-1536x1024-1790705241271-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="kaz-q2-fact">
+                    <strong>Интересный факт:</strong> Есть красивая легенда: когда-то здесь жил хан, у которого слуга уронил в реку золотой котёл — «казан». Так и появилось название города. А ещё в Казани есть памятник Коту Казанскому — тому самому коту, который ловил мышей в Кремле!
+                </div>
+                <button class="btn btn-small" id="kaz-q2-next" style="display:none;" onclick="showScreen('kaz-q3')">Следующее задание</button>
+            </div>
+
+            <!-- КАЗАНЬ: ЗАДАНИЕ 3 (20) -->
+            <div class="screen" id="kaz-q3">
+                <span class="task-counter">Задание 3 из 4</span>
+                <h3>Сколько народов в Татарстане?</h3>
+                <p>Татарстан — многонациональная республика. Сколько народов здесь живёт?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('kaz-q3', 0, 1)">3 народа</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q3', 1, 1)">Более 170 народов</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q3', 2, 1)">10 народов</button>
+                    <button class="option-btn" onclick="checkAnswer('kaz-q3', 3, 1)">50 народов</button>
+                </div>
+                <div class="feedback" id="kaz-q3-feedback"></div>
+                <div class="answer-image" id="kaz-q3-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/bsTyVeYohjrQSe9gQawyhkd0g8frBuiI42qkhMwsCW8lHhBXiX7OtUDWrCRuAwNrJG131o_6tW_QktIzLiPIS301d4zzuO7eTX996GccYJOn0Zk6aW3oh_cC8EyXw0Qd7u0Snu4DDnSs/image-ls-1536x1024-1790704545302-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="kaz-q3-fact">
+                    <strong>Интересный факт:</strong> В Татарстане живёт более 170 народов! Больше всего татар и русских. В республике два официальных языка: русский и татарский. А ещё здесь есть древний город Булгар — ему больше 1000 лет!
+                </div>
+                <button class="btn btn-small" id="kaz-q3-next" style="display:none;" onclick="showScreen('kaz-find')">Найти достопримечательность</button>
+            </div>
+
+            <!-- КАЗАНЬ: НАЙДИ (21) -->
+            <div class="screen" id="kaz-find">
+                <span class="task-counter">Задание 4 из 4</span>
+                <h3>Найдите мечеть Кул-Шариф!</h3>
+                <p>Мечеть Кул-Шариф пропала! Найдите её среди других зданий и верните Казани.</p>
+                <div class="find-grid">
+                    <button class="find-btn" onclick="checkFind('kaz-find', 0, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/sYybi8ILfWJNyZjIXXqqBc9kQaYO-Km-HYxIJlqScStTR49XAcXqyNdd64OtiReKk796wqyRoC4o44IW4G50J6B8MOEtF1SFYtX4oQ69Zi-hCGgbvQUycOQMoyPz9obOmSO_ZVfzMpzY/image-sq-1024x1024-1790699581068-0.png" alt="Здание 1"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('kaz-find', 1, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/dQnn1lPJjShHkfeogJqEaIjOpvXTtdVzdsj3GfcFRYdIcVZo87x1x8tdD3n5EzmX4QAQxD0P94orMnmulBkHBjSUnmgJdLA2P0KB86BI2d1gmZNaUZxDccntZ8f9m3MbpxlntAMbgCea/image-ls-1536x1024-1790704740867-0.png" alt="Кул-Шариф"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('kaz-find', 2, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/gLqBIe3ScwG6yCooM_7HnIbk1B6-KEC0fErTPFe5SY7DZMjGrOmgRlDVwoGfGum9OE8LAKXcww-KoW9gRFSKkUcbrYAJjxEFEO8kqtDHa6IxLZ70V4fXBT2m_tu93FYDbjfDK1tnpKvM/image-sq-1024x1024-1790699625988-0.png" alt="Здание 3"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('kaz-find', 3, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/vptFDNJg-bJydeRlr4lGwMxoaMNByxJfRVro4ssGAj7g90rmarr8g0q9yLoKUkNEdZPeEmETvY6NqEsEiENbG7B2gZ6vghlHnC_5x8VQ0uUqXo0snYdW9HDzWfEvJtxgef2ywdyFntc7/image-sq-1024x1024-1790699744023-0.png" alt="Здание 4"></div>
+                    </button>
+                </div>
+                <div class="feedback" id="kaz-find-feedback"></div>
+                <div class="fun-fact" id="kaz-find-fact">
+                    <strong>Интересный факт:</strong> Мечеть Кул-Шариф построили в 2005 году к 1000-летию Казани. У неё 4 минарета высотой 58 метров. Мечеть названа в честь легендарного имама Кул-Шарифа, который погиб при взятии Казани в 1552 году.
+                </div>
+                <button class="btn btn-small" id="kaz-find-next" style="display:none;" onclick="showScreen('kaz-rescue')">Спасти Казань</button>
+            </div>
+
+            <!-- КАЗАНЬ: СПАСЕНИЕ (22) -->
+            <div class="screen" id="kaz-rescue">
+                <h2>Мечеть Кул-Шариф найдена!</h2>
+                <div class="scene-image" id="kaz-img2">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/dQnn1lPJjShHkfeogJqEaIjOpvXTtdVzdsj3GfcFRYdIcVZo87x1x8tdD3n5EzmX4QAQxD0P94orMnmulBkHBjSUnmgJdLA2P0KB86BI2d1gmZNaUZxDccntZ8f9m3MbpxlntAMbgCea/image-ls-1536x1024-1790704740867-0.png" alt="Мечеть Кул-Шариф на месте">
+                </div>
+                <div class="character-box">
+                    <div class="character-avatar" id="kaz-av2">
+                        <img src="https://psv4.vkuserphoto.ru/s/v1/d2/hL2A7FNbE8ltlDg8SnOpJqRGgp11lh7T6i1-Qg9truoozzuUxXC2Dr0BuhAxM20nFX1OgY-o2evrKnUrLJvAKg4FeeTiwL82lsyG5HCenEh2UtsXCXoD4hfgkrXsz50g6OZ4GNGnWqsB/image-ls-1536x1024-1790705167669-0.png" alt="Ак-Барс">
+                    </div>
+                    <div class="character-text">
+                        Рәхмәт! Вы нашли мечеть Кул-Шариф! Казань снова сияет всеми красками. Летите в Сочи — там пропал Олимпийский парк!
+                    </div>
+                </div>
+                <div class="magic-bar">Найдено достопримечательностей: <span class="star">3 из 4</span></div>
+                <button class="btn btn-magic" onclick="showScreen('soch-intro')">Летим в Сочи</button>
+            </div>
+
+            <!-- СОЧИ: СЛАЙД (23) -->
+            <div class="screen" id="soch-intro">
+                <h2>Сочи — город-курорт</h2>
+                <div class="scene-image" id="soch-img1">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/csGHyPUqMZKNHBypaGVtkV_6U0gMSXUc_6Eg83Yqm_zZgEG8svb-yb2AVcSzhI29c-NsEnhwrNwxfhCs8lrAWJP6J9Hdo2dRFYtRHRylMoZQmlUqLDvOSc7q5rOYHruLUotvmUNaI02y/image-ls-1536x1024-1790704879865-0.png" alt="Сочи без Олимпийского парка">
+                </div>
+                <div class="character-box">
+                    <div class="character-avatar" id="soch-av1">
+                        <img src="https://psv4.vkuserphoto.ru/s/v1/d2/eMMPtmaHtKpIiYcUd7pN_RRFRdkx6SNI0sZgAyM228v_pG1Nay3lBhPFAPOmNCm-9elHlgc5OcS8bPy_vAXy7MVuL747lgnG33JK6btsWzp2hsnxpAUo8hg5l49rpk0m39uOxcWOIcbJ/image-ls-1536x1024-1790705375075-0.png" alt="Дельфик">
+                    </div>
+                    <div class="character-text">
+                        Привет, друзья! Я дельфин Дельфик. Живу в Чёрном море у берегов Сочи. Беда! У нас пропал Олимпийский парк — место, где проходили зимние Олимпийские игры 2014 года! Помогите отыскать его!
+                    </div>
+                </div>
+                <div class="fact-box">
+                    <strong>Факт:</strong> Сочи — самый длинный город России, он тянется вдоль Чёрного моря на 145 км! В 2014 году здесь прошли зимние Олимпийские игры.
+                </div>
+                <button class="btn" onclick="showScreen('soch-q1')">Перейти к заданиям</button>
+            </div>
+
+            <!-- СОЧИ: ЗАДАНИЕ 1 (24) -->
+            <div class="screen" id="soch-q1">
+                <span class="task-counter">Задание 1 из 4</span>
+                <h3>Море Сочи</h3>
+                <p>На берегу какого моря стоит Сочи?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('soch-q1', 0, 1)">Балтийского</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q1', 1, 1)">Чёрного</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q1', 2, 1)">Каспийского</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q1', 3, 1)">Белого</button>
+                </div>
+                <div class="feedback" id="soch-q1-feedback"></div>
+                <div class="answer-image" id="soch-q1-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/4TkMSluR5ZJji8uT7y4l3Ozn2umgWrbHRNldpfD4SE42fRcpiiq-g7uy0v4KR1DWs0eVphJmk3fabmzN6rIPfHTBz95E5y5GU8AvsbovqAhMoCiGt9Qv-yJ0a6GmLs2Lk9d9XNQLNByF/image-ls-1536x1024-1790704944512-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="soch-q1-fact">
+                    <strong>Интересный факт:</strong> Чёрное море на самом деле не чёрное! В ясную погоду оно синее, а в пасмурную — серое. На глубине больше 150 метров в Чёрном море почти нет жизни — там растворён сероводород.
+                </div>
+                <button class="btn btn-small" id="soch-q1-next" style="display:none;" onclick="showScreen('soch-q2')">Следующее задание</button>
+            </div>
+
+            <!-- СОЧИ: ЗАДАНИЕ 2 (25) -->
+            <div class="screen" id="soch-q2">
+                <span class="task-counter">Задание 2 из 4</span>
+                <h3>Олимпиада в Сочи</h3>
+                <p>В каком году в Сочи проходили зимние Олимпийские игры?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('soch-q2', 0, 1)">2010</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q2', 1, 1)">2014</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q2', 2, 1)">2018</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q2', 3, 1)">2022</button>
+                </div>
+                <div class="feedback" id="soch-q2-feedback"></div>
+                <div class="answer-image" id="soch-q2-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/Lb1pMGXhi7_CLDOU9ygsycw0aYrFQf50QsR1KdQrx9EN1epsz1-Dn0r4f3QqtuHsAywOhsYoFRX9CbRKIDdJvfa_cP796fSudiVHfQFkj1dd8eNNXlaPjHoiku9UUKhGom4mB56yZRr8/image-ls-1536x1024-1790705694370-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="soch-q2-fact">
+                    <strong>Интересный факт:</strong> Зимние Олимпийские игры в Сочи в 2014 году стали первыми в истории России! На них разыграли 98 комплектов медалей. Талисманами были Леопард, Белый Мишка и Зайка.
+                </div>
+                <button class="btn btn-small" id="soch-q2-next" style="display:none;" onclick="showScreen('soch-q3')">Следующее задание</button>
+            </div>
+
+            <!-- СОЧИ: ЗАДАНИЕ 3 (26) -->
+            <div class="screen" id="soch-q3">
+                <span class="task-counter">Задание 3 из 4</span>
+                <h3>Горы Сочи</h3>
+                <p>Какие горы находятся рядом с Сочи?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="checkAnswer('soch-q3', 0, 1)">Уральские горы</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q3', 1, 1)">Кавказские горы</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q3', 2, 1)">Алтай</button>
+                    <button class="option-btn" onclick="checkAnswer('soch-q3', 3, 1)">Саяны</button>
+                </div>
+                <div class="feedback" id="soch-q3-feedback"></div>
+                <div class="answer-image" id="soch-q3-answer-image">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/pANpC3Vk201hQwuRVmjfH1922JBSJQ4NRgIJ0zYKP-MrqE57CbNn8AMl0UWtoBywh8OATwTC047WxUSx5sAzm-kRCon3AsmDuN0GcO6ijHvgTwY0u0eyMIUQFkW8K4ZV77yT0Cf80hjK/image-ls-1536x1024-1790705836985-0.png" alt="Правильный ответ">
+                </div>
+                <div class="fun-fact" id="soch-q3-fact">
+                    <strong>Интересный факт:</strong> Сочи стоит у подножия Кавказских гор. Самая высокая гора Европы — Эльбрус (5642 м) — тоже на Кавказе. Зимой в горах Сочи лежит снег, а на побережье в это время цветут пальмы и мандарины!
+                </div>
+                <button class="btn btn-small" id="soch-q3-next" style="display:none;" onclick="showScreen('soch-find')">Найти достопримечательность</button>
+            </div>
+
+            <!-- СОЧИ: НАЙДИ (27) -->
+            <div class="screen" id="soch-find">
+                <span class="task-counter">Задание 4 из 4</span>
+                <h3>Найдите Олимпийский парк!</h3>
+                <p>Олимпийский парк пропал! Найдите его среди других зданий и верните Сочи.</p>
+                <div class="find-grid">
+                    <button class="find-btn" onclick="checkFind('soch-find', 0, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/sYybi8ILfWJNyZjIXXqqBc9kQaYO-Km-HYxIJlqScStTR49XAcXqyNdd64OtiReKk796wqyRoC4o44IW4G50J6B8MOEtF1SFYtX4oQ69Zi-hCGgbvQUycOQMoyPz9obOmSO_ZVfzMpzY/image-sq-1024x1024-1790699581068-0.png" alt="Здание 1"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('soch-find', 1, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/CSqvBEiwmiRvc2LK-mxdgwWpZVvC83LfpCIfJ6tF3lolUtXHP48Oh2fIj3g2ImdWMf8rLIwFqc-jbSXQ-5HZG90i1H9yaivyhzz7APsP4ciibpc0t9Js28_6NzWVqSzeEA_t6jWiwQbT/image-ls-1536x1024-1790705988421-0.png" alt="Олимпийский парк"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('soch-find', 2, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/ZiWTb2yoXh4RiRXvvRfSWt0a0gvkh1InMKfJii0FFLvqGiNNs7TtqRDV72NvJzp3HSmyggMFcjW2gyUyLfYoDOEd94_bqeuqIV14Kn7BfIpsTJ_ewS-mAoyFtQI9sorlWPBo8-DLSs2k/image-sq-1024x1024-1790701586538-0.png" alt="Здание 3"></div>
+                    </button>
+                    <button class="find-btn" onclick="checkFind('soch-find', 3, 1)">
+                        <div class="find-img"><img src="https://psv4.vkuserphoto.ru/s/v1/d2/SRIU3LpOY-N7VDpapRJ0cO7Td_8Z0ihRhY95ZanOPcJsWtkzkt6hrrxeKDArGRQVcxAHNGa5hrUxCOUpLgJjOmWEn6aUCm40-zaFI-cI2kxnMbDuuTWMTWggr4_Hv2RMJ2VJGn6dDlRw/image-ls-1536x1024-1790702434988-0.png" alt="Здание 4"></div>
+                    </button>
+                </div>
+                <div class="feedback" id="soch-find-feedback"></div>
+                <div class="fun-fact" id="soch-find-fact">
+                    <strong>Интересный факт:</strong> Олимпийский парк в Сочи — один из самых больших в мире! Здесь находятся стадионы «Фишт», «Шайба», «Большой» и «Адлер-Арена». Стадион «Фишт» назван в честь горы на Кавказе высотой 2867 метров.
+                </div>
+                <button class="btn btn-small" id="soch-find-next" style="display:none;" onclick="showScreen('screen-end')">Финиш путешествия</button>
+            </div>
+
+            <!-- ЭКРАН 28: БЛАГОДАРНОСТЬ (увеличена картинка) -->
+            <div class="screen" id="screen-end">
+                <h1>Все достопримечательности найдены!</h1>
+                <div class="scene-image big-image" id="endImage">
+                    <img src="https://psv4.vkuserphoto.ru/s/v1/d2/AzxOopLlfPctHfU9wpeXB0FlzTF0DI0Z1RxthaeQ5Fk20jR8wAEvsgOnjzUbdSFSWS9vCjXnQLrNxbNQfZhrPYPeZ6A7jlCYJJpgXzFDSXZ3uExe-WguWT9iUBb0NQdNZJ5MBzaeTTek/image-ls-1536x1024-1790706333768-0.png" alt="Победа">
+                </div>
+                <p>Вы пролетели на волшебном автобусе через 4 города России, отыскали все пропавшие достопримечательности и вернули их жителям! Россия снова стала яркой и весёлой.</p>
+                <div class="score-display" id="finalScore"></div>
+                <p id="endMessage"></p>
+                <button class="btn btn-magic" onclick="showScreen('screen-thanks')">Дальше</button>
+            </div>
+
+            <!-- ЭКРАН 29: БЛАГОДАРНОСТЬ -->
+            <div class="screen full-screen-slide" id="screen-thanks">
+                <div class="full-screen-content">
+                    <h2>Спасибо вам, герои!</h2>
+                    <div class="fact-box" style="background:#f0fff0; border-left-color:#228b22; color:#228b22;">
+                        <strong>ХРАНИТЕЛЬ ВОЛШЕБНОГО АВТОБУСА:</strong> Спасибо вам, юные путешественники! Вы доказали, что знания и доброта помогают найти всё, что потерялось. Билет-письмо снова светится золотым светом — это знак, что путешествие по России удалось!
+                    </div>
+                    <p>Вы побывали в Москве, Санкт-Петербурге, Казани и Сочи. Вы познакомились с медвежонком Мишей, котом Барсиком, снежным барсом Ак-Барсом и дельфином Дельфиком. Вы вернули России её красоту!</p>
+                    <p style="font-size:1.5rem; color:#b22222; font-weight:bold; margin-top:25px;">Вы — настоящие герои России!</p>
+                    <button class="btn btn-magic" style="margin-top:25px;" onclick="showScreen('screen-certificate')">Получить сертификат</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ЭКРАН 30: СЕРТИФИКАТ (только сертификат + кнопки печати) -->
+        <div class="certificate-screen" id="screen-certificate">
+            <div class="certificate-box">
+                <div class="certificate-title">СЕРТИФИКАТ</div>
+                <div class="certificate-subtitle">настоящего путешественника по России</div>
+
+                <div class="certificate-text">Награждается</div>
+
+                <div class="certificate-name" contenteditable="true" spellcheck="false">(впишите имя)</div>
+
+                <div class="certificate-text">класс / команда:</div>
+
+                <div class="certificate-body" contenteditable="true" spellcheck="false">
+                    за успешное прохождение виртуальной экскурсии по городам России, за знание географии, истории и культуры родной страны
+                </div>
+
+                <div class="certificate-seal">✦ ★ ✦</div>
+                <div class="certificate-date" id="certDate"></div>
+                <div class="certificate-signature">Хранитель Волшебного Автобуса</div>
+            </div>
+
+            <div class="certificate-buttons">
+                <button class="btn btn-magic" onclick="printCertificate()">🖨 Распечатать сертификат</button>
+                <button class="btn" onclick="showScreen('screen-end')">← Назад</button>
+                <button class="btn" onclick="restartGame()">Пройти заново</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let score = 0;
+        const TOTAL_TASKS = 16;
+        let answered = {};
+        let visitedSlides = new Set(['screen-start']);
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen, .certificate-screen').forEach(s => s.classList.remove('active'));
+
+            if (screenId === 'screen-certificate') {
+                const certScreen = document.getElementById('screen-certificate');
+                if (certScreen) {
+                    certScreen.classList.add('active');
+                    visitedSlides.add(screenId);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    updateCertificateDate();
+                }
+            } else {
+                const screen = document.getElementById(screenId);
+                if (screen) {
+                    screen.classList.add('active');
+                    visitedSlides.add(screenId);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        }
+
+        function updateCertificateDate() {
+            const certDate = document.getElementById('certDate');
+            if (certDate && !certDate.textContent.trim()) {
+                const now = new Date();
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                certDate.textContent = now.toLocaleDateString('ru-RU', options);
+            }
+        }
+
+        function printCertificate() {
+            // Открываем окно печати только с сертификатом
+            const printWindow = window.open('', '_blank', 'width=900,height=700');
+            const certHTML = document.querySelector('.certificate-box').outerHTML;
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="ru">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Сертификат</title>
+                    <style>
+                        body {
+                            font-family: 'Comic Sans MS', 'Segoe UI', cursive, sans-serif;
+                            background: #fff;
+                            margin: 0;
+                            padding: 20px;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            min-height: 100vh;
+                        }
+                        .certificate-box {
+                            max-width: 800px;
+                            width: 100%;
+                            background: linear-gradient(135deg, #fff9e6, #ffe599, #ffd966);
+                            border: 12px double #b8860b;
+                            border-radius: 20px;
+                            padding: 50px 45px 40px;
+                            text-align: center;
+                            position: relative;
+                            page-break-inside: avoid;
+                        }
+                        .certificate-box::before {
+                            content: "★ ★ ★";
+                            position: absolute;
+                            top: -25px;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            background: #b22222;
+                            color: #ffd966;
+                            padding: 6px 25px;
+                            border-radius: 20px;
+                            font-size: 1.2rem;
+                            letter-spacing: 5px;
+                            font-weight: bold;
+                            border: 3px solid #ffd966;
+                        }
+                        .certificate-title {
+                            font-size: 2.5rem;
+                            color: #b22222;
+                            margin-bottom: 10px;
+                            letter-spacing: 5px;
+                            font-weight: bold;
+                        }
+                        .certificate-subtitle {
+                            font-size: 1.3rem;
+                            color: #8b4513;
+                            margin-bottom: 30px;
+                            font-style: italic;
+                        }
+                        .certificate-text {
+                            font-size: 1.2rem;
+                            color: #333;
+                            line-height: 1.6;
+                            margin: 15px 0;
+                        }
+                        .certificate-name {
+                            font-size: 1.8rem;
+                            color: #1e3c72;
+                            background: #fff;
+                            border-bottom: 3px dashed #b8860b;
+                            padding: 12px 15px;
+                            margin: 20px auto;
+                            max-width: 600px;
+                            font-weight: bold;
+                            text-align: center;
+                            border-radius: 10px 10px 0 0;
+                            min-height: 60px;
+                        }
+                        .certificate-body {
+                            font-size: 1.2rem;
+                            color: #333;
+                            line-height: 1.6;
+                            margin: 20px auto;
+                            max-width: 650px;
+                            text-align: center;
+                            background: rgba(255, 255, 255, 0.5);
+                            border-radius: 10px;
+                            padding: 15px;
+                        }
+                        .certificate-seal {
+                            font-size: 3rem;
+                            color: #b22222;
+                            margin-top: 25px;
+                        }
+                        .certificate-date {
+                            font-size: 1.05rem;
+                            color: #8b4513;
+                            margin-top: 20px;
+                            font-style: italic;
+                        }
+                        .certificate-signature {
+                            font-size: 1.05rem;
+                            color: #8b4513;
+                            margin-top: 8px;
+                            font-style: italic;
+                        }
+                        @page { size: A4 landscape; margin: 10mm; }
+                    </style>
+                </head>
+                <body>${certHTML}</body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+            }, 300);
+        }
+
+        function checkAnswer(taskId, chosenIndex, correctIndex) {
+            if (answered[taskId]) return;
+
+            const feedbackEl = document.getElementById(taskId + '-feedback');
+            const optionsContainer = feedbackEl.parentElement.querySelector('.options-grid');
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            const funFact = document.getElementById(taskId + '-fact');
+            const answerImg = document.getElementById(taskId + '-answer-image');
+
+            if (chosenIndex === correctIndex) {
+                buttons[chosenIndex].classList.add('correct');
+                score++;
+                if (funFact) funFact.classList.add('show');
+                if (answerImg) answerImg.classList.add('show');
+            } else {
+                buttons[chosenIndex].classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+                if (funFact) funFact.classList.add('show');
+                if (answerImg) answerImg.classList.add('show');
+            }
+
+            answered[taskId] = true;
+
+            const nextBtn = document.getElementById(taskId + '-next');
+            if (nextBtn) nextBtn.style.display = 'inline-block';
+        }
+
+        function checkFind(taskId, chosenIndex, correctIndex) {
+            if (answered[taskId]) return;
+
+            const feedbackEl = document.getElementById(taskId + '-feedback');
+            const findContainer = feedbackEl.parentElement.querySelector('.find-grid');
+            const buttons = findContainer.querySelectorAll('.find-btn');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            const funFact = document.getElementById(taskId + '-fact');
+
+            if (chosenIndex === correctIndex) {
+                buttons[chosenIndex].classList.add('correct');
+                score++;
+                if (funFact) funFact.classList.add('show');
+            } else {
+                buttons[chosenIndex].classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+                if (funFact) funFact.classList.add('show');
+            }
+
+            answered[taskId] = true;
+
+            const nextBtn = document.getElementById(taskId + '-next');
+            if (nextBtn) nextBtn.style.display = 'inline-block';
+        }
+
+        function showEnd() {
+            showScreen('screen-end');
+            document.getElementById('finalScore').textContent =
+                `Правильных ответов: ${score} из ${TOTAL_TASKS}`;
+
+            const endMessage = document.getElementById('endMessage');
+            if (score === TOTAL_TASKS) {
+                endMessage.textContent = 'Великолепно! Вы отыскали все достопримечательности и стали лучшими путешественниками по России!';
+            } else if (score >= TOTAL_TASKS * 0.7) {
+                endMessage.textContent = 'Отличный результат! Почти все достопримечательности России найдены.';
+            } else if (score >= TOTAL_TASKS * 0.4) {
+                endMessage.textContent = 'Хорошо! Вы справились с половиной заданий. Попробуйте ещё раз!';
+            } else {
+                endMessage.textContent = 'Некоторые достопримечательности ещё спрятаны. Пройдите путешествие заново!';
+            }
+        }
+
+        function restartGame() {
+            score = 0;
+            answered = {};
+            visitedSlides = new Set(['screen-start']);
+
+            document.querySelectorAll('.options-grid').forEach(grid => {
+                grid.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('correct', 'wrong');
+                });
+            });
+            document.querySelectorAll('.find-grid').forEach(grid => {
+                grid.querySelectorAll('.find-btn').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('correct', 'wrong');
+                });
+            });
+            document.querySelectorAll('.feedback').forEach(el => {
+                el.textContent = '';
+                el.classList.remove('good');
+            });
+            document.querySelectorAll('.fun-fact').forEach(el => {
+                el.classList.remove('show');
+            });
+            document.querySelectorAll('.answer-image').forEach(el => {
+                el.classList.remove('show');
+            });
+            document.querySelectorAll('[id$="-next"]').forEach(btn => {
+                btn.style.display = 'none';
+            });
+
+            const certDate = document.getElementById('certDate');
+            if (certDate) certDate.textContent = '';
+
+            showScreen('screen-start');
+        }
+
+        window.addEventListener('load', () => {
+            // Инициализация даты для сертификата
+            updateCertificateDate();
+        });
+    </script>
+</body>
+</html>
